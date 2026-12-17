@@ -1,7 +1,8 @@
-**Voces más fáciles de acomodar.**
+**La app más ligera: vistas previas que se prenden y se apagan.**
 
-- **Volumen de cada voz hasta 200%:** cada voz de Fish Audio tiene su barra de volumen en su tarjeta y en **Ajustar**. Súbele a las que se escuchan bajito; si la mueves mientras suena su muestra, cambia al momento
-- **Quitar voces de un toque:** cada voz tiene su bote 🗑, y las que no usas dicen **Sin usar**, con un botón para quitarlas todas de un jalón
-- Si quitas una por error, toca **Deshacer** y regresa con todo lo que tenía asignado
+- **Overlays:** cada vista previa tiene su interruptor **Vista previa**, y arriba están **Prender todas** y **Apagar todas**. Vienen apagadas y la app recuerda cuáles dejaste prendidas
+- **Escena:** interruptor **Vista previa** arriba del lienzo. Apagado, cada overlay es una caja con su nombre que puedes mover igual
+- Las vistas previas de Overlays, Alertas, Kick y Escena ya no corren escondidas: solo mientras estás en su sección
+- Apagar una vista previa no cambia nada en tu stream: los overlays de OBS o TikTok LIVE Studio siguen funcionando igual
 
-**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.25.0 lista", toca **Actualizar**.
+**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.26.0 lista", toca **Actualizar**.

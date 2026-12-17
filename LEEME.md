@@ -60,6 +60,8 @@ Usa los botones **Probar** del panel para ver cómo se ven sin estar en vivo.
 
 En la pestaña **Overlays** eliges el estilo de cada overlay con una vista previa en vivo, y le cambias el título (o lo quitas con **Mostrar título**), los puestos y si lleva fondo. **Tu stream se actualiza solo**: no hace falta volver a pegar el link en OBS.
 
+**Vistas previas prendidas o apagadas:** cada vista previa es el overlay funcionando, con sus animaciones, así que gasta recursos de tu compu. Por eso vienen **apagadas**: prende solo la que quieras ver con su interruptor **Vista previa** (o con **Prender vista previa**), y arriba tienes **Prender todas** y **Apagar todas**. La app recuerda cuáles dejaste prendidas. Apagar una vista previa **no apaga el overlay en tu stream**: en OBS o TikTok LIVE Studio sigue igual. Además, todas las vistas previas (las de Overlays, Alertas, Kick y Escena) solo corren mientras estás en su sección: al cambiarte de pestaña se pausan solas. Si tocas **▶ Probar animación** con la vista previa apagada, se prende sola para que la veas.
+
 **Estilos nuevos:** **Leyenda** para el regalo más caro (la foto de quien lo mandó con corona, su regalo, la rareza del regalo y los diamantes; al romperse el récord cae el sello "¡Nuevo récord!") y **MVP** para el Top taps y el Top regalos (el #1 en grande con su foto y corona, cuánto le falta al #2, y los demás con barras que muestran qué tan cerca van). Tamaño sugerido: Leyenda 600 × 300, MVP 440 × 590.
 
 **Variantes del MVP** (el mismo diseño en otras formas, para Top taps y Top regalos): **Podio MVP** (los 3 primeros en tarjetas, el #1 en medio y más grande con corona; los demás abajo con barras), **Barra MVP** (horizontal, para arriba o abajo de la pantalla), **Mini MVP** (solo el #1 y cuánto le falta al #2, para una esquina) y **Columna MVP** (angosta, para un lado de la pantalla). Cada puesto tiene su color: #1 dorado, #2 morado y #3 aqua. Tamaño sugerido: Podio MVP 570 × 530, Barra MVP 1040 × 190, Mini MVP 430 × 200 y Columna MVP 290 × 610.
@@ -88,6 +90,8 @@ Para no llenar TikTok LIVE Studio de fuentes de navegador, en la pestaña **Esce
 3. Copia el **Link de la escena** y agrégalo como una sola fuente de navegador, del mismo tamaño que la escena.
 
 Los cambios se ven al momento en tu stream, sin volver a copiar el link. El estilo y las animaciones de cada overlay se siguen eligiendo en **Overlays**. Puedes tener varias escenas (por ejemplo una horizontal y una vertical).
+
+Arriba del lienzo está el interruptor **Vista previa**: apagado (como viene), cada overlay se ve como una caja con su nombre y no gasta recursos; lo puedes mover y cambiar de tamaño igual. Préndelo cuando quieras ver cómo queda de verdad.
 
 ### Texto: tamaño, tipografía y color
 
