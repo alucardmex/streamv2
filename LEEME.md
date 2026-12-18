@@ -188,9 +188,10 @@ En **Alertas → Sonido** cada alerta tiene su sonido y su volumen: regalo chico
 
 - **Incluidos:** Campana (la de siempre), Moneda, Fanfarria, Arcade, Láser, Tambores, Explosión, Magia, Latido, Burbuja, Villancico, Cascabeles o Sin sonido. Se generan en la app, no necesitan archivos.
 - **Tuyos:** toca **Subir** en la alerta que quieras y elige un MP3, WAV u OGG. Se guarda en tu carpeta de datos (`media`) y queda en la lista para usarlo en otras alertas. Con la ✕ lo quitas de la lista.
+- **De MyInstants:** toca **MyInstants** en la alerta que quieras (o **🔎 Buscar sonidos en MyInstants** para solo guardarlo). Sale lo más popular en México; busca lo que quieras ("bruh", "aplausos", "risa") o toca una de las búsquedas rápidas. Con ▶ lo escuchas y con **Usar** se descarga a tu compu y queda puesto en esa alerta (y en **Tus sonidos** para usarlo en otras).
 - **▶** lo escuchas. El volumen de cada alerta va sobre el **Volumen general** (100% = igual que el general, hasta 150%).
 
-Las alertas personalizadas con **El sonido de la alerta** usan el que elegiste aquí para ese tamaño de regalo.
+Las alertas personalizadas con **El de siempre de esa alerta** usan el que elegiste aquí para ese tamaño de regalo.
 
 ### Probador de alertas
 
@@ -203,7 +204,7 @@ En la pestaña **Alertas**, sección **Alertas personalizadas**, toca **＋ Agre
 - **Para un regalo:** escribe el nombre del regalo. Los regalos que ya te han mandado aparecen en la lista para elegirlos. Los más comunes funcionan en español o en inglés ("Rosa" o "Rose").
 - **Desde cierta cantidad:** por ejemplo, "Desde 1,000 💎". Cuenta el total (precio × cantidad). Si hay varias, gana la más alta que alcance.
 - **Tamaño:** Chico, Mediano, Grande o Pantalla completa.
-- **Sonido:** el del video, el sonido de la alerta (el que elegiste en **Sonido** para ese tamaño de regalo) o sin sonido.
+- **Sonido:** el audio del video, el de siempre de esa alerta (el que elegiste en **Sonido** para ese tamaño de regalo), sin sonido, uno de los incluidos o uno tuyo. Con **Subir sonido** pones un MP3, WAV u OGG solo para esa alerta y con **🔎 MyInstants** buscas uno y lo pones con **Usar**. La barra junto a ▶ es su volumen (hasta 150%). Si tu sonido dura más que la alerta, se apaga suavecito al terminar.
 - **Segundos:** los videos duran lo que dure el video (hasta 60 s); las fotos y GIF usan los segundos de siempre, o los que pongas.
 
 Si un regalo tiene alerta para él y además alcanza una cantidad, gana la del regalo. Lo que no tenga alerta propia usa la animación de siempre. Una alerta para un regalo se muestra aunque ese regalo cueste menos que el mínimo de diamantes. Formatos: MP4 o WEBM para video; GIF, PNG, JPG o WEBP para imagen. Los archivos se guardan en tu carpeta de datos (`media`).

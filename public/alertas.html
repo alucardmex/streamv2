@@ -975,7 +975,9 @@ function run() {
   stage.appendChild(el);
 
   // "El sonido de la alerta" en una alerta personalizada = el que elegiste en Sonido para ese tamaño de regalo.
+  let ruleAudio = null;
   if (!rule || rule.sound === 'campana') alertSound(a, r);
+  else if (rule.sound !== 'video' && rule.sound !== 'ninguno') ruleAudio = ruleSound(rule, a, r);
   if (botin && !rule) {
     fitName(el);
     document.fonts?.ready.then(() => el.isConnected && fitName(el));
@@ -987,6 +989,8 @@ function run() {
     if (done) return;
     done = true;
     if (current?.finish === finish) current = null;
+    // Un sonido tuyo largo se apaga suavecito al terminar la alerta.
+    if (ruleAudio) fadeOut(ruleAudio);
     el.classList.add('out');
     setTimeout(() => { el.remove(); busy = false; setTimeout(run, 250); }, 520);
   };
@@ -994,7 +998,7 @@ function run() {
   const video = el.querySelector('video');
   if (video && !rule.secs) {
     // El video dura lo que dure (hasta 60 s); si hay muchas alertas en fila, se corta antes.
-    video.volume = Math.min(1, settings.alerts.volume ?? 0.6);
+    video.volume = Math.min(1, (settings.alerts.volume ?? 0.6) * vidVol(rule));
     const limit = queue.length > 4 ? 5000 : 60000;
     const t = setTimeout(finish, limit);
     video.addEventListener('ended', () => { clearTimeout(t); finish(); });
@@ -1003,7 +1007,7 @@ function run() {
   } else {
     if (video) {
       video.loop = true;
-      video.volume = Math.min(1, settings.alerts.volume ?? 0.6);
+      video.volume = Math.min(1, (settings.alerts.volume ?? 0.6) * vidVol(rule));
       video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
     }
     setTimeout(finish, ms);
@@ -1027,6 +1031,19 @@ function confetti(n, colors = ['#fe2c55', '#25f4ee', '#ffb547', '#b26bff', '#fff
 // Sonido de cada alerta (panel: Alertas → Sonido): los regalos según qué tan grandes son y lo demás según su tipo.
 // Los sonidos están en alert-sounds.js; también pueden ser archivos tuyos.
 const SOUND_KEYS = ['regalo', 'epico', 'legendario', 'mitico'];
+const vidVol = (rule) => (Number.isFinite(Number(rule?.soundVol)) ? Number(rule.soundVol) : 1);
+// Sonido elegido en una alerta personalizada: uno incluido, uno que subiste o uno de MyInstants.
+function ruleSound(rule, a, r) {
+  if (forceMute || !settings.alerts.sound || !window.AlertSounds) return null;
+  const tier = a.type === 'gift' || a.type === 'chest' ? r : 1;
+  return AlertSounds.play(rule.sound, { vol: (settings.alerts.volume ?? 0.6) * vidVol(rule), tier, kind: a.type });
+}
+function fadeOut(el) {
+  if (!el || el.paused) return;
+  const v0 = el.volume;
+  let k = 0;
+  const t = setInterval(() => { k += 1; el.volume = Math.max(0, v0 * (1 - k / 8)); if (k >= 8) { clearInterval(t); el.pause(); } }, 50);
+}
 function alertSound(a, r) {
   if (forceMute || !settings.alerts.sound || !window.AlertSounds) return;
   const key = a.type === 'gift' ? SOUND_KEYS[r] : a.type === 'goal' ? 'likes' : a.type === 'chest' ? 'cofre' : a.type;

@@ -524,6 +524,26 @@
   .cr-gimg { width: 28px; height: 28px; object-fit: contain; }
   .cr-warn { font-size: 12.5px; color: var(--gift); }
   .cr-actions { display: flex; gap: 8px; margin-left: auto; }
+  .cr-snd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .cr-snd input[type=range] { width: 110px; margin: 0; }
+  .cr-snd .snd-v { min-width: 38px; }
+  .mi-btn { white-space: nowrap; }
+  #mi-dlg { width: min(720px, calc(100vw - 32px)); }
+  .mi-for { margin: -6px 0 12px; color: var(--muted); font-size: 13.5px; }
+  .mi-for b { color: var(--text); }
+  .mi-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .mi-chips button { border: 1px solid var(--line); background: var(--ink); color: var(--text); border-radius: 999px; padding: 5px 12px; font: 600 13px var(--body); cursor: pointer; }
+  .mi-chips button:hover { border-color: var(--muted); }
+  .mi-head { margin: 14px 0 8px; font: 700 14px var(--display); color: var(--muted); }
+  .mi-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .mi-item { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 8px; border-radius: 12px; background: var(--ink); border: 1px solid var(--line); min-width: 0; }
+  .mi-item.playing { border-color: #fe2c55; box-shadow: inset 0 0 0 1px #fe2c55; }
+  .mi-play { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; color: #fff; font-size: 14px;
+    background: radial-gradient(circle at 35% 30%, #ff7a93, #fe2c55 55%, #b3123a); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 3px 8px rgba(0,0,0,.35); }
+  .mi-play:focus-visible { outline: 2px solid var(--voice); outline-offset: 2px; }
+  .mi-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mi-item .btn.sm { padding: 6px 10px; flex: none; }
+  .mi-msg { grid-column: 1 / -1; color: var(--muted); font-size: 14px; padding: 18px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; }
   .cr-empty { color: var(--muted); font-size: 14px; padding: 14px; border: 1px dashed var(--line); border-radius: 14px; }
   @media (max-width: 760px) { .cr { grid-template-columns: 1fr; } }
   .al-prev { max-width: 1000px; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; margin-bottom: 10px; }
@@ -546,8 +566,8 @@
   .al-efs.off button { opacity: .5; }
   .al-side .al-prevs .btn { padding: 7px 8px; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
   /* Sonido de cada alerta */
-  .snd-list { display: flex; flex-direction: column; gap: 6px; max-width: 780px; }
-  .snd { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(150px, 200px) minmax(90px, 130px) 42px auto auto; gap: 10px; align-items: center;
+  .snd-list { display: flex; flex-direction: column; gap: 6px; max-width: 880px; }
+  .snd { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(150px, 200px) minmax(90px, 130px) 42px auto auto auto; gap: 10px; align-items: center;
     padding: 6px 8px 6px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
   .snd-l { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .snd select { padding: 7px 8px; font-size: 13.5px; }
@@ -1071,6 +1091,7 @@
         <label class="field" style="max-width:320px"><span class="field-head">Volumen general <span class="val" id="v-avol"></span></span><input type="range" min="0" max="1" step="0.05" data-key="alerts.volume"></label>
         <div class="snd-list" id="snd-list" aria-label="Sonido de cada alerta"></div>
         <input type="file" id="snd-file" accept="audio/mpeg,audio/wav,audio/x-wav,audio/ogg,audio/mp4,audio/aac,.mp3,.wav,.ogg,.m4a,.aac" hidden>
+        <div class="row"><button type="button" class="btn sm mi-btn" id="snd-mi">🔎 Buscar sonidos en MyInstants</button></div>
         <div class="snd-files" id="snd-files"></div>
         <p class="hint" id="snd-status">El volumen de cada una va sobre el volumen general (100% = igual que el general). Las alertas con tu propio video usan el sonido que les pongas allá.</p>
       </div>
@@ -1612,6 +1633,24 @@
     <div class="vgrid" id="ex-grid"></div>
     <div class="ex-more"><button class="btn" id="ex-more" hidden>Cargar más voces</button></div>
   </div>
+</dialog>
+
+<!-- Buscar sonidos en MyInstants -->
+<dialog id="mi-dlg" aria-labelledby="mi-title">
+  <div class="dhead">
+    <h2 id="mi-title">Sonidos de MyInstants</h2>
+    <button class="xbtn" data-close aria-label="Cerrar">×</button>
+  </div>
+  <p class="mi-for" id="mi-for"></p>
+  <form class="ex-search" id="mi-form" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" id="mi-q" placeholder="Busca un sonido: bruh, aplausos, risa, sus, wow…" autocomplete="off" aria-label="Buscar sonido">
+  </form>
+  <div class="mi-chips" id="mi-chips" aria-label="Búsquedas rápidas"></div>
+  <div class="mi-head" id="mi-head" aria-live="polite"></div>
+  <div class="mi-list" id="mi-list"></div>
+  <div class="ex-more"><button class="btn" id="mi-more" hidden>Ver más</button></div>
+  <p class="hint">Los sonidos vienen de myinstants.com. Al tocar <b>Usar</b> se guardan en tu compu, así suenan aunque MyInstants no abra.</p>
 </dialog>
 
 <!-- Ajustar una de tus voces -->
@@ -3666,6 +3705,105 @@ $('#tt-burst')?.addEventListener('click', () => {
 socket.on('config', () => queueMicrotask(renderTester));
 socket.on('giftCatalog', () => queueMicrotask(renderTester));
 
+// Un sonido nuevo (subido o de MyInstants) se agrega a "Tus sonidos" y se pone donde lo pediste:
+// en una alerta de la lista de Sonido ({ row } o su clave) o en una alerta personalizada ({ rule }).
+function useSoundFile(file, name, target) {
+  settings.alerts.soundFiles = [...(settings.alerts.soundFiles || []), { file, name }];
+  const id = `file:${file}`;
+  const row = typeof target === 'string' ? target : target?.row;
+  const rule = target?.rule && (settings.alerts.custom || []).find((r) => r.id === target.rule);
+  if (row && settings.alerts.sounds[row]) settings.alerts.sounds[row].s = id;
+  if (rule) rule.sound = id;
+  saveSettingsNow();
+  renderSounds(true);
+  renderCustom(true);
+  if (row) playRow(row);
+  else if (rule) playRuleSound(rule);
+  toast(`Listo: ${name}${row || rule ? '' : ' (ya está en Tus sonidos)'}`);
+}
+
+// ---------------------------------------------------------------- MyInstants
+const miDlg = $('#mi-dlg');
+const MI_CHIPS = ['Bruh', 'Aplausos', 'Risa', 'Wow', 'Sus', 'Fail', 'Vine boom', 'Dinero', 'Gol', 'Tambores', 'Navidad', 'Sad'];
+let miTarget = null, miQ = '', miPage = 1, miItems = [], miAudio = null, miBusy = false;
+function openMi(target, label) {
+  miTarget = target;
+  $('#mi-for').innerHTML = label ? `El que elijas se pone en <b>${esc(label)}</b>.` : 'El que elijas se guarda en <b>Tus sonidos</b> para usarlo en cualquier alerta.';
+  $('#mi-chips').innerHTML = MI_CHIPS.map((c) => `<button type="button" data-michip="${esc(c)}">${esc(c)}</button>`).join('');
+  if (!miDlg.open) miDlg.showModal();
+  if (!miItems.length || miQ !== $('#mi-q').value.trim()) miSearch($('#mi-q').value.trim());
+  setTimeout(() => $('#mi-q').focus(), 30);
+}
+async function miSearch(q, more = false) {
+  if (miBusy) return;
+  miBusy = true;
+  miQ = q;
+  miPage = more ? miPage + 1 : 1;
+  if (!more) { miItems = []; $('#mi-list').innerHTML = '<div class="mi-msg">Buscando…</div>'; }
+  $('#mi-head').textContent = q ? `Resultados para “${q}”` : 'Lo más popular en México';
+  $('#mi-more').hidden = true;
+  try {
+    const r = await fetch(`/api/myinstants?q=${encodeURIComponent(q)}&page=${miPage}`);
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'No se pudo buscar');
+    miItems = more ? [...miItems, ...j.items] : j.items;
+    miRender();
+    $('#mi-more').hidden = !j.more;
+  } catch (e) {
+    if (!more) $('#mi-list').innerHTML = `<div class="mi-msg">${esc(e.message)}</div>`;
+    else toast(e.message);
+  } finally { miBusy = false; }
+}
+function miRender() {
+  $('#mi-list').innerHTML = miItems.length
+    ? miItems.map((it, i) => `<div class="mi-item" data-mi="${i}"><button type="button" class="mi-play" data-miplay="${i}" aria-label="Escuchar ${esc(it.name)}">▶</button><span class="mi-name" title="${esc(it.name)}">${esc(it.name)}</span><button type="button" class="btn sm" data-miuse="${i}">Usar</button></div>`).join('')
+    : `<div class="mi-msg">No encontré sonidos con “${esc(miQ)}”. Prueba con otra palabra, también en inglés.</div>`;
+}
+function miStop() {
+  if (miAudio) { miAudio.pause(); miAudio = null; }
+  $$('.mi-item.playing').forEach((x) => { x.classList.remove('playing'); x.querySelector('.mi-play').textContent = '▶'; });
+}
+const miAudioUrl = (it) => `/api/myinstants/audio?sound=${encodeURIComponent(it.sound || '')}&page=${encodeURIComponent(it.page || '')}`;
+$('#mi-form').addEventListener('submit', (e) => { e.preventDefault(); miStop(); miSearch($('#mi-q').value.trim()); });
+$('#mi-more').addEventListener('click', () => miSearch(miQ, true));
+miDlg.addEventListener('close', miStop);
+miDlg.addEventListener('click', async (e) => {
+  const chip = e.target.closest('[data-michip]');
+  if (chip) { $('#mi-q').value = chip.dataset.michip; miStop(); return miSearch(chip.dataset.michip); }
+  const pl = e.target.closest('[data-miplay]');
+  if (pl) {
+    const item = pl.closest('.mi-item');
+    const was = item.classList.contains('playing');
+    miStop();
+    if (was) return;
+    const it = miItems[Number(pl.dataset.miplay)];
+    item.classList.add('playing'); pl.textContent = '■';
+    miAudio = new Audio(miAudioUrl(it));
+    miAudio.volume = Math.min(1, settings?.alerts?.volume ?? 0.6);
+    miAudio.onended = miStop;
+    miAudio.onerror = () => { miStop(); toast('No se pudo escuchar ese sonido'); };
+    miAudio.play().catch(() => {});
+    return;
+  }
+  const use = e.target.closest('[data-miuse]');
+  if (use && !use.disabled) {
+    const it = miItems[Number(use.dataset.miuse)];
+    use.disabled = true; use.textContent = 'Guardando…';
+    try {
+      const r = await fetch('/api/myinstants/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(it) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'No se pudo guardar');
+      miStop();
+      miDlg.close();
+      useSoundFile(j.file, j.name, miTarget);
+    } catch (err) {
+      toast(err.message);
+      use.disabled = false; use.textContent = 'Usar';
+    }
+  }
+});
+$('#snd-mi').addEventListener('click', () => openMi(null, ''));
+
 // ---------------------------------------------------------------- alertas personalizadas
 let giftCatalog = [];
 let crRendered = '';
@@ -3698,7 +3836,14 @@ function crCard(r) {
   const when = r.kind === 'gift'
     ? `<input type="text" list="gift-catalog" placeholder="Nombre del regalo" value="${esc(r.gift)}" data-crf="gift" aria-label="Regalo">${gimg ? `<img class="cr-gimg" src="${esc(gimg)}" alt="" referrerpolicy="no-referrer">` : ''}${!r.gift.trim() ? '<span class="cr-warn">Escribe qué regalo</span>' : ''}`
     : `<span class="lbl">Desde</span><input type="number" min="1" value="${r.min}" data-crf="min" aria-label="Diamantes mínimos"><span class="lbl">💎 en total</span>`;
-  const sounds = [...(r.mediaType === 'video' ? [['video', 'Sonido del video']] : []), ['campana', 'El sonido de la alerta'], ['ninguno', 'Sin sonido']];
+  const files = settings.alerts.soundFiles || [];
+  const opt = (v, l) => `<option value="${esc(v)}" ${r.sound === v ? 'selected' : ''}>${esc(l)}</option>`;
+  const soundSel = `<select data-crf="sound" aria-label="Sonido de esta alerta">
+      <optgroup label="De la alerta">${r.mediaType === 'video' ? opt('video', '🎬 El audio del video') : ''}${opt('campana', '🔔 El de siempre de esa alerta')}${opt('ninguno', '🔇 Sin sonido')}</optgroup>
+      <optgroup label="Incluidos">${(window.AlertSounds?.PRESETS || []).filter(([id]) => id !== 'ninguno').map(([id, l]) => opt(id, l)).join('')}</optgroup>
+      ${files.length ? `<optgroup label="Tus sonidos">${files.map((f) => opt(`file:${f.file}`, f.name)).join('')}</optgroup>` : ''}
+    </select>`;
+  const vol = Number.isFinite(Number(r.soundVol)) ? Number(r.soundVol) : 1;
   return `<article class="cr${r.on === false ? ' off' : ''}" data-cr="${esc(r.id)}">
     <div class="cr-media"><div class="cr-thumb">${thumb}</div><button type="button" class="btn sm quiet" data-cract="file">Cambiar archivo</button></div>
     <div class="cr-body">
@@ -3709,7 +3854,15 @@ function crCard(r) {
       </div>
       <div class="cr-row"><span class="lbl">Tamaño</span>${seg('size', CR_SIZES)}</div>
       <div class="cr-row">
-        <span class="lbl">Sonido</span><select data-crf="sound" aria-label="Sonido">${sounds.map(([v, l]) => `<option value="${v}" ${r.sound === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <span class="lbl">Sonido</span>
+        <span class="cr-snd">${soundSel}
+          <button type="button" class="btn sm" data-cract="sndplay" aria-label="Escuchar el sonido" title="Escuchar">▶</button>
+          ${r.sound === 'campana' || r.sound === 'ninguno' ? '' : `<input type="range" min="0" max="1.5" step="0.05" value="${vol}" data-crf="soundVol" aria-label="Volumen del sonido"><span class="snd-v">${Math.round(vol * 100)}%</span>`}
+          <button type="button" class="btn sm quiet" data-cract="sndup" title="Subir un MP3, WAV u OGG para esta alerta">Subir sonido</button>
+          <button type="button" class="btn sm quiet mi-btn" data-cract="sndmi" title="Buscar un sonido en MyInstants para esta alerta">🔎 MyInstants</button>
+        </span>
+      </div>
+      <div class="cr-row">
         <span class="lbl">Segundos</span><input type="number" min="0" max="60" value="${r.secs || ''}" placeholder="${r.mediaType === 'video' ? 'lo que dure' : 'los de siempre'}" data-crf="secs" aria-label="Segundos en pantalla">
         <label class="switch"><input type="checkbox" data-crf="showText" ${r.showText !== false ? 'checked' : ''}><span class="track"></span>Mostrar nombre y regalo</label>
         <div class="cr-actions"><button type="button" class="btn sm" data-cract="test">▶ Probar</button><button type="button" class="btn sm quiet" data-cract="del">Eliminar</button></div>
@@ -3720,7 +3873,7 @@ function crCard(r) {
 function renderCustom(force) {
   const list = $('#cr-list');
   if (!list || !settings) return;
-  const json = JSON.stringify([crRules(), giftCatalog.length]);
+  const json = crKey();
   if (!force && json === crRendered) return;
   // No redibujar mientras escribes un nombre o una cantidad (se perdería lo que vas escribiendo).
   if (!force && list.contains(document.activeElement) && /^(text|number)$/.test(document.activeElement.type)) return;
@@ -3734,6 +3887,16 @@ function renderCustom(force) {
   }
 }
 const crRule = (el) => crRules().find((r) => r.id === el.closest('[data-cr]')?.dataset.cr);
+const crKey = () => JSON.stringify([crRules(), giftCatalog.length, settings.alerts.soundFiles || []]);
+// Escuchar el sonido de una alerta personalizada en el panel.
+function playRuleSound(r) {
+  if (!r || !window.AlertSounds) return;
+  if (r.sound === 'video') return toast('Suena el audio de tu video');
+  if (r.sound === 'ninguno') return toast('Esta alerta no tiene sonido');
+  const vol = (settings.alerts.volume ?? 0.6) * (r.sound === 'campana' ? 1 : (Number.isFinite(Number(r.soundVol)) ? Number(r.soundVol) : 1));
+  if (r.sound === 'campana') return playRow('regalo');
+  AlertSounds.play(r.sound, { vol, tier: 1, kind: 'gift' });
+}
 
 $('#cr-add')?.addEventListener('click', () => { crTarget = null; $('#cr-file').click(); });
 $('#cr-file')?.addEventListener('change', (e) => {
@@ -3780,6 +3943,7 @@ document.addEventListener('input', (e) => {
     r.giftImage = g?.image || '';
   } else if (f === 'min') r.min = Math.max(1, Number(el.value) || 1);
   else if (f === 'secs') r.secs = Math.max(0, Math.min(60, Number(el.value) || 0));
+  else if (f === 'soundVol') { r.soundVol = Number(el.value); el.nextElementSibling.textContent = `${Math.round(r.soundVol * 100)}%`; crRendered = crKey(); }
   crSave();
 });
 document.addEventListener('change', (e) => {
@@ -3787,15 +3951,16 @@ document.addEventListener('change', (e) => {
   if (!el) return;
   const r = crRule(el);
   if (!r) return;
+  if (el.dataset.crf === 'soundVol') { playRuleSound(r); return; }
   if (el.type === 'checkbox') r[el.dataset.crf] = el.checked;
-  else if (el.tagName === 'SELECT') r[el.dataset.crf] = el.value;
+  else if (el.tagName === 'SELECT') { r[el.dataset.crf] = el.value; if (el.dataset.crf === 'sound') setTimeout(() => playRuleSound(r), 0); }
   else if (el.dataset.crf === 'gift') {
     // Solo se actualiza la imagen del regalo junto al campo (redibujar todo aquí se comería el siguiente clic).
     el.parentElement.querySelectorAll('.cr-gimg, .cr-warn').forEach((x) => x.remove());
     const known = giftCatalog.find((g) => (r.giftId && g.id === r.giftId) || g.name === r.gift);
     const gimg = r.giftImage || known?.image;
     el.insertAdjacentHTML('afterend', (gimg ? `<img class="cr-gimg" src="${esc(gimg)}" alt="" referrerpolicy="no-referrer">` : '') + (!r.gift.trim() ? '<span class="cr-warn">Escribe qué regalo</span>' : ''));
-    crRendered = JSON.stringify([crRules(), giftCatalog.length]);
+    crRendered = crKey();
     return;
   }
   else return;
@@ -3815,6 +3980,9 @@ document.addEventListener('click', (e) => {
   const r = crRule(act);
   if (!r) return;
   if (act.dataset.cract === 'file') { crTarget = r.id; $('#cr-file').click(); }
+  else if (act.dataset.cract === 'sndplay') playRuleSound(r);
+  else if (act.dataset.cract === 'sndup') { sndTarget = { rule: r.id }; $('#snd-file').click(); }
+  else if (act.dataset.cract === 'sndmi') openMi({ rule: r.id }, r.kind === 'gift' ? `la alerta de ${r.gift || 'este regalo'}` : `la alerta desde ${fmt(r.min)} 💎`);
   else if (act.dataset.cract === 'del') {
     settings.alerts.custom = crRules().filter((x) => x !== r);
     crSave(true);
@@ -3903,6 +4071,7 @@ function renderSounds(force) {
       <input type="range" min="0" max="1.5" step="0.05" value="${s.v}" data-sndf="v" aria-label="Volumen de ${esc(label)}"><span class="snd-v">${Math.round(s.v * 100)}%</span>
       <button type="button" class="btn sm" data-sndact="play" aria-label="Escuchar ${esc(label)}" title="Escuchar">▶</button>
       <button type="button" class="btn sm quiet" data-sndact="up" title="Subir un sonido tuyo para esta alerta">Subir</button>
+      <button type="button" class="btn sm quiet mi-btn" data-sndact="mi" title="Buscar un sonido en MyInstants para esta alerta">MyInstants</button>
     </div>`;
   }).join('');
   $('#snd-files').innerHTML = files.length
@@ -3940,6 +4109,7 @@ document.addEventListener('click', (e) => {
   if (act) {
     const k = act.closest('[data-snd]').dataset.snd;
     if (act.dataset.sndact === 'play') return playRow(k);
+    if (act.dataset.sndact === 'mi') return openMi({ row: k }, SND_ROWS.find((r) => r[0] === k)?.[1]);
     sndTarget = k;
     return $('#snd-file').click();
   }
@@ -3949,6 +4119,8 @@ document.addEventListener('click', (e) => {
     settings.alerts.soundFiles = (settings.alerts.soundFiles || []).filter((f) => f.file !== file);
     // Las alertas que lo usaban regresan a su sonido de siempre.
     for (const [k, v] of Object.entries(settings.alerts.sounds)) if (v.s === `file:${file}`) v.s = SND_DEFAULT[k] || 'campana';
+    for (const r of settings.alerts.custom || []) if (r.sound === `file:${file}`) r.sound = 'campana';
+    renderCustom(true);
     saveSettingsNow();
     renderSounds(true);
     toast('Sonido quitado');
@@ -3971,12 +4143,7 @@ $('#snd-file')?.addEventListener('change', (e) => {
     if (xhr.status !== 200) return toast(res.error || 'No se pudo subir el sonido');
     if (res.kind !== 'audio') return toast('Ese archivo no es de audio. Usa MP3, WAV u OGG.');
     const name = file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Mi sonido';
-    settings.alerts.soundFiles = [...(settings.alerts.soundFiles || []), { file: res.file, name }];
-    settings.alerts.sounds[k].s = `file:${res.file}`;
-    saveSettingsNow();
-    renderSounds(true);
-    playRow(k);
-    toast(`Listo: ${name}`);
+    useSoundFile(res.file, name, k);
   };
   xhr.onerror = () => { status.textContent = before; toast('No se pudo subir el sonido'); };
   status.textContent = `Subiendo ${file.name}…`;

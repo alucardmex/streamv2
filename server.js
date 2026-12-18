@@ -296,12 +296,13 @@ function cleanCustom(list) {
     media: MEDIA_NAME.test(String(r.media || '')) ? String(r.media) : '',
     mediaType: pick1(r.mediaType, ['video', 'image'], 'image'),
     size: pick1(r.size, ['chico', 'mediano', 'grande', 'completo'], 'mediano'),
-    sound: pick1(r.sound, ['video', 'campana', 'ninguno'], 'campana'),
+    // 'video' (el audio del video), 'campana' (el sonido de siempre de esa alerta), un sonido incluido o 'file:<archivo>' (tuyo).
+    sound: ['video', 'campana', 'ninguno'].includes(r.sound) || SOUND_PRESETS.includes(r.sound) || (String(r.sound || '').startsWith('file:') && AUDIO_NAME.test(String(r.sound).slice(5))) ? String(r.sound) : 'campana',
+    soundVol: Number.isFinite(Number(r.soundVol)) ? Math.max(0, Math.min(1.5, Number(r.soundVol))) : 1,
     showText: r.showText !== false,
     secs: Math.max(0, Math.min(60, Number(r.secs) || 0)),
   }));
 }
-config.settings.alerts.custom = cleanCustom(config.settings.alerts.custom);
 
 // Sonidos de las alertas: solo sonidos incluidos o archivos de audio que subiste.
 const SOUND_PRESETS = ['campana', 'moneda', 'fanfarria', 'arcade', 'laser', 'tambores', 'explosion', 'magia', 'latido', 'burbuja', 'villancico', 'cascabeles', 'ninguno'];
@@ -324,6 +325,7 @@ function cleanAlertSounds(a) {
   a.likeGoalEvery = Math.max(100, Math.min(10000000, Math.round(Number(a.likeGoalEvery) || 5000)));
 }
 cleanAlertSounds(config.settings.alerts);
+config.settings.alerts.custom = cleanCustom(config.settings.alerts.custom);
 const clampN = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 function cleanSeason(x) {
   x.mode = pick1(x.mode, ['auto', 'navidad', 'off'], 'auto');
@@ -362,8 +364,19 @@ config.settings.scenes = cleanScenes(config.settings.scenes);
 
 // Al abrir, borra los archivos que ya no usa ninguna alerta.
 try {
-  const used = new Set(config.settings.alerts.custom.map((r) => r.media));
+  // (los sonidos que subiste o bajaste de MyInstants también se quedan)
+  const used = new Set([...config.settings.alerts.custom.map((r) => r.media), ...(config.settings.alerts.soundFiles || []).map((f) => f.file)]);
   for (const f of fs.readdirSync(MEDIA_DIR)) if (MEDIA_NAME.test(f) && !used.has(f)) fs.rmSync(path.join(MEDIA_DIR, f), { force: true });
+} catch {}
+// Tus sonidos cuyo archivo ya no existe se quitan de la lista (y esas alertas vuelven a su sonido de siempre).
+try {
+  const al = config.settings.alerts;
+  const gone = new Set((al.soundFiles || []).map((f) => f.file).filter((f) => !fs.existsSync(path.join(MEDIA_DIR, f))));
+  if (gone.size) {
+    al.soundFiles = al.soundFiles.filter((f) => !gone.has(f.file));
+    for (const [k, v] of Object.entries(al.sounds)) if (gone.has(String(v.s).slice(5))) v.s = DEFAULT_CONFIG.settings.alerts.sounds[k].s;
+    for (const r of al.custom) if (gone.has(String(r.sound).slice(5))) r.sound = 'campana';
+  }
 } catch {}
 
 // Regalos que te han mandado (nombre tal como lo manda TikTok, imagen y precio), para elegirlos en el panel.
@@ -947,17 +960,7 @@ async function refreshFollowers() {
   if (!u || followersBusy) return;
   followersBusy = true;
   try {
-    const ctl = new AbortController();
-    const tm = setTimeout(() => ctl.abort(), 15000);
-    const res = await fetch(`https://www.tiktok.com/@${encodeURIComponent(u)}?lang=es`, {
-      signal: ctl.signal,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-        'Accept-Language': 'es-MX,es;q=0.9',
-        Accept: 'text/html,application/xhtml+xml',
-      },
-    });
-    clearTimeout(tm);
+    const res = await webFetch(`https://www.tiktok.com/@${encodeURIComponent(u)}?lang=es`, { headers: { Accept: 'text/html,application/xhtml+xml' } });
     const html = await res.text();
     const m = html.match(/"followerCount":\s*(\d+)/);
     if (m) setFollowers(Number(m[1]), 'perfil');
@@ -1246,6 +1249,106 @@ app.post('/api/media', express.raw({ type: () => true, limit: '400mb' }), (req, 
     res.json({ file, kind });
   } catch (e) {
     res.status(500).json({ error: 'No se pudo guardar el archivo: ' + e.message });
+  }
+});
+
+// Pide una página de internet. Dentro de la app usa la red de Chromium (como un navegador),
+// que pasa mejor por las protecciones de sitios como TikTok o MyInstants.
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+async function webFetch(url, { timeout = 15000, headers = {} } = {}) {
+  const h = { 'User-Agent': BROWSER_UA, 'Accept-Language': 'es-MX,es;q=0.9', ...headers };
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), timeout);
+  try {
+    if (process.versions.electron && !process.env.STREAMV2_NODE_FETCH) {
+      const { net } = await import('electron');
+      return await net.fetch(url, { headers: h, signal: ctl.signal });
+    }
+    return await fetch(url, { headers: h, signal: ctl.signal });
+  } finally { clearTimeout(tm); }
+}
+
+// --- MyInstants: buscar botones de sonido y guardarlos como tus sonidos ----------------------
+const MI_BASE = process.env.STREAMV2_MI_BASE || 'https://www.myinstants.com';
+const MI_SOUND = /^\/media\/sounds\/[^?#\s'"<>]+\.mp3$/i;
+const MI_INSTANT = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?instant\/[a-z0-9_-]+\/?$/i;
+const htmlText = (t) => String(t || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/\s+/g, ' ').trim();
+function parseInstants(html) {
+  const out = [];
+  const seen = new Set();
+  for (const chunk of String(html).split(/<div[^>]+class="[^"]*\binstant\b[^"]*"/i).slice(1)) {
+    const part = chunk.slice(0, 3000);
+    const snd = part.match(/\/media\/sounds\/[^'"\s<>?#]+?\.mp3/i)?.[0] || '';
+    const link = part.match(/href="(\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?instant\/[^"#?]+)"/i)?.[1] || '';
+    const name = htmlText(part.match(/class="[^"]*instant-link[^"]*"[^>]*>([^<]+)</i)?.[1]
+      || part.match(/title="(?:Reproducir (?:el )?sonido (?:de )?|Play )([^"]+)"/i)?.[1]
+      || (link ? decodeURIComponent(link.split('/').filter(Boolean).pop()).replace(/-\d+$/, '').replace(/[-_]+/g, ' ') : ''));
+    const key = link || snd;
+    if (!key || seen.has(key) || !name) continue;
+    seen.add(key);
+    out.push({ name: name.slice(0, 60), sound: MI_SOUND.test(snd) ? snd : '', page: MI_INSTANT.test(link) ? link : '' });
+    if (out.length >= 60) break;
+  }
+  return out;
+}
+// Si el botón no traía su mp3, se busca en su página.
+async function miSoundPath({ sound, page }) {
+  if (MI_SOUND.test(String(sound || ''))) return String(sound);
+  if (!MI_INSTANT.test(String(page || ''))) throw new Error('Sonido no válido');
+  const r = await webFetch(MI_BASE + page);
+  const m = (await r.text()).match(/\/media\/sounds\/[^'"\s<>?#]+?\.mp3/i);
+  if (!m) throw new Error('No encontré el audio de ese botón');
+  return m[0];
+}
+app.get('/api/myinstants', async (req, res) => {
+  const q = String(req.query.q || '').trim().slice(0, 80);
+  const page = clampN(req.query.page, 1, 50, 1);
+  // Sin búsqueda: los más populares en México.
+  const url = q ? `${MI_BASE}/es/search/?name=${encodeURIComponent(q)}${page > 1 ? `&page=${page}` : ''}` : `${MI_BASE}/es/index/mx/${page > 1 ? `?page=${page}` : ''}`;
+  try {
+    const r = await webFetch(url);
+    if (r.status === 404) return res.json({ items: [], more: false });
+    if (!r.ok) throw new Error(`MyInstants respondió ${r.status}`);
+    const html = await r.text();
+    const items = parseInstants(html);
+    if (!items.length && /cf-chl|challenge-platform|Just a moment/i.test(html)) throw new Error('MyInstants pidió verificación. Intenta de nuevo en un momento.');
+    res.json({ items, more: new RegExp(`[?&]page=${page + 1}\\b`).test(html) });
+  } catch (e) {
+    res.status(502).json({ error: e.name === 'AbortError' ? 'MyInstants tardó demasiado. Revisa tu internet.' : `No se pudo buscar en MyInstants: ${e.message}` });
+  }
+});
+// Escuchar un botón antes de guardarlo (pasa por aquí para que suene igual dentro de la app).
+app.get('/api/myinstants/audio', async (req, res) => {
+  try {
+    const p = await miSoundPath({ sound: req.query.sound, page: req.query.page });
+    const r = await webFetch(MI_BASE + p);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 10 * 1024 * 1024) throw new Error('El sonido es demasiado grande');
+    res.set('Content-Type', 'audio/mpeg');
+    res.set('Cache-Control', 'max-age=3600');
+    res.send(buf);
+  } catch (e) {
+    res.status(502).json({ error: e.message });
+  }
+});
+// Guarda un botón de MyInstants como uno de tus sonidos.
+app.post('/api/myinstants/save', async (req, res) => {
+  try {
+    const { sound, page } = req.body || {};
+    const name = htmlText(req.body?.name).slice(0, 60) || 'Sonido de MyInstants';
+    const p = await miSoundPath({ sound, page });
+    const r = await webFetch(MI_BASE + p);
+    if (!r.ok) throw new Error(`MyInstants respondió ${r.status}`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (!buf.length) throw new Error('El sonido llegó vacío');
+    if (buf.length > 10 * 1024 * 1024) throw new Error('El sonido es demasiado grande (más de 10 MB)');
+    const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'sonido';
+    const file = `${Date.now().toString(36)}-${slug}.mp3`;
+    fs.writeFileSync(path.join(MEDIA_DIR, file), buf);
+    res.json({ file, name, kind: 'audio' });
+  } catch (e) {
+    res.status(502).json({ error: e.name === 'AbortError' ? 'MyInstants tardó demasiado. Revisa tu internet.' : `No se pudo guardar el sonido: ${e.message}` });
   }
 });
 

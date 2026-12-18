@@ -1,8 +1,7 @@
-**Overlay de seguidores con meta, y el árbol a tu gusto.**
+**Sonidos para tus alertas personalizadas, y MyInstants dentro de la app 🔊**
 
-- **Seguidores (nuevo overlay):** cuántos seguidores tienes en TikTok, una barra con tu **meta** y cuántos te faltan. Cuando alguien te sigue en el live sale "+1" con su nombre y foto, y al cruzar la meta, "¡META CUMPLIDA!" con confeti. Estilos Tarjeta, Barra, Círculo y Minimal. Link: `http://127.0.0.1:3939/seguidores.html`
-- El número se lee de tu perfil de TikTok cada 10 minutos y sube solo con cada seguidor nuevo del live. Si hace falta, lo corriges a mano
-- **Árbol de regalos:** ya solo se adorna con los regalos que te mandan en TikTok (se quitaron las cajas de regalo del piso y los regalos de ejemplo)
-- **Velocidad de giro** del árbol con una barra de 0 a 100 (0 = quieto)
+- En cada **alerta personalizada** (las de tu video, foto o GIF para un regalo) ahora eliges su sonido: uno incluido, **uno tuyo que subes ahí mismo** (MP3, WAV u OGG) o uno de **MyInstants**, con su propio volumen
+- **MyInstants:** busca botones de sonido sin salir de la app, escúchalos y con **Usar** se guardan en tu compu y quedan puestos en esa alerta. También está en la lista de sonidos de cada tipo de alerta
+- Arreglado: los sonidos que subías se podían borrar al cerrar y volver a abrir la app. Ahora se quedan
 
-**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.30.0 lista", toca **Actualizar**.
+**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.31.0 lista", toca **Actualizar**.
