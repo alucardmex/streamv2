@@ -1,8 +1,10 @@
-**Llegó la Navidad 🎄: overlays y alertas decorados, y el nuevo Árbol de regalos.**
+**El Árbol de regalos ahora es 3D 🎄**
 
-- **Temporada navideña:** luces de colores que parpadean y nieve en tus overlays, gorro de Santa al #1 y en las alertas, nevada al salir cada alerta y sonidos navideños (Villancico y Cascabeles). Se prende sola del 1 de diciembre al 6 de enero; la puedes dejar siempre prendida o apagarla en **Overlays → Temporada navideña**
-- **Árbol de regalos** (nuevo overlay, en **Overlays**): cada regalo cuelga una esfera con la foto de quien lo mandó y prende más luces. Al llegar a la meta se prende la estrella, sale "¡ÁRBOL COMPLETO!" y empieza un árbol nuevo. Estilos Pino, Nevado y Dorado. Link: `http://127.0.0.1:3939/arbol.html`
-- **Efecto nuevo de alertas: 🎁 Regalo sorpresa.** Cae una caja de regalo, se le vuela la tapa y sale la foto entre copos de nieve
-- Tus links de OBS y TikTok LIVE Studio no cambian
+- El pino **gira en 3D**: las esferas con la foto de quien mandó el regalo pasan por delante y por detrás, la guirnalda de luces va en espiral, la estrella gira como moneda y los regalos del piso dan la vuelta con el árbol
+- Nieve con profundidad (cae por delante y por detrás del árbol)
+- Cuando llega un regalo, el árbol gira solo para que veas caer y columpiarse la esfera nueva
+- Al llenarse, da una vuelta de festejo con chispas doradas que suben en espiral hasta la estrella
+- Nuevo ajuste **Giro del árbol**: Lento, Normal, Rápido o Quieto (solo se mece)
+- Las esferas son más grandes, para que se vean bien las fotos
 
-**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.27.0 lista", toca **Actualizar**.
+**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.28.0 lista", toca **Actualizar**.

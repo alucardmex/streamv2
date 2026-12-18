@@ -7,61 +7,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/fx.css">
 <style>
-  /* Árbol de regalos: cada regalo cuelga una esfera con la foto de quien lo mandó y prende luces.
-     Al llegar a la meta se prende la estrella y empieza un árbol nuevo.
-     ?estilo=pino|nevado|dorado  ?escala=1.2  ?titulo=0  ?fondo=0  ?demo=1  ?animacion=0 */
-  :root { --ink: #10130f; }
+  /* Árbol de regalos en 3D: el pino gira, cada regalo cuelga una esfera con la foto de quien lo mandó
+     y los diamantes prenden las luces. Al llegar a la meta se prende la estrella y empieza un árbol nuevo.
+     ?estilo=pino|nevado|dorado  ?giro=quieto|lento|normal|rapido  ?escala=1.2  ?titulo=0  ?fondo=0  ?demo=1  ?animacion=0 */
   html, body { margin: 0; background: transparent; overflow: hidden; color: #fff; font-family: 'Outfit', system-ui, sans-serif; }
   .stage { display: inline-block; padding: 14px; transform-origin: top left; }
-  .pino { --t1: #0c4a2c; --t2: #1f8f4e; --t3: #2fbf63; --trunk: #6b3d1f; --wire: #0a2a17; --bg1: rgba(10,26,18,.86); --bg2: rgba(26,12,18,.86); --acc: #ffcc33; --acc2: #ff3b4a; }
-  .nevado { --t1: #164a4a; --t2: #3c8f86; --t3: #8fd6c8; --trunk: #5b4636; --wire: #24434a; --bg1: rgba(14,30,52,.86); --bg2: rgba(10,16,34,.86); --acc: #bfe8ff; --acc2: #5ab8ff; }
-  .dorado { --t1: #0b3b2e; --t2: #11624a; --t3: #1d8a68; --trunk: #4a2d18; --wire: #8a6a1c; --bg1: rgba(30,20,8,.88); --bg2: rgba(12,10,8,.88); --acc: #ffd36b; --acc2: #fff1c2; }
+  .pino { --bg1: rgba(10,26,18,.86); --bg2: rgba(26,12,18,.86); --acc: #ffcc33; --acc2: #ff3b4a; }
+  .nevado { --bg1: rgba(14,30,52,.86); --bg2: rgba(10,16,34,.86); --acc: #bfe8ff; --acc2: #5ab8ff; }
+  .dorado { --bg1: rgba(30,20,8,.88); --bg2: rgba(12,10,8,.88); --acc: #ffd36b; --acc2: #fff1c2; }
   .box { position: relative; width: 420px; box-sizing: border-box; padding: 16px 10px 16px; border-radius: 28px;
     background: radial-gradient(ellipse at 50% 18%, rgba(255,220,120,.16), transparent 55%), linear-gradient(180deg, var(--bg1), var(--bg2));
     box-shadow: inset 0 0 0 2px rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.45); }
   .nobg .box { background: none; box-shadow: none; }
   .t { margin: 0 0 4px; text-align: center; font: 900 26px/1.1 'Outfit', sans-serif; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.5); }
   .tree { position: relative; width: 400px; height: 500px; margin: 0 auto; }
-  .tree svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .tier-a { stop-color: var(--t1); } .tier-b { stop-color: var(--t2); } .tier-c { stop-color: var(--t3); }
-  .tierline { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 2; }
-  .snowcap { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; opacity: 0; }
-  .nevado .snowcap { opacity: .92; }
-  .wire { fill: none; stroke: var(--wire); stroke-width: 2; opacity: .55; }
-  .dorado .wire { stroke-width: 4; stroke-dasharray: 1 7; stroke-linecap: round; }
-  .bulb { fill: var(--bc); opacity: .22; transition: opacity .5s; }
-  .bulb.lit { opacity: 1; }
-  .bulb.lit { animation: tw 1.7s ease-in-out infinite; }
-  @keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
-  .bulb.pop { animation: bulbPop .6s ease-out, tw 1.7s ease-in-out .6s infinite; }
-  @keyframes bulbPop { 0% { opacity: 0; } 40% { opacity: 1; } }
-  .star { fill: #4a4a3a; stroke: #8a8a70; stroke-width: 2; transition: fill .6s; transform-origin: 200px 44px; }
-  .full .star { fill: #ffd83a; stroke: #fff4b0; animation: starPop .9s cubic-bezier(.2,1.6,.4,1); filter: drop-shadow(0 0 10px #ffd83a) drop-shadow(0 0 26px #ffb21e); }
-  @keyframes starPop { 0% { transform: scale(.3) rotate(-40deg); } 100% { transform: none; } }
-  .rays { opacity: 0; transform-origin: 200px 44px; }
-  .full .rays { opacity: .85; animation: spin 7s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .halo { opacity: calc(.15 + var(--p, 0) * .55); transition: opacity .8s; }
-  /* esferas */
-  .orns { position: absolute; inset: 0; }
-  .orn { position: absolute; width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2); }
-  .orn .sw { position: absolute; inset: 0; transform-origin: 50% -14px; }
-  .orn .str { position: absolute; left: 50%; top: -14px; width: 1.5px; height: 12px; margin-left: -.75px; background: rgba(255,240,200,.7); }
-  .orn .cap { position: absolute; left: 50%; top: -5px; width: 34%; height: 8px; margin-left: -17%; border-radius: 3px 3px 1px 1px; background: linear-gradient(90deg, #a77d22, #ffe08a, #a77d22); }
-  .orn .ball { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--oc); box-shadow: 0 0 0 3px var(--oc), 0 6px 12px rgba(0,0,0,.45), 0 0 14px var(--og); }
-  .orn .ball img, .orn .ball .ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-  .orn .ball .ini { display: grid; place-items: center; font: 800 calc(var(--s) * .45)/1 'Outfit', sans-serif; color: #fff; }
-  .orn .ball::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 26%, rgba(255,255,255,.75), rgba(255,255,255,0) 32%), radial-gradient(circle at 70% 80%, transparent 50%, rgba(0,0,0,.35)); }
-  .orn.new { animation: ornDrop .9s cubic-bezier(.3,1.35,.5,1) both; }
-  .orn.new .sw { animation: swing 2.2s ease-out .5s both; }
-  @keyframes ornDrop { 0% { opacity: 0; transform: translateY(-160px) scale(.3); } 60% { opacity: 1; } }
-  @keyframes swing { 0% { transform: rotate(16deg); } 25% { transform: rotate(-11deg); } 50% { transform: rotate(6deg); } 75% { transform: rotate(-3deg); } 100% { transform: none; } }
-  .fx-on .orn:not(.new) .sw { animation: sway calc(4s * var(--spd)) ease-in-out infinite; animation-delay: var(--d); }
-  @keyframes sway { 0%, 100% { transform: rotate(calc(-3deg * var(--amp))); } 50% { transform: rotate(calc(3deg * var(--amp))); } }
-  .orn.out { animation: ornFall .8s ease-in forwards; animation-delay: var(--d); }
-  @keyframes ornFall { to { opacity: 0; transform: translateY(240px) rotate(40deg); } }
-  .spark { position: absolute; pointer-events: none; font-size: 16px; color: #fff6c2; text-shadow: 0 0 8px #ffd83a; animation: spk .9s ease-out forwards; }
-  @keyframes spk { from { opacity: 1; transform: translate(0, 0) scale(.6); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2); } }
+  .tree canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* barra y textos */
   .bar { position: relative; height: 18px; margin: 6px 18px 0; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
   .bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: inherit; transition: width 1s cubic-bezier(.2,.9,.3,1);
@@ -80,14 +40,13 @@
   .last.flash { animation: lastIn .6s cubic-bezier(.2,1.4,.4,1); }
   @keyframes lastIn { from { opacity: 0; transform: translateY(10px) scale(.9); } }
   /* árbol completo */
-  .banner { position: absolute; left: 50%; top: 46%; z-index: 5; width: 320px; margin-left: -160px; text-align: center; pointer-events: none; animation: banIn .8s cubic-bezier(.2,1.5,.4,1) both; }
+  .banner { position: absolute; left: 50%; top: 46%; z-index: 5; width: 320px; margin-left: -160px; text-align: center; pointer-events: none; perspective: 600px; }
   .banner b { display: block; padding: 10px 18px 4px; border-radius: 16px; background: linear-gradient(180deg, #ff3b4a, #b3112a); box-shadow: 0 0 0 3px #ffd83a, 0 12px 30px rgba(0,0,0,.5);
-    font: 700 40px/1 'Teko', sans-serif; letter-spacing: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.3); }
-  .banner span { display: inline-block; margin-top: 8px; padding: 6px 14px; border-radius: 12px; background: rgba(10,10,14,.82); font-size: 16px; font-weight: 700; }
-  @keyframes banIn { from { opacity: 0; transform: scale(.4) rotate(-8deg); } }
-  .flake { position: absolute; top: -20px; pointer-events: none; color: #fff; font-size: 18px; text-shadow: 0 0 6px rgba(170,220,255,.9); animation: fall linear forwards; }
-  @keyframes fall { to { transform: translate(var(--dx), 560px) rotate(var(--r)); opacity: .2; } }
-  .snowbg { position: absolute; inset: 0; pointer-events: none; }
+    font: 700 40px/1 'Teko', sans-serif; letter-spacing: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.3); animation: banIn 1s cubic-bezier(.2,1.4,.4,1) both; transform-origin: 50% 100%; }
+  .banner span { display: inline-block; margin-top: 8px; padding: 6px 14px; border-radius: 12px; background: rgba(10,10,14,.82); font-size: 16px; font-weight: 700; animation: banIn .8s .35s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes banIn { from { opacity: 0; transform: rotateX(-95deg) scale(.6); } }
+  .banner.out { animation: banOut .5s ease-in forwards; }
+  @keyframes banOut { to { opacity: 0; transform: scale(.7) translateY(20px); } }
 </style>
 </head>
 <body>
@@ -99,134 +58,656 @@
 <script>
 const P = new URLSearchParams(location.search);
 const STYLES = ['pino', 'nevado', 'dorado'];
+const SPINS = { quieto: 0, lento: 0.14, normal: 0.3, rapido: 0.6 };
 const root = document.getElementById('root');
 const stage = document.getElementById('stage');
-let cfg = { style: 'pino', title: '🎄 Árbol de regalos', showTitle: true, bg: true, goal: 5000, showBar: true, showLast: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true } };
+let cfg = { style: 'pino', spin: 'normal', title: '🎄 Árbol de regalos', showTitle: true, bg: true, goal: 5000, showBar: true, showLast: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true } };
 let st = { total: 0, goal: 5000, round: 1, ornaments: [], full: false };
 let demo = null;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n) => Number(n || 0).toLocaleString('es-MX');
-const rnd = (a, b) => a + Math.random() * (b - a);
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const easeOutBack = (t) => { const c = 1.6; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
+// Números "al azar" pero siempre iguales (así el árbol se ve igual cada vez que carga).
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-// ---------- El dibujo del árbol (coordenadas 0–400 × 0–500) ----------
+// =====================================================================================
+// El mundo en 3D: el eje del árbol es y (hacia arriba), z apunta a la cámara.
+// La cámara está un poquito arriba, viendo hacia abajo, con perspectiva.
+// =====================================================================================
+const W = 400, H = 500, CX = 200, GY = 446, FOCAL = 1100, ELEV = 0.2;
+const CE = Math.cos(ELEV), SE = Math.sin(ELEV);
+function proj(x, y, z) {
+  const p = FOCAL / (FOCAL - z);
+  return [CX + x * p, GY - (y * CE - z * SE) * p, p];
+}
+// Pisos del pino (de abajo hacia arriba): dónde empieza, dónde acaba y qué tan ancho es abajo.
 const TIERS = [
-  { top: 196, bottom: 418, half: 168, n: 7 },
-  { top: 118, bottom: 304, half: 128, n: 6 },
-  { top: 58, bottom: 196, half: 88, n: 5 },
+  { y0: 34, y1: 205, R: 164, k: 11 },
+  { y0: 118, y1: 282, R: 126, k: 9 },
+  { y0: 196, y1: 348, R: 90, k: 8 },
+  { y0: 268, y1: 386, R: 56, k: 6 },
 ];
-function tierPath({ top, bottom, half, n }) {
-  const cx = 200, h = bottom - top;
-  let d = `M${cx} ${top} C${cx - half * 0.18} ${top + h * 0.3} ${cx - half * 0.72} ${bottom - h * 0.22} ${cx - half} ${bottom}`;
-  const step = (half * 2) / n;
-  for (let i = 0; i < n; i++) d += ` Q${cx - half + step * (i + 0.5)} ${bottom + 16} ${cx - half + step * (i + 1)} ${bottom}`;
-  d += ` C${cx + half * 0.72} ${bottom - h * 0.22} ${cx + half * 0.18} ${top + h * 0.3} ${cx} ${top} Z`;
-  return d;
+const STAR_Y = 398;
+const tierR = (t, y) => (y < t.y0 || y > t.y1 ? -1 : t.R * (t.y1 - y) / (t.y1 - t.y0));
+// El piso que da la cara hacia afuera a esa altura (el más ancho).
+function outer(y) {
+  let best = -1, r = 0;
+  TIERS.forEach((t, i) => { const v = tierR(t, y); if (v > r) { r = v; best = i; } });
+  return [best < 0 ? 0 : best, r];
 }
-function capPath({ bottom, half, n }) {
-  const cx = 200, step = (half * 2) / n;
-  let d = `M${cx - half + 4} ${bottom - 2}`;
-  for (let i = 0; i < n; i++) d += ` Q${cx - half + step * (i + 0.5)} ${bottom + 12} ${cx - half + step * (i + 1)} ${bottom - 2}`;
-  return d;
-}
-// Ancho del árbol a cierta altura (para acomodar luces y esferas adentro).
-function halfAt(y) {
-  let w = 0;
-  for (const t of TIERS) if (y >= t.top && y <= t.bottom) w = Math.max(w, ((y - t.top) / (t.bottom - t.top)) ** 0.9 * t.half);
-  return w;
-}
-// Guirnaldas de luces: de abajo hacia arriba (se prenden en ese orden).
-const GARLANDS = [[392, 30], [334, 26], [270, 26], [212, 24], [160, 20], [112, 18]];
-const BULB_COLORS = { pino: ['#ff3b3b', '#ffd23f', '#2ee66b', '#3aa8ff', '#ff7ad9'], nevado: ['#bfe8ff', '#ffffff', '#5ab8ff', '#9fd8ff'], dorado: ['#ffd36b', '#fff1c2', '#ffb21e'] };
-const ORN_COLORS = [['#e8273d', 'rgba(255,60,80,.6)'], ['#f2b51d', 'rgba(255,200,60,.6)'], ['#2f7bff', 'rgba(70,140,255,.6)'], ['#9b4dff', 'rgba(160,90,255,.6)'], ['#14b866', 'rgba(40,220,120,.5)'], ['#d8dde6', 'rgba(255,255,255,.5)']];
-function garlands() {
-  const paths = [], bulbs = [];
-  GARLANDS.forEach(([y, sag], gi) => {
-    const hw = halfAt(y) - 8;
-    if (hw < 20) return;
-    const x0 = 200 - hw, x1 = 200 + hw, y0 = y - sag * 0.9, y1 = y - sag * 0.2;
-    const flip = gi % 2;
-    const [ya, yb] = flip ? [y1, y0] : [y0, y1];
-    paths.push(`M${x0} ${ya} Q200 ${y + sag * 0.55} ${x1} ${yb}`);
-    const n = Math.max(4, Math.round(hw / 22));
-    for (let i = 1; i < n; i++) {
-      const t = i / n;
-      const bx = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * 200 + t ** 2 * x1;
-      const by = (1 - t) ** 2 * ya + 2 * (1 - t) * t * (y + sag * 0.55) + t ** 2 * yb;
-      bulbs.push([bx, by]);
+
+const PAL = {
+  pino: { body: ['#08331c', '#1d7a3f', '#2c9a50', '#0b3d22'], needles: ['#09341b', '#0f4d29', '#176a37', '#23884a', '#3fae5f'], wire: 'rgba(10,30,16,.8)', lights: ['#ff3b3b', '#ffd23f', '#2ee66b', '#3aa8ff', '#ff7ad9', '#ff9a2e'], ground: ['rgba(255,255,255,.14)', 'rgba(255,255,255,0)'], snow: 34, glow: 'rgba(255,210,120,' },
+  nevado: { body: ['#0f3a39', '#2f7f78', '#4ea79c', '#123f3e'], needles: ['#123b39', '#1d5450', '#2e7069', '#4b968b', '#7fc3b7'], wire: 'rgba(20,50,60,.7)', lights: ['#bfe8ff', '#ffffff', '#5ab8ff', '#9fd8ff', '#d9c8ff'], ground: ['rgba(235,246,255,.75)', 'rgba(235,246,255,0)'], snow: 80, glow: 'rgba(170,220,255,' },
+  dorado: { body: ['#04241b', '#0f5440', '#1a7258', '#062a20'], needles: ['#04231a', '#083527', '#0f4c39', '#19684f', '#2c8a69'], wire: 'rgba(140,100,30,.75)', lights: ['#ffd36b', '#fff1c2', '#ffb21e', '#ffe9a6'], ground: ['rgba(255,214,120,.22)', 'rgba(255,214,120,0)'], snow: 30, glow: 'rgba(255,200,90,' },
+};
+const ORN_COLORS = [['#e8273d', '#ff8a96'], ['#f2b51d', '#ffe08a'], ['#2f7bff', '#9cc2ff'], ['#9b4dff', '#d2b0ff'], ['#14b866', '#8af0b8'], ['#d8dde6', '#ffffff']];
+
+// Agujas (rayitas) en la superficie de cada piso: giran con el árbol y le dan textura.
+const NEEDLES = TIERS.map((t, ti) => {
+  const n = [230, 180, 130, 75][ti];
+  return Array.from({ length: n }, () => {
+    const u = Math.sqrt(rnd());
+    const y = t.y1 - 8 - u * (t.y1 - t.y0 - 6);
+    return { th: rnd() * TAU, y, r: tierR(t, y) * (0.9 + rnd() * 0.12), len: 4 + rnd() * 5, white: rnd() < 0.38 };
+  });
+});
+// Guirnalda de luces en espiral, de abajo hacia arriba (se prenden en ese orden).
+const SPIRAL = [];
+const LIGHT_EVERY = 3;
+(() => {
+  const turns = 5.2, N = 96 * LIGHT_EVERY;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const y = 44 + u * 330;
+    const [ti, r] = outer(y);
+    SPIRAL.push({ th: u * turns * TAU, y: y - 4, r: r + 3, ti, light: i % LIGHT_EVERY === 0 });
+  }
+})();
+const LIGHTS = SPIRAL.filter((p) => p.light);
+// Hilo dorado (estilo Dorado): otra espiral al revés.
+const TINSEL = Array.from({ length: 220 }, (_, i) => {
+  const u = i / 220, y = 52 + u * 320;
+  const [ti, r] = outer(y);
+  return { th: -u * 4 * TAU + 1.3, y, r: r + 2, ti };
+});
+// Lugares para las esferas, repartidos por todo el árbol (cada lugar tiene su ángulo y altura).
+const SLOTS = (() => {
+  const counts = [18, 15, 11, 6], out = [];
+  TIERS.forEach((t, ti) => {
+    for (let j = 0; j < counts[ti]; j++) {
+      const y = t.y0 + 16 + ((j * 0.618 + 0.31 * ti) % 1) * (t.y1 - t.y0) * 0.5;
+      out.push({ th: j * 2.39996 + ti * 0.9, y, key: (j + 0.5) / counts[ti] + ti * 0.013 });
     }
   });
-  return { paths, bulbs };
-}
-// Lugares para las esferas: de abajo hacia arriba, del centro hacia los lados.
-function slots() {
-  const rows = [372, 304, 246, 184, 132];
-  const out = [];
-  rows.forEach((y, ri) => {
-    const hw = halfAt(y) - 26;
-    const n = Math.max(1, Math.floor((hw * 2) / 56) + 1);
-    const xs = Array.from({ length: n }, (_, i) => (n === 1 ? 200 : 200 - hw + (hw * 2 * i) / (n - 1)) + (ri % 2 ? 12 : -12));
-    xs.sort((a, b) => Math.abs(a - 200) - Math.abs(b - 200));
-    xs.forEach((x, i) => out.push([x, y + (i % 2 ? 12 : -6)]));
-  });
-  return out;
-}
-const G = garlands();
-const SLOTS = slots();
-
-function treeSvg(style) {
-  const colors = BULB_COLORS[style] || BULB_COLORS.pino;
-  const rays = Array.from({ length: 12 }, (_, i) => `<path d="M200 44 L${200 + Math.cos((i / 12) * Math.PI * 2) * 90} ${44 + Math.sin((i / 12) * Math.PI * 2) * 90} L${200 + Math.cos(((i + 0.25) / 12) * Math.PI * 2) * 90} ${44 + Math.sin(((i + 0.25) / 12) * Math.PI * 2) * 90} Z" fill="rgba(255,220,90,.35)"/>`).join('');
-  const star = Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 13 : 30, a = -Math.PI / 2 + (i * Math.PI) / 5; return `${(200 + Math.cos(a) * r).toFixed(1)},${(44 + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
-  return `<svg viewBox="0 0 400 500" aria-hidden="true">
-    <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="tier-c"/><stop offset=".55" class="tier-b"/><stop offset="1" class="tier-a"/></linearGradient>
-      <radialGradient id="hl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,220,120,.9)"/><stop offset="1" stop-color="rgba(255,220,120,0)"/></radialGradient></defs>
-    <ellipse class="halo" cx="200" cy="250" rx="210" ry="250" fill="url(#hl)"/>
-    <ellipse cx="200" cy="470" rx="150" ry="16" fill="rgba(255,255,255,.12)"/>
-    <rect x="182" y="410" width="36" height="48" rx="4" fill="var(--trunk)"/>
-    <g>${TIERS.map((t) => `<path d="${tierPath(t)}" fill="url(#tg)"/><path class="snowcap" d="${capPath(t)}"/>`).join('')}</g>
-    ${TIERS.map((t) => `<path class="tierline" d="M200 ${t.top + 20} C190 ${(t.top + t.bottom) / 2} 172 ${t.bottom - 30} 160 ${t.bottom}"/>`).join('')}
-    <g class="presents">
-      <rect x="92" y="430" width="58" height="40" rx="5" fill="#e8273d"/><rect x="116" y="430" width="10" height="40" fill="#ffd23f"/><rect x="88" y="424" width="66" height="12" rx="3" fill="#ff4258"/>
-      <rect x="250" y="436" width="64" height="34" rx="5" fill="#2f7bff"/><rect x="277" y="436" width="10" height="34" fill="#fff"/><rect x="246" y="430" width="72" height="11" rx="3" fill="#4b8fff"/>
-      <rect x="160" y="446" width="40" height="26" rx="4" fill="#9b4dff"/><rect x="176" y="446" width="8" height="26" fill="#ffd23f"/>
-    </g>
-    ${G.paths.map((d) => `<path class="wire" d="${d}"/>`).join('')}
-    ${G.bulbs.map(([x, y], i) => `<circle class="bulb" data-c="${colors[i % colors.length]}" style="--bc:${colors[i % colors.length]};animation-delay:${(-(i * 0.41) % 1.7).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6"/>`).join('')}
-    <g class="rays">${rays}</g>
-    <polygon class="star" points="${star}"/>
-  </svg>`;
+  return out.sort((a, b) => a.key - b.key).map((s) => ({ ...s, ti: outer(s.y)[0], r: outer(s.y)[1] }));
+})();
+// Regalos en el piso, alrededor del árbol.
+const PRESENTS = [
+  { th: 0.35, r: 182, w: 46, d: 40, h: 34, c: '#e8273d', rb: '#ffd23f', spin: 0.4 },
+  { th: 1.9, r: 178, w: 40, d: 40, h: 26, c: '#2f7bff', rb: '#ffffff', spin: -0.3 },
+  { th: 3.3, r: 184, w: 52, d: 36, h: 30, c: '#9b4dff', rb: '#ffd23f', spin: 0.9 },
+  { th: 4.6, r: 180, w: 36, d: 36, h: 40, c: '#14b866', rb: '#ff3b4a', spin: 0.1 },
+  { th: 5.6, r: 186, w: 34, d: 30, h: 22, c: '#f2b51d', rb: '#e8273d', spin: -0.7 },
+];
+// Nieve en 3D: unos copos van detrás del árbol y otros delante.
+let SNOW = [];
+function makeSnow(n) {
+  SNOW = Array.from({ length: n }, () => ({ x: (rnd() - 0.5) * 420, z: (rnd() - 0.5) * 420, y: rnd() * 460, v: 14 + rnd() * 22, s: 1 + rnd() * 1.8, ph: rnd() * TAU }));
 }
 
-// ---------- datos ----------
+// ---------- sprites (dibujos guardados para no rehacerlos en cada cuadro) ----------
+const glowCache = new Map();
+function glow(color) {
+  if (glowCache.has(color)) return glowCache.get(color);
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, color); gr.addColorStop(0.25, color + 'aa'); gr.addColorStop(1, color + '00');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  glowCache.set(color, c);
+  return c;
+}
+function hex2(c, a) { // '#rrggbb' + alfa → rgba
+  const n = parseInt(c.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+// Esfera con la foto: aro de color, la foto adentro, brillo de vidrio y sombra de bola.
+function makeSprite(o, idx) {
+  const c = document.createElement('canvas'); c.width = 120; c.height = 132;
+  const g = c.getContext('2d');
+  const [col, light] = ORN_COLORS[idx % ORN_COLORS.length];
+  const draw = (img) => {
+    g.clearRect(0, 0, 120, 132);
+    const cx = 60, cy = 74, R = 54;
+    // tapita dorada
+    const cap = g.createLinearGradient(44, 0, 76, 0);
+    cap.addColorStop(0, '#9a6f1c'); cap.addColorStop(0.5, '#ffe08a'); cap.addColorStop(1, '#9a6f1c');
+    g.fillStyle = cap; g.fillRect(47, 12, 26, 13);
+    g.strokeStyle = '#ffe9a6'; g.lineWidth = 2.5; g.beginPath(); g.arc(60, 9, 5, 0, TAU); g.stroke();
+    // aro
+    const ring = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    ring.addColorStop(0, light); ring.addColorStop(0.5, col); ring.addColorStop(1, '#000');
+    g.fillStyle = ring; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+    // foto o inicial
+    g.save(); g.beginPath(); g.arc(cx, cy, R - 7, 0, TAU); g.clip();
+    if (img) {
+      const s = Math.max((R * 2) / img.width, (R * 2) / img.height);
+      g.drawImage(img, cx - (img.width * s) / 2, cy - (img.height * s) / 2, img.width * s, img.height * s);
+    } else {
+      const bg = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+      bg.addColorStop(0, light); bg.addColorStop(1, col);
+      g.fillStyle = bg; g.fillRect(0, 0, 120, 132);
+      g.fillStyle = '#fff'; g.font = "800 50px Outfit, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(initialOf(o.name), cx, cy + 3);
+    }
+    g.restore();
+    // volumen de bola: sombra abajo a la derecha y brillo arriba a la izquierda
+    const sh = g.createRadialGradient(cx - 18, cy - 20, R * 0.2, cx, cy, R);
+    sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(0.7, 'rgba(0,0,0,.08)'); sh.addColorStop(1, 'rgba(0,0,0,.5)');
+    g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+    const hl = g.createRadialGradient(cx - 22, cy - 24, 0, cx - 22, cy - 24, 26);
+    hl.addColorStop(0, 'rgba(255,255,255,.85)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = hl; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R - 1, 0, TAU); g.stroke();
+  };
+  draw(null);
+  const src = o.avatar || o.image;
+  if (src) {
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => draw(img);
+    img.src = src;
+  }
+  return c;
+}
+
+// ---------- estado ----------
+const cv = { el: null, g: null, dpr: 1 };
+const orns = new Map(); // clave → esfera en el árbol
+let falling = [];       // esferas que se caen (árbol nuevo o reinicio)
+let sparks = [];        // chispas en pantalla
+let risers = [];        // chispas que suben en espiral al llenarse
+let rot = 0, steer = null, lastT = performance.now();
+const t0 = performance.now();
+let litPrev = -1;
+const litTimes = [];
+let starLit = 0; // 0..1, se prende poco a poco
+let pal = PAL.pino, styleNow = '';
+
 function settings() {
   const s = { ...cfg };
   if (STYLES.includes(P.get('estilo'))) s.style = P.get('estilo');
+  if (SPINS[P.get('giro')] != null) s.spin = P.get('giro');
   if (P.get('titulo') !== null) s.title = P.get('titulo') === '0' ? '' : P.get('titulo');
   if (s.showTitle === false) s.title = '';
   if (P.get('fondo') === '0') s.bg = false;
   if (!STYLES.includes(s.style)) s.style = 'pino';
   return s;
 }
-const DEMO_NAMES = ['Lupita', 'ElPana_77', 'Sofi.gg', 'DonCarlos', 'Valeria', 'Kevin_mx', 'Rey', 'Ana', 'Toño', 'Mar', 'Pepe', 'Luz', 'Beto', 'Iris'];
+const DEMO_NAMES = ['Lupita', 'ElPana_77', 'Sofi.gg', 'DonCarlos', 'Valeria', 'Kevin_mx', 'Rey', 'Ana', 'Toño', 'Mar', 'Pepe', 'Luz', 'Beto', 'Iris', 'Paco', 'Nena', 'Gael', 'Fer'];
 function demoState() {
   return { total: 3100, goal: Number(cfg.goal) || 5000, round: 1, full: false,
-    ornaments: DEMO_NAMES.map((name, i) => ({ i, name, user: name, avatar: demoFace(i), diamonds: [1, 5, 30, 100, 1, 20, 500, 10, 1, 99, 5, 1000, 1, 30][i], gift: 'Rosa' })) };
+    ornaments: DEMO_NAMES.map((name, i) => ({ i, name, user: name, avatar: demoFace(i), diamonds: [1, 5, 30, 100, 1, 20, 500, 10, 1, 99, 5, 1000, 1, 30, 5, 200, 1, 50][i], gift: 'Rosa', ts: i })) };
 }
 function data() {
   if (demo) return demo;
   if (P.get('demo') === '1' && !st.ornaments.length && !st.total) return demoState();
   return st;
 }
-const sizeOf = (d) => (d >= 1000 ? 58 : d >= 100 ? 48 : d >= 10 ? 40 : 32);
-// Cada esfera tiene su lugar fijo (si hay más esferas que lugares, la nueva toma el lugar de la más vieja).
-function placed(list) {
-  const bySlot = new Map();
-  list.forEach((o, k) => bySlot.set((o.i ?? k) % SLOTS.length, o));
-  return [...bySlot.entries()];
+const sizeOf = (d) => (d >= 1000 ? 62 : d >= 100 ? 52 : d >= 10 ? 44 : 38);
+const spinSpeed = () => (P.get('animacion') === '0' ? 0 : SPINS[settings().spin] ?? SPINS.normal);
+
+// Gira el árbol hasta que el ángulo th quede de frente a la cámara (por el camino más corto).
+function faceTo(th, dur = 1300) {
+  let d = ((-(th + rot)) % TAU + TAU) % TAU;
+  if (d > Math.PI) d -= TAU;
+  steer = { from: rot, to: rot + d, t: performance.now(), dur };
 }
 
-let builtStyle = '';
-let shown = new Set();
+// ---------- dibujo de cada cuadro ----------
+function frame(now) {
+  requestAnimationFrame(frame);
+  const g = cv.g;
+  if (!g) return;
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  const time = (now - t0) / 1000;
+  if (steer && now >= steer.t) {
+    const k = (now - steer.t) / steer.dur;
+    rot = steer.from + (steer.to - steer.from) * ease(k);
+    if (k >= 1) steer = null;
+  } else if (!steer) {
+    const sp = spinSpeed();
+    if (sp) rot += sp * dt;
+    else { // quieto: se mece tantito, regresando de frente por el camino corto
+      const diff = (((Math.sin(time * 0.6) * 0.18 - rot) % TAU) + TAU * 1.5) % TAU - Math.PI;
+      rot += diff * Math.min(1, dt * 2);
+    }
+  }
+  const d = data();
+  const goal = Math.max(1, Number(d.goal) || 5000);
+  const p = d.full ? 1 : clamp(d.total / goal, 0, 1);
+  starLit += ((d.full ? 1 : 0) - starLit) * Math.min(1, dt * 3);
+
+  g.setTransform(cv.dpr, 0, 0, cv.dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+
+  // halo detrás (más fuerte entre más lleno)
+  const halo = g.createRadialGradient(CX, 250, 20, CX, 250, 250);
+  halo.addColorStop(0, pal.glow + (0.1 + p * 0.25 + starLit * 0.2).toFixed(3) + ')'); halo.addColorStop(1, pal.glow + '0)');
+  g.fillStyle = halo; g.fillRect(0, 0, W, H);
+  // piso
+  const [gx, gy, gp] = proj(0, 0, 0);
+  const gr = g.createRadialGradient(gx, gy, 10, gx, gy, 210);
+  gr.addColorStop(0, pal.ground[0]); gr.addColorStop(1, pal.ground[1]);
+  g.fillStyle = gr; g.beginPath(); g.ellipse(gx, gy, 210 * gp, 210 * SE * gp * 1.15, 0, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(gx, gy + 2, 150, 150 * SE, 0, 0, TAU); g.fill();
+
+  // nieve de atrás y regalos de atrás
+  drawSnow(g, dt, false);
+  const pres = PRESENTS.map((b) => ({ b, z: b.r * Math.cos(b.th + rot) })).sort((a, b) => a.z - b.z);
+  pres.filter((x) => x.z < 0).forEach((x) => drawPresent(g, x.b));
+  // tronco
+  const [tx0, ty0, tp0] = proj(-17, 0, 0), [tx1, ty1] = proj(17, 52, 0);
+  const tg = g.createLinearGradient(tx0, 0, tx1, 0);
+  tg.addColorStop(0, '#2c180b'); tg.addColorStop(0.35, '#7a4a26'); tg.addColorStop(1, '#2c180b');
+  g.fillStyle = tg; g.fillRect(tx0, ty1, tx1 - tx0, ty0 - ty1);
+  g.beginPath(); g.ellipse(CX, ty0, (tx1 - tx0) / 2, 17 * SE * tp0, 0, 0, TAU); g.fill();
+
+  // cuáles luces están prendidas
+  const lit = d.full ? LIGHTS.length : Math.floor(p * LIGHTS.length);
+  if (litPrev >= 0 && lit > litPrev) for (let i = litPrev; i < lit; i++) litTimes[i] = now + (i - litPrev) * 40;
+  if (lit < litPrev) litTimes.length = 0;
+  litPrev = lit;
+
+  // los pisos, de abajo hacia arriba; lo de cada piso se dibuja encima de él
+  const ornList = [...orns.values()];
+  TIERS.forEach((t, ti) => {
+    drawTier(g, t, ti);
+    const items = [];
+    // cable de la guirnalda
+    g.strokeStyle = pal.wire; g.lineWidth = 1.4; g.beginPath();
+    let pen = false;
+    for (let i = 0; i < SPIRAL.length; i++) {
+      const s = SPIRAL[i];
+      const f = Math.cos(s.th + rot);
+      if (s.ti !== ti || f < -0.08) { pen = false; continue; }
+      const [x, y] = proj(s.r * Math.sin(s.th + rot), s.y, s.r * f);
+      if (pen) g.lineTo(x, y); else { g.moveTo(x, y); pen = true; }
+    }
+    g.stroke();
+    LIGHTS.forEach((s, i) => {
+      if (s.ti !== ti) return;
+      const f = Math.cos(s.th + rot);
+      if (f < -0.1) return;
+      items.push({ z: s.r * f, kind: 'light', s, i, f });
+    });
+    if (styleNow === 'dorado') TINSEL.forEach((s, i) => {
+      if (s.ti !== ti) return;
+      const f = Math.cos(s.th + rot);
+      if (f < -0.05) return;
+      items.push({ z: s.r * f - 1, kind: 'tinsel', s, i, f });
+    });
+    ornList.forEach((o) => {
+      if (o.slot.ti !== ti) return;
+      const f = Math.cos(o.slot.th + rot);
+      if (f < -0.25) return;
+      items.push({ z: o.slot.r * f + 10, kind: 'orn', o, f });
+    });
+    items.sort((a, b) => a.z - b.z);
+    for (const it of items) {
+      if (it.kind === 'light') drawLight(g, it, now, time, it.i < lit);
+      else if (it.kind === 'tinsel') drawTinsel(g, it, time);
+      else drawOrn(g, it, now);
+    }
+  });
+  drawStar(g, time);
+  pres.filter((x) => x.z >= 0).forEach((x) => drawPresent(g, x.b));
+  drawFalling(g, now);
+  drawRisers(g, now);
+  drawSnow(g, dt, true);
+  drawSparks(g, now);
+}
+
+function drawTier(g, t, ti) {
+  const left = -Math.PI / 2 - rot, right = Math.PI / 2 - rot;
+  g.beginPath();
+  const [ax, ay] = proj(0, t.y1 + 2, 0);
+  g.moveTo(ax, ay);
+  // lado izquierdo con picos que se mueven al girar
+  const steps = 10;
+  for (let i = 1; i < steps; i++) {
+    const y = t.y1 - (i / steps) * (t.y1 - t.y0);
+    const r = tierR(t, y) * (1 + 0.06 * Math.sin(y * 0.33 + left * 4 + ti));
+    const [x, yy] = proj(-r, y, 0);
+    g.lineTo(x, yy);
+  }
+  // orilla de abajo (por delante) con sus picos
+  const edge = [];
+  for (let i = 0; i <= 44; i++) {
+    const ph = -Math.PI / 2 + (i / 44) * Math.PI;
+    const wa = ph - rot;
+    const c = Math.cos(t.k * wa);
+    const r = t.R * (1 + 0.035 * c);
+    const y = t.y0 + 5 - 11 * ((0.5 + 0.5 * c) ** 2);
+    const pt = proj(r * Math.sin(ph), y, r * Math.cos(ph));
+    edge.push(pt);
+    g.lineTo(pt[0], pt[1]);
+  }
+  for (let i = steps - 1; i >= 1; i--) {
+    const y = t.y1 - (i / steps) * (t.y1 - t.y0);
+    const r = tierR(t, y) * (1 + 0.06 * Math.sin(y * 0.29 + right * 4 + ti * 2));
+    const [x, yy] = proj(r, y, 0);
+    g.lineTo(x, yy);
+  }
+  g.closePath();
+  // sombra que este piso echa sobre el de abajo
+  if (ti > 0) {
+    g.save(); g.translate(0, 7); g.fillStyle = 'rgba(0,0,0,.32)'; g.fill(); g.restore();
+  }
+  const [lx] = proj(-t.R, t.y0, 0), [rx] = proj(t.R, t.y0, 0);
+  const grad = g.createLinearGradient(lx, 0, rx, 0);
+  grad.addColorStop(0, pal.body[3]); grad.addColorStop(0.3, pal.body[2]); grad.addColorStop(0.55, pal.body[1]); grad.addColorStop(1, pal.body[0]);
+  g.fillStyle = grad; g.fill();
+  // sombra del piso de arriba (hace que se vea uno encima del otro)
+  const [, ty] = proj(0, t.y1, 0), [, by] = proj(0, t.y0, 0);
+  const vg = g.createLinearGradient(0, ty, 0, by);
+  vg.addColorStop(0, 'rgba(0,0,0,.28)'); vg.addColorStop(0.35, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.18)');
+  g.fillStyle = vg; g.fill();
+  // agujas: se agrupan por tono para dibujarlas rápido
+  const buckets = pal.needles.map(() => []);
+  const whites = [];
+  for (const n of NEEDLES[ti]) {
+    const a = n.th + rot;
+    const f = Math.cos(a);
+    if (f < 0.08) continue;
+    const light = clamp(0.25 + 0.75 * (0.55 * f + 0.45 * Math.cos(a + 0.75)), 0, 0.999);
+    const [x0, y0] = proj(n.r * Math.sin(a), n.y, n.r * f);
+    const r2 = n.r + n.len * 0.8;
+    const [x1, y1] = proj(r2 * Math.sin(a + 0.03), n.y - n.len, r2 * Math.cos(a + 0.03));
+    if (styleNow === 'nevado' && n.white && f > 0.3) whites.push(x0, y0, x1, y1);
+    else buckets[Math.floor(light * buckets.length)].push(x0, y0, x1, y1);
+  }
+  g.lineCap = 'round';
+  g.lineWidth = 3;
+  buckets.forEach((b, i) => {
+    if (!b.length) return;
+    g.strokeStyle = pal.needles[i]; g.beginPath();
+    for (let j = 0; j < b.length; j += 4) { g.moveTo(b[j], b[j + 1]); g.lineTo(b[j + 2], b[j + 3]); }
+    g.stroke();
+  });
+  if (whites.length) {
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2.6; g.beginPath();
+    for (let j = 0; j < whites.length; j += 4) { g.moveTo(whites[j], whites[j + 1]); g.lineTo(whites[j + 2], whites[j + 3]); }
+    g.stroke();
+  }
+  // borde con brillo para que cada piso se separe del de abajo
+  g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 2; g.beginPath();
+  edge.forEach(([x, y], i) => (i ? g.lineTo(x, y - 1) : g.moveTo(x, y - 1)));
+  g.stroke();
+  // nieve sobre la orilla (Nevado)
+  if (styleNow === 'nevado') {
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.beginPath();
+    edge.forEach(([x, y], i) => (i ? g.lineTo(x, y - 4) : g.moveTo(x, y - 4)));
+    g.stroke();
+  }
+}
+
+function drawLight(g, it, now, time, on) {
+  const { s, f, i } = it;
+  const a = s.th + rot;
+  const [x, y, pp] = proj(s.r * Math.sin(a), s.y, s.r * f);
+  const col = pal.lights[i % pal.lights.length];
+  const depth = clamp(0.35 + 0.65 * f, 0.2, 1);
+  if (!on) {
+    g.fillStyle = hex2(col, (0.22 * depth).toFixed(3)); g.beginPath(); g.arc(x, y, 3.2 * pp, 0, TAU); g.fill();
+    return;
+  }
+  const k = clamp((now - (litTimes[i] ?? -1e9)) / 500, 0, 1);
+  const pop = k < 1 ? 1 + 1.2 * Math.sin(k * Math.PI) : 1;
+  const tw = 0.72 + 0.28 * Math.sin(time * 3.1 + i * 1.7);
+  const gs = 26 * pp * pop * tw * depth;
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = 0.85 * depth;
+  g.drawImage(glow(col), x - gs / 2, y - gs / 2, gs, gs);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = col; g.beginPath(); g.arc(x, y, 3.4 * pp * pop, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(x - 1, y - 1, 1.2 * pp, 0, TAU); g.fill();
+}
+function drawTinsel(g, it, time) {
+  const { s, f, i } = it;
+  const a = s.th + rot;
+  const [x, y, pp] = proj(s.r * Math.sin(a), s.y, s.r * f);
+  const sh = 0.5 + 0.5 * Math.sin(time * 4 + i * 0.9);
+  g.fillStyle = `rgba(255,${200 + Math.round(40 * sh)},${110 + Math.round(80 * sh)},${(0.45 + 0.55 * clamp(f, 0, 1)).toFixed(2)})`;
+  g.beginPath(); g.arc(x, y, 1.9 * pp, 0, TAU); g.fill();
+}
+function drawOrn(g, it, now) {
+  const { o, f } = it;
+  const a = o.slot.th + rot;
+  const age = (now - o.born) / 1000;
+  if (age < 0) return;
+  const size = o.size;
+  const r = o.slot.r + size * 0.32;
+  // al llegar cae desde arriba y se columpia
+  const drop = age < 0.9 ? (1 - easeOutBack(age / 0.9)) * 170 : 0;
+  const swing = Math.sin(age * 7) * 7 * Math.exp(-age * 1.6) + Math.sin(now / 900 + o.slot.th * 3) * 1.2;
+  const hy = o.slot.y + 6;                 // de dónde cuelga
+  const cy = o.slot.y - size * 0.55 + drop; // centro de la esfera
+  const [ax, ay] = proj(r * 0.97 * Math.sin(a), hy, r * 0.97 * f);
+  const [x, y, pp] = proj(r * Math.sin(a), cy, r * f);
+  const s = size * pp;
+  const sx = x + swing * pp;
+  const alpha = age < 0.25 ? age / 0.25 : 1;
+  const depth = clamp(0.5 + 0.5 * f, 0, 1);
+  g.globalAlpha = alpha * clamp((f + 0.25) / 0.35, 0, 1);
+  // hilo
+  g.strokeStyle = 'rgba(255,236,190,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(sx, y - s * 0.62); g.stroke();
+  // esfera (más chica y oscura entre más de lado está)
+  const w = s * (0.86 + 0.14 * depth);
+  g.drawImage(o.sprite, sx - w / 2, y - w * 0.62, w, w * 1.1);
+  if (depth < 0.98) {
+    g.fillStyle = `rgba(0,10,5,${((1 - depth) * 0.6).toFixed(3)})`;
+    g.beginPath(); g.arc(sx, y - w * 0.62 + w * 1.1 * (74 / 132), w * 0.45, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+  if (!o.sparked && age > 0.85) { o.sparked = true; if (o.fresh) burst(sx, y, 14); }
+}
+function drawStar(g, time) {
+  const [x, y, pp] = proj(0, STAR_Y, 0);
+  const lit = starLit;
+  if (lit > 0.02) {
+    g.save(); g.translate(x, y); g.rotate(time * 0.5);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 12; i++) {
+      g.rotate(TAU / 12);
+      const len = 80 + 26 * Math.sin(time * 2 + i);
+      const gr = g.createLinearGradient(0, 0, len, 0);
+      gr.addColorStop(0, `rgba(255,220,100,${(0.55 * lit).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,220,100,0)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(0, -3); g.lineTo(len, -9); g.lineTo(len, 9); g.lineTo(0, 3); g.fill();
+    }
+    g.restore();
+    g.globalCompositeOperation = 'lighter';
+    const gs = 120 * lit;
+    g.drawImage(glow('#ffd83a'), x - gs / 2, y - gs / 2, gs, gs);
+    g.globalCompositeOperation = 'source-over';
+  }
+  // estrella con grosor que gira como moneda
+  const ang = time * 1.2 + rot;
+  const cs = Math.cos(ang), sn = Math.sin(ang);
+  const pts = (dz) => Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? 13 : 31;
+    const t = -Math.PI / 2 + (i * Math.PI) / 5;
+    const lx = Math.cos(t) * r, ly = Math.sin(t) * r;
+    return [x + (lx * cs + dz * sn) * pp, y + ly * pp];
+  });
+  const back = pts(-5), front = pts(5);
+  const face = (arr) => { g.beginPath(); arr.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.closePath(); };
+  g.fillStyle = `rgb(${Math.round(120 + 70 * lit)},${Math.round(95 + 55 * lit)},${Math.round(40 - 10 * lit)})`;
+  face(back); g.fill();
+  for (let i = 0; i < 10; i++) { // cantos
+    const j = (i + 1) % 10;
+    g.beginPath(); g.moveTo(back[i][0], back[i][1]); g.lineTo(back[j][0], back[j][1]); g.lineTo(front[j][0], front[j][1]); g.lineTo(front[i][0], front[i][1]); g.closePath(); g.fill();
+  }
+  const sg = g.createLinearGradient(x - 20, y - 26, x + 20, y + 20);
+  sg.addColorStop(0, lit > 0.5 ? '#fff6c2' : '#b9b08a');
+  sg.addColorStop(0.5, lit > 0.5 ? '#ffd83a' : '#958d66');
+  sg.addColorStop(1, lit > 0.5 ? '#e59a12' : '#615c42');
+  g.fillStyle = sg; face(front); g.fill();
+  g.strokeStyle = lit > 0.5 ? 'rgba(255,250,210,.9)' : 'rgba(255,255,255,.25)'; g.lineWidth = 1.2; g.stroke();
+}
+const mix = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+function drawPresent(g, b) {
+  const A = b.th + rot, B = A + b.spin;
+  const cx = b.r * Math.sin(A), cz = b.r * Math.cos(A);
+  const cb = Math.cos(B), sb = Math.sin(B);
+  const V = (lx, y, lz) => proj(cx + lx * cb + lz * sb, y, cz - lx * sb + lz * cb);
+  const hw = b.w / 2, hd = b.d / 2;
+  const base = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+  const bot = base.map(([a, c]) => V(a, 0, c)), top = base.map(([a, c]) => V(a, b.h, c));
+  // sombra
+  const [sx, sy, sp] = V(0, 0, 0);
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(sx, sy + 2, (b.w * 0.7) * sp, b.w * 0.18 * sp, 0, 0, TAU); g.fill();
+  const sides = [[0, 1, 0, -1], [1, 2, 1, 0], [2, 3, 0, 1], [3, 0, -1, 0]];
+  sides.forEach(([i, j, nx, nz]) => {
+    const wx = nx * cb + nz * sb, wz = -nx * sb + nz * cb;
+    if (wz <= 0.02) return;
+    const shade = 0.5 + 0.5 * clamp(wx * -0.55 + wz * 0.7, 0, 1);
+    quad(g, bot[i], bot[j], top[j], top[i], shadeCol(b.c, shade));
+    // listón vertical
+    quad(g, mix(bot[i], bot[j], 0.42), mix(bot[i], bot[j], 0.58), mix(top[i], top[j], 0.58), mix(top[i], top[j], 0.42), shadeCol(b.rb, shade));
+  });
+  quad(g, top[0], top[1], top[2], top[3], shadeCol(b.c, 1.12));
+  quad(g, mix(top[0], top[1], 0.42), mix(top[0], top[1], 0.58), mix(top[3], top[2], 0.58), mix(top[3], top[2], 0.42), b.rb);
+  quad(g, mix(top[0], top[3], 0.42), mix(top[0], top[3], 0.58), mix(top[1], top[2], 0.58), mix(top[1], top[2], 0.42), b.rb);
+  // moño
+  const [bx, by, bp] = V(0, b.h, 0);
+  g.fillStyle = b.rb;
+  g.beginPath(); g.ellipse(bx - 6 * bp, by - 3 * bp, 6 * bp, 4 * bp, -0.5, 0, TAU); g.fill();
+  g.beginPath(); g.ellipse(bx + 6 * bp, by - 3 * bp, 6 * bp, 4 * bp, 0.5, 0, TAU); g.fill();
+}
+function quad(g, a, b, c, d, fill) {
+  g.fillStyle = fill; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill();
+}
+function shadeCol(c, k) {
+  const n = parseInt(c.slice(1), 16);
+  const f = (v) => clamp(Math.round(v * k), 0, 255);
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+function drawSnow(g, dt, front) {
+  g.fillStyle = '#fff';
+  for (const s of SNOW) {
+    if (front) { s.y -= s.v * dt; if (s.y < -5) { s.y = 470; s.x = (Math.random() - 0.5) * 420; } }
+    const a = Math.atan2(s.x, s.z) + rot * 0.15;
+    const rr = Math.hypot(s.x, s.z);
+    const x3 = rr * Math.sin(a) + Math.sin(lastT / 1400 + s.ph) * 8, z3 = rr * Math.cos(a);
+    if ((z3 >= 0) !== front) continue;
+    const [x, y, pp] = proj(x3, s.y, z3);
+    g.globalAlpha = clamp(0.35 + z3 / 400, 0.2, 0.95);
+    g.beginPath(); g.arc(x, y, s.s * pp, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function burst(x, y, n) {
+  const now = performance.now();
+  for (let i = 0; i < n; i++) {
+    const a = (TAU * i) / n + Math.random() * 0.3;
+    const v = 50 + Math.random() * 60;
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, t: now, life: 700 + Math.random() * 400, c: i % 3 ? '#fff6c2' : '#9fd8ff' });
+  }
+}
+function drawSparks(g, now) {
+  if (!sparks.length) return;
+  g.globalCompositeOperation = 'lighter';
+  sparks = sparks.filter((s) => {
+    const k = (now - s.t) / s.life;
+    if (k >= 1) return false;
+    const tt = (now - s.t) / 1000;
+    const x = s.x + s.vx * tt, y = s.y + s.vy * tt + 40 * tt * tt;
+    const gs = 14 * (1 - k);
+    g.globalAlpha = 1 - k;
+    g.drawImage(glow(s.c), x - gs / 2, y - gs / 2, gs, gs);
+    return true;
+  });
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+}
+// Al llenarse: chispas doradas que suben en espiral alrededor del árbol.
+function launchRisers() {
+  const now = performance.now();
+  for (let i = 0; i < 70; i++) risers.push({ t: now + i * 28, th: (i * 0.7) % TAU, dur: 2200 + Math.random() * 600, c: i % 4 ? '#ffd83a' : '#ffffff' });
+}
+function drawRisers(g, now) {
+  if (!risers.length) return;
+  g.globalCompositeOperation = 'lighter';
+  risers = risers.filter((s) => {
+    const k = (now - s.t) / s.dur;
+    if (k < 0) return true;
+    if (k >= 1) return false;
+    const y = 20 + k * (STAR_Y - 20);
+    const r = (outer(y)[1] || 10) + 18;
+    const a = s.th + k * 9 + rot;
+    const [x, yy, pp] = proj(r * Math.sin(a), y, r * Math.cos(a));
+    const gs = 18 * pp * (Math.cos(a) > 0 ? 1 : 0.5);
+    g.globalAlpha = Math.sin(k * Math.PI);
+    g.drawImage(glow(s.c), x - gs / 2, yy - gs / 2, gs, gs);
+    return true;
+  });
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+}
+function drawFalling(g, now) {
+  falling = falling.filter((o) => {
+    const tt = (now - o.out) / 1000;
+    if (tt < 0) return true;
+    if (tt > 1.2) return false;
+    const a = o.slot.th + rot, f = Math.cos(a);
+    if (f < -0.2) return true;
+    const r = o.slot.r + o.size * 0.32 + tt * 60;
+    const [x, y, pp] = proj(r * Math.sin(a), o.slot.y - o.size * 0.55 - 260 * tt * tt, r * f);
+    const s = o.size * pp;
+    g.globalAlpha = clamp(1 - tt / 1.2, 0, 1);
+    g.save(); g.translate(x, y); g.rotate(tt * o.spin);
+    g.drawImage(o.sprite, -s / 2, -s * 0.62, s, s * 1.1);
+    g.restore();
+    g.globalAlpha = 1;
+    return true;
+  });
+}
+
+// ---------- esferas: qué hay en el árbol ----------
+function syncOrnaments(evt) {
+  const d = data();
+  const now = performance.now();
+  const want = new Map();
+  d.ornaments.forEach((o, k) => {
+    const idx = o.i ?? k;
+    want.set(`${idx}:${o.ts ?? o.name}`, { o, slot: idx % SLOTS.length, idx });
+  });
+  // las que ya no van, se caen
+  for (const [key, o] of orns) {
+    if (!want.has(key)) { orns.delete(key); falling.push({ ...o, out: now + Math.random() * 350, spin: (Math.random() - 0.5) * 6 }); }
+  }
+  const last = d.ornaments[d.ornaments.length - 1];
+  const newer = evt === 'next' || evt === 'reset';
+  for (const [key, w] of want) {
+    if (orns.has(key)) continue;
+    // si su lugar ya lo tenía otra esfera, esa se cae
+    for (const [k2, o2] of orns) if (o2.slotIdx === w.slot) { orns.delete(k2); falling.push({ ...o2, out: now, spin: 3 }); }
+    const fresh = (evt === 'add' || evt === 'full') && w.o === last;
+    const o = { key, slotIdx: w.slot, slot: SLOTS[w.slot], size: sizeOf(w.o.diamonds), sprite: makeSprite(w.o, w.idx), born: fresh ? now : newer ? now + 900 + Math.random() * 500 : now - 5000, fresh };
+    orns.set(key, o);
+    if (fresh) faceTo(o.slot.th, 1100);
+  }
+}
+
+let builtKey = '';
 function render(evt) {
   const s = settings();
   const d = data();
@@ -234,58 +715,30 @@ function render(evt) {
   document.body.classList.toggle('nobg', !s.bg);
   const goal = Math.max(1, Number(d.goal) || Number(s.goal) || 5000);
   const p = Math.max(0, Math.min(1, d.total / goal));
-  if (builtStyle !== s.style + '|' + s.title + '|' + s.showBar + '|' + s.showLast) {
-    builtStyle = s.style + '|' + s.title + '|' + s.showBar + '|' + s.showLast;
+  const key = [s.style, s.title, s.showBar, s.showLast].join('|');
+  if (builtKey !== key) {
+    builtKey = key;
     root.className = s.style;
     root.innerHTML = `<div class="box">${s.title ? `<h1 class="t tx-title">${esc(s.title)}</h1>` : ''}
-      <div class="tree">${treeSvg(s.style)}<div class="orns"></div><div class="snowbg"></div></div>
-      ${s.showBar ? `<div class="bar"><i></i></div><div class="info"><span class="num"><span data-c="total"></span> <small>/ ${fmt(goal)} 💎</small></span><span class="round"></span></div>` : ''}
+      <div class="tree"><canvas></canvas></div>
+      ${s.showBar ? `<div class="bar"><i></i></div><div class="info"><span class="num"><span data-c="total"></span> <small></small></span><span class="round"></span></div>` : ''}
       ${s.showLast ? '<div class="last"></div>' : ''}</div>`;
-    shown = new Set();
     FX.decorate(root.querySelector('.box'));
+    cv.el = root.querySelector('canvas');
+    cv.dpr = Math.min(2.5, (window.devicePixelRatio || 1) * (Number(P.get('escala')) || 1));
+    cv.el.width = Math.round(W * cv.dpr); cv.el.height = Math.round(H * cv.dpr);
+    cv.g = cv.el.getContext('2d');
   }
+  if (styleNow !== s.style) { styleNow = s.style; pal = PAL[s.style]; seed = 11; makeSnow(pal.snow); }
+  syncOrnaments(evt);
   const box = root.querySelector('.box');
-  box.style.setProperty('--p', p.toFixed(3));
-  root.classList.toggle('full', !!d.full);
+  box.style.setProperty('--p', (d.full ? 1 : p).toFixed(3));
   const small = root.querySelector('.num small');
   if (small) small.textContent = `/ ${fmt(goal)} 💎`;
   const cnt = root.querySelector('[data-c="total"]');
   if (cnt) FX.count(cnt, 'total', d.total, fmt);
   const rd = root.querySelector('.round');
   if (rd) rd.textContent = d.full ? '¡COMPLETO!' : `ÁRBOL #${d.round}`;
-  // luces: se prenden de abajo hacia arriba según cuánto llevan
-  const bulbs = root.querySelectorAll('.bulb');
-  const lit = d.full ? bulbs.length : Math.floor(p * bulbs.length);
-  bulbs.forEach((b, i) => {
-    const on = i < lit;
-    if (on && !b.classList.contains('lit')) { b.classList.add('lit', 'pop'); b.style.filter = `drop-shadow(0 0 5px ${b.dataset.c})`; setTimeout(() => b.classList.remove('pop'), 700); }
-    if (!on && b.classList.contains('lit')) { b.classList.remove('lit'); b.style.filter = ''; }
-  });
-  // esferas
-  const layer = root.querySelector('.orns');
-  const items = placed(d.ornaments);
-  const keep = new Set();
-  items.forEach(([slot, o]) => {
-    const key = `${slot}:${o.i ?? ''}:${o.ts ?? o.name}`;
-    keep.add(key);
-    if (shown.has(key)) return;
-    layer.querySelector(`[data-slot="${slot}"]`)?.remove();
-    const [x, y] = SLOTS[slot];
-    const sz = sizeOf(o.diamonds);
-    const [oc, og] = ORN_COLORS[(o.i ?? slot) % ORN_COLORS.length];
-    const el = document.createElement('div');
-    el.className = 'orn' + ((evt === 'add' || evt === 'full') && o === d.ornaments[d.ornaments.length - 1] ? ' new' : '');
-    el.dataset.slot = slot;
-    el.dataset.key = key;
-    el.style.cssText = `left:${x}px;top:${y}px;--s:${sz}px;--oc:${oc};--og:${og};--d:${(-(slot * 0.6) % 4).toFixed(2)}s`;
-    const face = o.avatar ? faceHtml(o, 'ini') : o.image ? `<img src="${esc(o.image)}" alt="" referrerpolicy="no-referrer">` : faceHtml(o, 'ini');
-    el.innerHTML = `<span class="sw"><i class="str"></i><span class="ball">${face}</span><i class="cap"></i></span>`;
-    layer.appendChild(el);
-    if (el.classList.contains('new')) { setTimeout(() => sparkle(x, y + sz / 2), 700); setTimeout(() => el.classList.remove('new'), 2800); }
-    shown.add(key);
-  });
-  layer.querySelectorAll('.orn').forEach((el) => { if (!keep.has(el.dataset.key)) { el.remove(); shown.delete(el.dataset.key); } });
-  // la última
   const last = root.querySelector('.last');
   const lo = d.ornaments[d.ornaments.length - 1];
   if (last) {
@@ -296,37 +749,6 @@ function render(evt) {
   FX.sync(root);
 }
 
-function sparkle(x, y) {
-  const layer = root.querySelector('.orns');
-  if (!layer) return;
-  for (let i = 0; i < 10; i++) {
-    const s = document.createElement('span');
-    s.className = 'spark';
-    s.textContent = i % 3 ? '✦' : '❄';
-    const a = (Math.PI * 2 * i) / 10;
-    s.style.left = `${x - 8}px`; s.style.top = `${y - 10}px`;
-    s.style.setProperty('--dx', `${Math.cos(a) * 46}px`); s.style.setProperty('--dy', `${Math.sin(a) * 46}px`);
-    layer.appendChild(s);
-    setTimeout(() => s.remove(), 1000);
-  }
-}
-function snowBurst(n = 40) {
-  const bg = root.querySelector('.snowbg');
-  if (!bg) return;
-  for (let i = 0; i < n; i++) {
-    const f = document.createElement('span');
-    f.className = 'flake';
-    f.textContent = Math.random() < 0.75 ? '❄' : '✦';
-    f.style.left = `${rnd(0, 390)}px`;
-    f.style.fontSize = `${Math.round(rnd(12, 26))}px`;
-    f.style.setProperty('--dx', `${Math.round(rnd(-40, 40))}px`);
-    f.style.setProperty('--r', `${Math.round(rnd(-300, 300))}deg`);
-    f.style.animationDuration = `${rnd(2.4, 4.2).toFixed(2)}s`;
-    f.style.animationDelay = `${rnd(0, 1.2).toFixed(2)}s`;
-    bg.appendChild(f);
-    setTimeout(() => f.remove(), 5600);
-  }
-}
 function celebrate(orn) {
   const tree = root.querySelector('.tree');
   if (!tree) return;
@@ -335,23 +757,25 @@ function celebrate(orn) {
   b.className = 'banner';
   b.innerHTML = `<b>¡ÁRBOL COMPLETO!</b>${orn ? `<span>⭐ La estrella la puso ${esc(orn.name)}</span>` : ''}`;
   tree.appendChild(b);
+  setTimeout(() => b.classList.add('out'), 8000);
   setTimeout(() => b.remove(), 8600);
-  snowBurst(60);
+  // después de mostrar la última esfera, da una vuelta completa de festejo y suben chispas en espiral
+  setTimeout(() => { steer = { from: rot, to: rot + TAU, t: performance.now(), dur: 2600 }; }, 1200);
+  launchRisers();
+  const [sx, sy] = proj(0, STAR_Y, 0);
+  burst(sx, sy, 24);
   FX.change(root.querySelector('.box'), 'arbol');
 }
-function clearTree() {
-  root.querySelectorAll('.orn').forEach((el, i) => { el.style.setProperty('--d', `${(i * 0.04).toFixed(2)}s`); el.classList.add('out'); });
-}
 
-// Botón "Probar animación" del panel: una esfera de prueba que no cuenta (y si ya casi se llena, se llena).
+// Botón "Probar animación" del panel: una esfera de prueba que no cuenta.
 window.fxDemo = () => {
   const d = data();
-  const i = (d.ornaments.reduce((m, o) => Math.max(m, o.i ?? 0), 0) || d.ornaments.length) + 1;
+  const i = d.ornaments.reduce((m, o) => Math.max(m, o.i ?? 0), 0) + 1;
   const orn = { i, name: 'Prueba', user: 'prueba', avatar: demoFace(i), diamonds: 100, ts: Date.now() };
   demo = { ...d, ornaments: [...d.ornaments, orn], total: d.total + 100 };
   render('add');
   clearTimeout(fxDemo.t);
-  fxDemo.t = setTimeout(() => { demo = null; render(); }, 5000);
+  fxDemo.t = setTimeout(() => { demo = null; render(); }, 6000);
 };
 
 function applyFx() {
@@ -362,19 +786,13 @@ function applyFx() {
 const socket = io();
 socket.on('config', (c) => { cfg = { ...cfg, ...(c.settings?.overlays?.tree || {}) }; applyFx(); applyTitleStyle(cfg.titleStyle); render(); });
 socket.on('tree', (x) => {
-  const prev = st;
   st = x;
-  if (x.event === 'next' || x.event === 'reset') {
-    clearTree();
-    setTimeout(() => { shown = new Set(); root.querySelector('.orns') && (root.querySelector('.orns').innerHTML = ''); render(); }, 900);
-    return;
-  }
   render(x.event);
   if (x.event === 'full') celebrate(x.orn);
-  void prev;
 });
 applyFx();
 render();
+requestAnimationFrame(frame);
 </script>
 <script>window.SEASON_BOX = false;</script>
 <script src="/season.js"></script>

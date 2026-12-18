@@ -177,7 +177,7 @@ const DEFAULT_CONFIG = {
       // Árbol de regalos: se llena de esferas con cada regalo; al llegar a la meta se prende la estrella.
       tree: {
         titleStyle: { px: 0, color: '', font: '' },
-        style: 'pino', title: '🎄 Árbol de regalos', showTitle: true, bg: true, goal: 5000, showBar: true, showLast: true, resetOnNewLive: true,
+        style: 'pino', spin: 'normal', title: '🎄 Árbol de regalos', showTitle: true, bg: true, goal: 5000, showBar: true, showLast: true, resetOnNewLive: true,
         anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
       },
       topGift: { titleStyle: { px: 0, color: '', font: '' }, style: 'leyenda', title: 'Regalo más caro del stream', showTitle: true, bg: true, swap: 4, text: { name: { font: '', size: 1, color: '' }, gift: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' } }, anim: { on: true, idle: 'brillo', change: 'pop', intensity: 'normal', counters: true } },
@@ -324,6 +324,7 @@ function cleanSeason(x) {
   const t = config.settings.overlays.tree;
   t.goal = Math.max(10, Math.min(100000000, Math.round(Number(t.goal) || 5000)));
   t.style = pick1(t.style, ['pino', 'nevado', 'dorado'], 'pino');
+  t.spin = pick1(t.spin, ['quieto', 'lento', 'normal', 'rapido'], 'normal');
 }
 cleanSeason(config.settings.season);
 
