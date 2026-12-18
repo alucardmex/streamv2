@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>StreamV2 · Seguidores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fx.css">
+<style>
+  /* Tus seguidores de TikTok y la meta a la que quieres llegar.
+     ?estilo=tarjeta|barra|circulo|minimal  ?escala=1.2  ?titulo=0  ?fondo=0  ?demo=1  ?animacion=0 */
+  :root { --cy: #25f4ee; --rd: #fe2c55; --gold: #ffc24b; }
+  html, body { margin: 0; background: transparent; overflow: hidden; font-family: 'Outfit', system-ui, sans-serif; color: #fff; }
+  .stage { display: inline-block; padding: 16px 16px 30px; transform-origin: top left; }
+  .box { position: relative; }
+  .num { font-family: 'Teko', 'Impact', sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 1px; line-height: .85; }
+  .ico { display: grid; place-items: center; flex: none; border-radius: 50%; background: linear-gradient(135deg, var(--cy), #3a5bff 55%, var(--rd)); box-shadow: 0 0 0 3px rgba(255,255,255,.12), 0 6px 16px rgba(0,0,0,.4); }
+  .ico svg { width: 56%; height: 56%; }
+  .t { font-weight: 800; letter-spacing: 1px; }
+  .bar { position: relative; height: 14px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+  .bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: inherit; transition: width 1s cubic-bezier(.2,.9,.3,1);
+    background: linear-gradient(90deg, var(--cy), #8a7bff 50%, var(--rd)); box-shadow: 0 0 14px rgba(254,44,85,.6); }
+  .bar i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); background-size: 60px 100%; background-repeat: no-repeat; animation: shine 2.4s linear infinite; }
+  @keyframes shine { from { background-position: -60px 0; } to { background-position: 520px 0; } }
+  .done .bar i { background: linear-gradient(90deg, #ffe08a, var(--gold), #ff9a2e); box-shadow: 0 0 16px rgba(255,194,75,.8); }
+  .goal { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 700; color: rgba(255,255,255,.78); }
+  .goal b { color: #fff; }
+  .done .goal b { color: var(--gold); }
+  .nobg .box { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+
+  /* ---------- TARJETA ---------- */
+  .tarjeta .box { width: 420px; box-sizing: border-box; padding: 18px 22px 18px; border-radius: 24px;
+    background: radial-gradient(ellipse at 0 0, rgba(37,244,238,.18), transparent 55%), radial-gradient(ellipse at 100% 100%, rgba(254,44,85,.2), transparent 55%), linear-gradient(160deg, rgba(24,22,36,.94), rgba(10,10,16,.94));
+    border: 2px solid rgba(255,255,255,.1); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+  .tarjeta .head { display: flex; align-items: center; gap: 16px; }
+  .tarjeta .ico { width: 68px; height: 68px; }
+  .tarjeta .t { font-size: 17px; color: rgba(255,255,255,.75); text-transform: uppercase; letter-spacing: 2px; }
+  .tarjeta .num { font-size: 82px; margin-top: 2px; text-shadow: 3px 0 0 rgba(254,44,85,.55), -3px 0 0 rgba(37,244,238,.55), 0 6px 14px rgba(0,0,0,.5); }
+  .tarjeta .bar { margin-top: 14px; }
+  .tarjeta .goal { margin-top: 8px; }
+  /* ---------- BARRA ---------- */
+  .barra .box { display: flex; align-items: center; gap: 16px; width: 760px; box-sizing: border-box; padding: 10px 22px 10px 12px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(18,18,28,.92), rgba(10,10,16,.92)); border: 2px solid rgba(255,255,255,.12); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .barra .ico { width: 58px; height: 58px; }
+  .barra .numcol { min-width: 150px; }
+  .barra .t { font-size: 13px; color: rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: 2px; }
+  .barra .num { font-size: 54px; }
+  .barra .col { flex: 1; min-width: 0; }
+  .barra .goal { margin-top: 6px; font-size: 14px; }
+  /* ---------- CÍRCULO ---------- */
+  .circulo .box { width: 290px; box-sizing: border-box; padding: 18px 16px 16px; border-radius: 28px; text-align: center;
+    background: linear-gradient(160deg, rgba(24,22,36,.94), rgba(10,10,16,.94)); border: 2px solid rgba(255,255,255,.1); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+  .circulo .t { font-size: 16px; color: rgba(255,255,255,.75); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+  .circulo .ring { position: relative; width: 230px; height: 230px; margin: 0 auto; }
+  .circulo .ring > svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .circulo .ring .bgc { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 16; }
+  .circulo .ring .fg { fill: none; stroke: url(#rg); stroke-width: 16; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.2,.9,.3,1); filter: drop-shadow(0 0 6px rgba(254,44,85,.7)); }
+  .done.circulo .ring .fg { stroke: var(--gold); filter: drop-shadow(0 0 8px rgba(255,194,75,.9)); }
+  .circulo .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .circulo .ico { width: 44px; height: 44px; margin-bottom: 2px; }
+  .circulo .num { font-size: 60px; }
+  .circulo .pct { font-size: 15px; font-weight: 800; color: rgba(255,255,255,.7); }
+  .circulo .goal { justify-content: center; margin-top: 10px; }
+  /* ---------- MINIMAL ---------- */
+  .minimal .box { display: inline-flex; align-items: baseline; gap: 12px; }
+  .minimal .num { font-size: 76px; text-shadow: 0 3px 10px rgba(0,0,0,.8); }
+  .minimal .t { font-size: 20px; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+  .minimal .goal { font-size: 20px; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+
+  /* +1 de cada seguidor nuevo */
+  .new { position: absolute; z-index: 4; display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; white-space: nowrap;
+    background: linear-gradient(90deg, var(--rd), #ff5c7c); font-weight: 800; font-size: 16px; box-shadow: 0 8px 20px rgba(254,44,85,.45);
+    animation: newIn 3.2s cubic-bezier(.2,1.3,.4,1) forwards; }
+  .new .face { position: relative; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex: none; box-shadow: 0 0 0 2px #fff; }
+  .new .face img, .new .face .ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 14px; }
+  .new span.n { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+  @keyframes newIn { 0% { opacity: 0; transform: translateY(16px) scale(.6); } 12% { opacity: 1; transform: none; } 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+  .plus { position: absolute; z-index: 4; font: 700 34px/1 'Teko', sans-serif; color: var(--cy); text-shadow: 0 0 10px rgba(37,244,238,.8); pointer-events: none; animation: plusUp 1.4s ease-out forwards; }
+  @keyframes plusUp { from { opacity: 1; transform: translateY(0) scale(.8); } to { opacity: 0; transform: translateY(-46px) scale(1.2); } }
+  /* meta cumplida */
+  .win { position: absolute; left: 50%; top: 50%; z-index: 6; transform: translate(-50%, -50%); padding: 10px 22px 4px; border-radius: 16px; white-space: nowrap;
+    background: linear-gradient(180deg, #ffe08a, var(--gold) 60%, #e8941a); color: #2a1600; font: 700 40px/1 'Teko', sans-serif; letter-spacing: 2px;
+    box-shadow: 0 0 0 3px #fff, 0 0 40px rgba(255,194,75,.8); animation: winIn 4.5s cubic-bezier(.2,1.5,.4,1) forwards; }
+  @keyframes winIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-10deg); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } 18% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
+  .conf { position: absolute; z-index: 5; width: 8px; height: 12px; pointer-events: none; animation: conf 1.8s cubic-bezier(.2,.7,.4,1) forwards; }
+  @keyframes conf { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div id="root"></div></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/fx.js"></script>
+<script src="/text-style.js"></script>
+<script src="/faces.js"></script>
+<script>
+const P = new URLSearchParams(location.search);
+const STYLES = ['tarjeta', 'barra', 'circulo', 'minimal'];
+const root = document.getElementById('root');
+const stage = document.getElementById('stage');
+let cfg = { style: 'tarjeta', title: 'Seguidores', showTitle: true, bg: true, goal: 1000, showGoal: true, showLast: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true } };
+let st = { count: 0, goal: 1000 };
+let demo = null;
+let built = '';
+let prevCount = null;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('es-MX');
+const ICON = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M1.5 20c.6-4 3.6-6.5 7.5-6.5s6.9 2.5 7.5 6.5z"/><path d="M19 7v3h3v2h-3v3h-2v-3h-3v-2h3V7z"/></svg>';
+
+function settings() {
+  const s = { ...cfg };
+  if (STYLES.includes(P.get('estilo'))) s.style = P.get('estilo');
+  if (P.get('titulo') !== null) s.title = P.get('titulo') === '0' ? '' : P.get('titulo');
+  if (s.showTitle === false) s.title = '';
+  if (P.get('fondo') === '0') s.bg = false;
+  if (!STYLES.includes(s.style)) s.style = 'tarjeta';
+  return s;
+}
+function data() {
+  if (demo) return demo;
+  if (P.get('demo') === '1' && !st.count) return { count: 8432, goal: Number(cfg.goal) || 10000 };
+  return { ...st, goal: Number(cfg.goal) || 0 };
+}
+
+function build() {
+  const s = settings();
+  const key = [s.style, s.title, s.showGoal].join('|');
+  if (built === key) return;
+  built = key;
+  root.className = s.style;
+  const t = s.title ? `<div class="t tx-title">${esc(s.title)}</div>` : '';
+  const goal = s.showGoal ? '<div class="goal"><span data-left></span><span data-goal></span></div>' : '';
+  const bar = s.showGoal ? '<div class="bar"><i></i></div>' : '';
+  const html = {
+    tarjeta: `<div class="box"><div class="head"><span class="ico">${ICON}</span><div>${t}<div class="num" data-c></div></div></div>${bar}${goal}</div>`,
+    barra: `<div class="box"><span class="ico">${ICON}</span><div class="numcol">${t}<div class="num" data-c></div></div><div class="col">${bar}${goal}</div></div>`,
+    circulo: `<div class="box">${t}<div class="ring"><svg viewBox="0 0 230 230"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25f4ee"/><stop offset=".5" stop-color="#8a7bff"/><stop offset="1" stop-color="#fe2c55"/></linearGradient></defs><circle class="bgc" cx="115" cy="115" r="100"/>${s.showGoal ? '<circle class="fg" cx="115" cy="115" r="100" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>' : ''}</svg>
+      <div class="mid"><span class="ico">${ICON}</span><div class="num" data-c></div>${s.showGoal ? '<div class="pct" data-pct></div>' : ''}</div></div>${goal}</div>`,
+    minimal: `<div class="box"><div class="num" data-c></div><div>${t}${s.showGoal ? '<div class="goal"><span data-goal></span></div>' : ''}</div></div>`,
+  }[s.style];
+  root.innerHTML = html;
+  FX.decorate(root.querySelector('.box'));
+  }
+
+function render(evt) {
+  const s = settings();
+  stage.style.transform = `scale(${Number(P.get('escala')) || 1})`;
+  document.body.classList.toggle('nobg', !s.bg);
+  build();
+  const d = data();
+  const goal = Number(d.goal) || 0;
+  const p = goal > 0 ? Math.min(1, d.count / goal) : 0;
+  const done = goal > 0 && d.count >= goal;
+  root.classList.toggle('done', done);
+  root.querySelector('.box').style.setProperty('--p', p.toFixed(4));
+  FX.count(root.querySelector('[data-c]'), 'seg', d.count, fmt);
+  const left = root.querySelector('[data-left]'), gl = root.querySelector('[data-goal]');
+  if (left) left.innerHTML = !goal ? '' : done ? '<b>¡Meta cumplida! 🎉</b>' : `Faltan <b>${fmt(goal - d.count)}</b>`;
+  if (gl) gl.innerHTML = goal ? `Meta <b>${fmt(goal)}</b>` : '';
+  const fg = root.querySelector('.fg');
+  if (fg) fg.setAttribute('stroke-dashoffset', String(Math.round(1000 * (1 - p))));
+  const pct = root.querySelector('[data-pct]');
+  if (pct) pct.textContent = goal ? `${Math.floor(p * 100)}% de ${fmt(goal)}` : '';
+  // si cruzó la meta mientras estabas en vivo, se festeja
+  if (prevCount != null && goal > 0 && prevCount < goal && d.count >= goal) celebrate();
+  if (prevCount != null && d.count > prevCount) FX.change(root.querySelector('.box'), 'seg');
+  prevCount = d.count;
+  FX.sync(root);
+}
+
+function showNew(u) {
+  const box = root.querySelector('.box');
+  if (!box) return;
+  const s = settings();
+  const plus = document.createElement('span');
+  plus.className = 'plus'; plus.textContent = '+1';
+  const n = root.querySelector('[data-c]');
+  const br = box.getBoundingClientRect(), nr = n.getBoundingClientRect();
+  plus.style.left = `${nr.right - br.left + 4}px`; plus.style.top = `${nr.top - br.top}px`;
+  box.appendChild(plus);
+  setTimeout(() => plus.remove(), 1500);
+  if (!s.showLast || !u) return;
+  box.querySelector('.new')?.remove();
+  const el = document.createElement('div');
+  el.className = 'new';
+  el.innerHTML = `<span class="face">${faceHtml(u, 'ini')}</span><span class="n">${esc(u.name || u.user)}</span> te sigue`;
+  if (s.style === 'barra') { el.style.right = '24px'; el.style.top = '-18px'; }
+  else if (s.style === 'minimal') { el.style.left = '0'; el.style.top = '100%'; }
+  else { el.style.right = '16px'; el.style.bottom = '-18px'; }
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 3300);
+}
+function celebrate() {
+  const box = root.querySelector('.box');
+  if (!box) return;
+  const w = document.createElement('div');
+  w.className = 'win'; w.textContent = '¡META CUMPLIDA!';
+  box.appendChild(w);
+  setTimeout(() => w.remove(), 4600);
+  const cols = ['#25f4ee', '#fe2c55', '#ffc24b', '#ffffff', '#8a7bff'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('i');
+    c.className = 'conf';
+    c.style.left = '50%'; c.style.top = '50%';
+    c.style.background = cols[i % cols.length];
+    const a = Math.random() * Math.PI * 2, r = 80 + Math.random() * 160;
+    c.style.setProperty('--dx', `${Math.cos(a) * r}px`); c.style.setProperty('--dy', `${Math.sin(a) * r * 0.7 + 60}px`); c.style.setProperty('--r', `${Math.random() * 720 - 360}deg`);
+    box.appendChild(c);
+    setTimeout(() => c.remove(), 1900);
+  }
+}
+
+// Botón "Probar animación" del panel: un seguidor de prueba (no se cuenta).
+window.fxDemo = () => {
+  const d = data();
+  demo = { ...d, count: d.count + 1 };
+  render('follow');
+  showNew({ name: 'Lupita', user: 'lupita', avatar: demoFace(2) });
+  clearTimeout(fxDemo.t);
+  fxDemo.t = setTimeout(() => { demo = null; render(); }, 4000);
+};
+
+function applyFx() {
+  const a = { ...cfg.anim };
+  if (P.get('animacion') === '0') a.on = false;
+  FX.apply(a);
+}
+const socket = io();
+socket.on('config', (c) => { cfg = { ...cfg, ...(c.settings?.overlays?.followers || {}) }; applyFx(); applyTitleStyle(cfg.titleStyle); built = ''; render(); });
+let gotFirst = false;
+socket.on('followers', (x) => {
+  const isFollow = x.event === 'follow';
+  if (!gotFirst) { gotFirst = true; prevCount = x.count; } // al abrir no se festeja una meta que ya tenías
+  st = { ...st, count: x.count };
+  if (isFollow && x.test) {
+    // un seguidor de prueba se ve pero no cambia el número
+    showNew(x.last);
+    return;
+  }
+  render(x.event);
+  if (isFollow) showNew(x.last);
+});
+applyFx();
+render();
+</script>
+<script src="/season.js"></script>
+</body>
+</html>

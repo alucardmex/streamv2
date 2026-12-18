@@ -54,6 +54,7 @@ Mientras StreamV2 esté abierto, en tu programa de streaming agrega una **Fuente
 | Regalo más caro del stream | `http://127.0.0.1:3939/top-regalo.html` | 520×220 |
 | Chat en pantalla | `http://127.0.0.1:3939/chat.html` | 450×700 |
 | Árbol de regalos 🎄 | `http://127.0.0.1:3939/arbol.html` | 450×680 |
+| Seguidores | `http://127.0.0.1:3939/seguidores.html` | 460×260 |
 
 Usa los botones **Probar** del panel para ver cómo se ven sin estar en vivo.
 
@@ -86,9 +87,15 @@ Para un link en particular: `?temporada=0` le quita la decoración y `?temporada
 
 ### Árbol de regalos
 
-En **Overlays → Árbol de regalos** hay un pino **en 3D que gira** y se va llenando con los regalos del live: **cada regalo cae al árbol con su imagen de TikTok** y se queda en una rama. El tamaño va con lo que vale cada regalo: una rosa (1 💎) sale chiquita, una dona más grande, una galaxia (1,000 💎) grande y un universo enorme. Si mandan varios del mismo (por ejemplo 10 rosas) caen hasta 4 y la última lleva "×10". Al caer se ve unos segundos el nombre de quien lo mandó, y los regalos grandes se acomodan en los pisos de abajo, que son más anchos. Los diamantes van prendiendo la guirnalda de luces en espiral, de abajo hacia arriba. Al girar, los regalos pasan por delante y por detrás del árbol, los regalos del piso dan la vuelta con él, la estrella gira como moneda y la nieve cae por delante y por detrás. Cuando llega un regalo, el árbol gira solo para que lo veas caer.
+En **Overlays → Árbol de regalos** hay un pino **en 3D que gira** y se va llenando con los regalos del live: **cada regalo cae al árbol con su imagen de TikTok** y se queda en una rama. El tamaño va con lo que vale cada regalo: una rosa (1 💎) sale chiquita, una dona más grande, una galaxia (1,000 💎) grande y un universo enorme. Si mandan varios del mismo (por ejemplo 10 rosas) caen hasta 4 y la última lleva "×10". Al caer se ve unos segundos el nombre de quien lo mandó, y los regalos grandes se acomodan en los pisos de abajo, que son más anchos. Los diamantes van prendiendo la guirnalda de luces en espiral, de abajo hacia arriba. Al girar, los regalos pasan por delante y por detrás del árbol, la estrella gira como moneda y la nieve cae por delante y por detrás. Cuando llega un regalo, el árbol gira solo para que lo veas caer.
 
-Eliges el estilo (**Pino**, **Nevado** con nieve en las ramas, o **Dorado** con hilo dorado), qué tan rápido gira (**Lento**, **Normal**, **Rápido** o **Quieto**, que solo se mece; en el link también con `?giro=lento`), la meta, el título y si se ven la barra de avance y quién colgó la última esfera. Ahí mismo ves el avance en vivo y el botón **Empezar el árbol de cero**. Con **Empezar de cero en cada live** (prendido como viene) cada live empieza con el árbol vacío. Los regalos de prueba también cuentan. También lo puedes poner en tu **Escena**.
+Eliges el estilo (**Pino**, **Nevado** con nieve en las ramas, o **Dorado** con hilo dorado), qué tan rápido gira con la barra **Velocidad de giro** (de 0, quieto y solo se mece, a 100, una vuelta cada 4 segundos; en el link también con `?giro=50`), la meta, el título y si se ven la barra de avance y quién colgó la última esfera. Ahí mismo ves el avance en vivo y el botón **Empezar el árbol de cero**. Con **Empezar de cero en cada live** (prendido como viene) cada live empieza con el árbol vacío. Los regalos de prueba también cuentan. También lo puedes poner en tu **Escena**.
+
+### Seguidores
+
+En **Overlays → Seguidores** está cuántos seguidores tienes en TikTok y, abajo, la **Meta de seguidores** a la que quieres llegar (0 = sin meta). El overlay muestra el número, una barra con lo que llevas, cuántos te faltan y, cuando alguien te sigue en el live, "+1" y su nombre con su foto. Al cruzar la meta sale "¡META CUMPLIDA!" con confeti. Estilos: **Tarjeta**, **Barra**, **Círculo** (la meta rodea el número) y **Minimal**.
+
+El número sale de tu perfil de TikTok (el usuario que pusiste en **En vivo**): la app lo revisa al abrirse y cada 10 minutos, lo toma también de la info del live al conectarte y le suma 1 con cada seguidor nuevo del live. Con **Actualizar ahora** lo vuelve a revisar al momento. Si TikTok no deja leer tu perfil, en **Corregir** pones el número a mano y de ahí sigue sumando. Los seguidores de prueba se ven en el overlay pero no cambian el número.
 
 ### Contador de tiempo (subathon)
 

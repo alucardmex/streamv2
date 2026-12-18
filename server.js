@@ -177,7 +177,13 @@ const DEFAULT_CONFIG = {
       // Árbol de regalos: se llena de esferas con cada regalo; al llegar a la meta se prende la estrella.
       tree: {
         titleStyle: { px: 0, color: '', font: '' },
-        style: 'pino', spin: 'normal', title: '🎄 Árbol de regalos', showTitle: true, bg: true, goal: 5000, showBar: true, showLast: true, resetOnNewLive: true,
+        style: 'pino', spin: 20, title: '🎄 Árbol de regalos', showTitle: true, bg: true, goal: 5000, showBar: true, showLast: true, resetOnNewLive: true,
+        anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
+      },
+      // Seguidores de tu cuenta de TikTok, con meta.
+      followers: {
+        titleStyle: { px: 0, color: '', font: '' },
+        style: 'tarjeta', title: 'Seguidores', showTitle: true, bg: true, goal: 1000, showGoal: true, showLast: true,
         anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
       },
       topGift: { titleStyle: { px: 0, color: '', font: '' }, style: 'leyenda', title: 'Regalo más caro del stream', showTitle: true, bg: true, swap: 4, text: { name: { font: '', size: 1, color: '' }, gift: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' } }, anim: { on: true, idle: 'brillo', change: 'pop', intensity: 'normal', counters: true } },
@@ -318,18 +324,23 @@ function cleanAlertSounds(a) {
   a.likeGoalEvery = Math.max(100, Math.min(10000000, Math.round(Number(a.likeGoalEvery) || 5000)));
 }
 cleanAlertSounds(config.settings.alerts);
+const clampN = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 function cleanSeason(x) {
   x.mode = pick1(x.mode, ['auto', 'navidad', 'off'], 'auto');
   for (const k of ['sounds', 'snow', 'hats', 'lights']) x[k] = x[k] !== false;
   const t = config.settings.overlays.tree;
   t.goal = Math.max(10, Math.min(100000000, Math.round(Number(t.goal) || 5000)));
   t.style = pick1(t.style, ['pino', 'nevado', 'dorado'], 'pino');
-  t.spin = pick1(t.spin, ['quieto', 'lento', 'normal', 'rapido'], 'normal');
+  // Velocidad de giro de 0 a 100 (antes eran 4 opciones: se convierten).
+  const old = { quieto: 0, lento: 10, normal: 20, rapido: 40 };
+  t.spin = typeof t.spin === 'string' && t.spin in old ? old[t.spin] : clampN(t.spin, 0, 100, 20);
+  const f = config.settings.overlays.followers;
+  f.goal = clampN(f.goal, 0, 1000000000, 1000);
+  f.style = pick1(f.style, ['tarjeta', 'barra', 'circulo', 'minimal'], 'tarjeta');
 }
 cleanSeason(config.settings.season);
 
-const SCENE_ITEM_TYPES = ['alertas', 'topGift', 'likes', 'gifts', 'chat', 'timer', 'matches', 'tree', 'rank', 'kickGifts', 'kickTop', 'countdown'];
-const clampN = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+const SCENE_ITEM_TYPES = ['alertas', 'topGift', 'likes', 'gifts', 'chat', 'timer', 'matches', 'tree', 'followers', 'rank', 'kickGifts', 'kickTop', 'countdown'];
 function cleanScenes(list) {
   if (!Array.isArray(list)) return [];
   return list.slice(0, 12).filter((s) => s && typeof s === 'object').map((s, i) => {
@@ -676,8 +687,12 @@ function handleChat(d, isTest = false) {
   if (!isTest) timerAdd(Number(config.settings.overlays.timer.chat) || 0, who, 'chat');
 }
 
-function handleFollow(d) {
+function handleFollow(d, isTest = false) {
   followedNow.add(normUser(d.user).user);
+  // un seguidor más (los de prueba solo se ven, no se cuentan)
+  lastFollower = { ...normUser(d.user), ts: Date.now() };
+  if (!isTest && counters.followers.count > 0) { counters.followers.count += 1; counters.followers.at = Date.now(); saveCounters(); }
+  io.emit('followers', followersState('follow', { test: isTest }));
   stats.follows += 1;
   timerAdd(Number(config.settings.overlays.timer.follow) || 0, normUser(d.user), 'follow');
   rankingDirty = true;
@@ -745,6 +760,7 @@ const counters = loadJson(COUNTERS_FILE, {});
 counters.timer ||= { running: false, remaining: (config.settings.overlays.timer.start || 3600) * 1000, endsAt: 0 };
 counters.matches ||= { wins: 0, losses: 0, history: [] };
 counters.tree ||= { total: 0, round: 1, ornaments: [] };
+counters.followers ||= { count: 0, source: '', at: 0, user: '' };
 // Si la app se cerró con el contador corriendo, sigue donde iba (el tiempo que estuvo cerrada sí cuenta).
 let likeAcc = 0;
 let countersTimer = null;
@@ -895,6 +911,65 @@ export function matchesAction(action, value) {
 // ---------------------------------------------------------------------------
 const trcfg = () => config.settings.overlays.tree;
 let treeFull = null; // { until, carry: [], carryTotal } mientras se festeja el árbol lleno
+// --- Seguidores -------------------------------------------------------------
+// El número sale de tu perfil de TikTok (se revisa cada 10 min), de la info del live al conectarte
+// y suma 1 con cada seguidor nuevo del live. Si TikTok no lo deja leer, lo puedes poner a mano.
+let followersErr = '';
+let lastFollower = null;
+const fwcfg = () => config.settings.overlays.followers;
+function followersState(event = null, extra = {}) {
+  const f = counters.followers;
+  return { count: f.count, goal: fwcfg().goal, source: f.source, at: f.at, error: followersErr, last: lastFollower, user: config.username || '', event, ...extra };
+}
+function setFollowers(n, source) {
+  n = Math.round(Number(n));
+  if (!Number.isFinite(n) || n < 0) return;
+  const f = counters.followers;
+  const changed = n !== f.count;
+  counters.followers = { count: n, source, at: Date.now(), user: config.username || '' };
+  if (source !== 'manual') followersErr = '';
+  saveCounters();
+  io.emit('followers', followersState(changed ? 'update' : null));
+}
+// Busca el número de seguidores dentro de lo que manda TikTok (cambia de forma seguido).
+function findFollowerCount(obj, depth = 0) {
+  if (!obj || typeof obj !== 'object' || depth > 7) return null;
+  for (const k of ['follower_count', 'followerCount']) if (Number.isFinite(Number(obj[k])) && Number(obj[k]) > 0 && typeof obj[k] !== 'boolean') return Number(obj[k]);
+  for (const k of ['owner', 'user', 'stats', 'follow_info', 'followInfo', 'data', 'liveRoomUserInfo', 'userInfo']) {
+    const v = findFollowerCount(obj[k], depth + 1);
+    if (v != null) return v;
+  }
+  return null;
+}
+let followersBusy = false;
+async function refreshFollowers() {
+  const u = (config.username || '').replace(/^@/, '').trim();
+  if (!u || followersBusy) return;
+  followersBusy = true;
+  try {
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 15000);
+    const res = await fetch(`https://www.tiktok.com/@${encodeURIComponent(u)}?lang=es`, {
+      signal: ctl.signal,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'Accept-Language': 'es-MX,es;q=0.9',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+    });
+    clearTimeout(tm);
+    const html = await res.text();
+    const m = html.match(/"followerCount":\s*(\d+)/);
+    if (m) setFollowers(Number(m[1]), 'perfil');
+    else { followersErr = 'TikTok no dejó leer tu perfil esta vez. Se vuelve a intentar solo; mientras, cuenta los seguidores nuevos del live.'; io.emit('followers', followersState()); }
+  } catch (e) {
+    followersErr = 'No se pudo revisar tu perfil de TikTok (¿sin internet?). Se vuelve a intentar solo.';
+    io.emit('followers', followersState());
+  } finally { followersBusy = false; }
+}
+setTimeout(refreshFollowers, 4000);
+setInterval(refreshFollowers, 10 * 60 * 1000);
+
 function treeState(event = null, extra = {}) {
   const t = counters.tree;
   return { total: t.total, goal: trcfg().goal, round: t.round, ornaments: t.ornaments.slice(-60), full: !!treeFull, event, ...extra };
@@ -1107,6 +1182,9 @@ async function connectLive() {
     const state = await c.connect();
     if (conn !== c) return;
     setStatus('connected', `Conectado al live de @${username}`, { roomId: state?.roomId });
+    const fc = findFollowerCount(state?.roomInfo) ?? findFollowerCount(c.roomInfo);
+    if (fc) setFollowers(fc, 'live');
+    refreshFollowers();
     // Un live nuevo (otra sala) empieza en cero. Si solo se reconectó al mismo live, no se borra nada.
     const roomId = String(state?.roomId || c.roomId || '');
     if (roomId && roomId !== streamRoomId) {
@@ -1251,6 +1329,11 @@ io.on('connection', (socket) => {
   socket.emit('matches', matchesState());
   socket.emit('tree', treeState());
   socket.on('tree', (a = {}) => { if (a.action === 'reset') treeReset(); });
+  socket.emit('followers', followersState());
+  socket.on('followers', (a = {}) => {
+    if (a.action === 'refresh') refreshFollowers();
+    if (a.action === 'set') setFollowers(a.count, 'manual');
+  });
   socket.on('timer', (a = {}) => timerAction(String(a.action || ''), a.value));
   socket.on('matches', (a = {}) => matchesAction(String(a.action || ''), a.value));
   socket.emit('rank', rankPublic());
@@ -1286,6 +1369,9 @@ io.on('connection', (socket) => {
   socket.on('connectLive', ({ username, signApiKey } = {}) => {
     if (typeof username === 'string') config.username = username.replace(/^@/, '').trim();
     if (typeof signApiKey === 'string') config.signApiKey = signApiKey.trim();
+    // otra cuenta: los seguidores se vuelven a leer de su perfil
+    if (counters.followers.user && counters.followers.user !== config.username) { counters.followers = { count: 0, source: '', at: 0, user: config.username }; saveCounters(); }
+    setTimeout(refreshFollowers, 500);
     config.autoConnect = true;
     saveConfig();
     io.emit('config', publicConfig());
@@ -1347,7 +1433,7 @@ io.on('connection', (socket) => {
   socket.on('test:likes', () => {
     for (let i = 0; i < 6; i++) handleLike({ user: fakeUser(), count: 1 + Math.floor(Math.random() * 40) });
   });
-  socket.on('test:follow', () => handleFollow({ user: fakeUser() }));
+  socket.on('test:follow', () => handleFollow({ user: fakeUser() }, true));
   socket.on('test:sub', () => handleSubscribe({ user: fakeUser(), subMonth: pick([1, 1, 3, 6]) }, true));
   socket.on('test:likegoal', () => {
     const every = config.settings.alerts.likeGoalEvery;
