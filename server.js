@@ -899,21 +899,30 @@ function treeState(event = null, extra = {}) {
   const t = counters.tree;
   return { total: t.total, goal: trcfg().goal, round: t.round, ornaments: t.ornaments.slice(-60), full: !!treeFull, event, ...extra };
 }
+// Cada regalo cae al árbol con su imagen. Si mandan varios del mismo (ej. 10 rosas) caen hasta 4
+// y la última lleva "×10".
+const TREE_COPIES = 4;
 function treeAdd(p) {
   if (!p.total) return;
-  const orn = { user: p.user, name: p.name, avatar: p.avatar, image: p.image, gift: p.gift, diamonds: p.total, ts: Date.now() };
+  const count = Math.max(1, Number(p.count) || 1);
+  const copies = Math.min(count, TREE_COPIES);
+  const ts = Date.now();
+  const unit = Number(p.diamonds) || Math.round(p.total / count) || 1;
+  const make = (c) => ({ user: p.user, name: p.name, avatar: p.avatar, image: p.image, gift: p.gift, unit, count, badge: c === copies - 1 && count > copies ? count : 0, diamonds: p.total, ts, c });
   if (treeFull) {
     // Mientras se festeja, lo nuevo va para el siguiente árbol.
-    orn.i = treeFull.carry.length;
-    treeFull.carry.push(orn);
+    for (let c = 0; c < copies; c++) treeFull.carry.push({ ...make(c), i: treeFull.carry.length });
     treeFull.carryTotal += p.total;
     return;
   }
   const t = counters.tree;
   t.total += p.total;
-  orn.i = t.seq = (t.seq || 0);
-  t.seq += 1;
-  t.ornaments.push(orn);
+  let orn = null;
+  for (let c = 0; c < copies; c++) {
+    orn = { ...make(c), i: t.seq || 0 };
+    t.seq = (t.seq || 0) + 1;
+    t.ornaments.push(orn);
+  }
   if (t.ornaments.length > 120) t.ornaments = t.ornaments.slice(-120);
   const goal = trcfg().goal;
   if (t.total >= goal) {
