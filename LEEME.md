@@ -53,6 +53,7 @@ Mientras StreamV2 esté abierto, en tu programa de streaming agrega una **Fuente
 | Ranking de regalos | `http://127.0.0.1:3939/ranking.html?tipo=regalos` | 500×600 |
 | Regalo más caro del stream | `http://127.0.0.1:3939/top-regalo.html` | 520×220 |
 | Chat en pantalla | `http://127.0.0.1:3939/chat.html` | 450×700 |
+| Árbol de regalos 🎄 | `http://127.0.0.1:3939/arbol.html` | 450×680 |
 
 Usa los botones **Probar** del panel para ver cómo se ven sin estar en vivo.
 
@@ -70,6 +71,24 @@ En la pestaña **Overlays** eliges el estilo de cada overlay con una vista previ
 
 - **Regalo más caro:** Tarjeta, Banner (barra horizontal), Trofeo (vertical con corona, ideal para stream vertical), Neón, Minimal (solo texto), Burbuja (foto de quien lo mandó) Círculo y Cuadro (la foto de perfil y el regalo se van volteando como moneda; eliges cada cuántos segundos).
 - **Top taps** y **Top regalos:** Lista, Podio (top 3 en escalones), Líder (solo el #1 en grande), Compacto, Neón, Cinta (barra que se desplaza, ideal abajo de la pantalla) y Bolitas (vertical: la foto de cada fan en un círculo con aro de color, y le salen corazones cuando da taps).
+
+### 🎄 Temporada navideña
+
+Arriba de la pestaña **Overlays** (y junto a la vista previa de **Alertas**) está **Temporada navideña**. En **Automática** (como viene) se prende sola del 1 de diciembre al 6 de enero y se quita sola el 7; también puedes dejarla **Siempre prendida** o **Apagada**. No cambia ningún link: tu stream se decora solo.
+
+- **Luces:** una guirnalda de foquitos de colores que parpadean arriba del Top taps, Top regalos, Regalo más caro, Contador de tiempo y Partidas.
+- **Nieve:** nieve suave cayendo dentro de esos overlays, y en las alertas una nevada al salir.
+- **Gorro de Santa:** la corona del #1 se vuelve gorro de Santa, y la foto de cada alerta lleva gorro. La placa del nombre lleva nieve encima.
+- **Sonidos navideños:** las alertas que tienen el sonido **Campana** suenan con **🎄 Villancico** (los regalos y cofres; más largo entre más grande el regalo) o **🔔 Cascabeles** (seguidores, compartidos y demás). Los dos también están en la lista de sonidos para elegirlos cuando quieras.
+- **🎁 Regalo sorpresa:** efecto nuevo de las alertas Botín: cae una caja de regalo, tiembla, se le vuela la tapa y de adentro sale la foto entre copos de nieve.
+
+Para un link en particular: `?temporada=0` le quita la decoración y `?temporada=navidad` se la pone aunque no sea temporada.
+
+### Árbol de regalos
+
+En **Overlays → Árbol de regalos** hay un pino que se va llenando con los regalos del live: cada regalo cuelga una **esfera con la foto de quien lo mandó** (más grande entre más diamantes) y los diamantes van prendiendo las luces de abajo hacia arriba. Al llegar a la **meta** (5,000 💎 si no la cambias) se prende la estrella, sale "¡ÁRBOL COMPLETO!" con el nombre de quien puso la estrella y nieve, y empieza un árbol nuevo (Árbol #2, #3…). Lo que sobra de la meta y los regalos que llegan durante el festejo pasan al árbol siguiente.
+
+Eliges el estilo (**Pino**, **Nevado** o **Dorado**), la meta, el título y si se ven la barra de avance y quién colgó la última esfera. Ahí mismo ves el avance en vivo y el botón **Empezar el árbol de cero**. Con **Empezar de cero en cada live** (prendido como viene) cada live empieza con el árbol vacío. Los regalos de prueba también cuentan. También lo puedes poner en tu **Escena**.
 
 ### Contador de tiempo (subathon)
 
@@ -139,6 +158,7 @@ Los seguidores, compartidos y subs de Kick también salen con su foto. Si alguie
 - **🔥 Fuego:** la foto sube entre llamas del color de la alerta (azules, moradas, doradas o rojas).
 - **⚡ Relámpago:** cae un rayo sobre la foto con destello y la foto queda electrizada.
 - **💡 Neón:** se prende como letrero de neón, con parpadeo, y al final se apaga como tele vieja.
+- **🎁 Regalo sorpresa:** cae una caja de regalo, tiembla y se le vuela la tapa; de adentro sale la foto entre copos de nieve.
 - **🎲 Al azar:** cada alerta con un efecto distinto.
 
 Los efectos son del diseño Botín (si eliges uno estando en Clásica, se cambia a Botín).
@@ -159,7 +179,7 @@ Para probarlas sin estar en vivo: **En vivo → Probar sin estar en vivo** (Supe
 
 En **Alertas → Sonido** cada alerta tiene su sonido y su volumen: regalo chico, épico, legendario, mítico, nuevo seguidor, compartido, Super Fan (y subs de Kick), meta de likes, cofre y bienvenida.
 
-- **Incluidos:** Campana (la de siempre), Moneda, Fanfarria, Arcade, Láser, Tambores, Explosión, Magia, Latido, Burbuja o Sin sonido. Se generan en la app, no necesitan archivos.
+- **Incluidos:** Campana (la de siempre), Moneda, Fanfarria, Arcade, Láser, Tambores, Explosión, Magia, Latido, Burbuja, Villancico, Cascabeles o Sin sonido. Se generan en la app, no necesitan archivos.
 - **Tuyos:** toca **Subir** en la alerta que quieras y elige un MP3, WAV u OGG. Se guarda en tu carpeta de datos (`media`) y queda en la lista para usarlo en otras alertas. Con la ✕ lo quitas de la lista.
 - **▶** lo escuchas. El volumen de cada alerta va sobre el **Volumen general** (100% = igual que el general, hasta 150%).
 

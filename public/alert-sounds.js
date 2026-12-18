@@ -5,7 +5,8 @@
 window.AlertSounds = (() => {
   const PRESETS = [
     ['campana', 'Campana'], ['moneda', 'Moneda'], ['fanfarria', 'Fanfarria'], ['arcade', 'Arcade'], ['laser', 'Láser'],
-    ['tambores', 'Tambores'], ['explosion', 'Explosión'], ['magia', 'Magia'], ['latido', 'Latido'], ['burbuja', 'Burbuja'], ['ninguno', 'Sin sonido'],
+    ['tambores', 'Tambores'], ['explosion', 'Explosión'], ['magia', 'Magia'], ['latido', 'Latido'], ['burbuja', 'Burbuja'],
+    ['villancico', '🎄 Villancico'], ['cascabeles', '🔔 Cascabeles'], ['ninguno', 'Sin sonido'],
   ];
   let ctx, noise;
   const audio = () => {
@@ -131,6 +132,31 @@ window.AlertSounds = (() => {
         tone(c, dst, { f: 62, f2: 40, t: k + 0.2, a: 0.01, d: 0.2, vol: 0.7 });
       }
       tone(c, dst, { type: 'triangle', f: 880, t: t + 0.05, a: 0.2, d: 1, vol: 0.05 });
+    },
+    // Navidad: la melodía de "Jingle Bells" (dominio público) con timbre de campanita; más larga en regalos grandes.
+    villancico(c, dst, t, tier) {
+      const E = 659, G = 784, C = 523, D = 587;
+      const tunes = [[[E, 1], [E, 1], [E, 2]], [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2]], [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 3]]];
+      const seq = tunes[Math.min(2, tier)];
+      const beat = 0.15;
+      let k = t;
+      seq.forEach(([f, len]) => {
+        tone(c, dst, { type: 'sine', f, t: k, a: 0.005, d: 0.42 + len * 0.1, vol: 0.32 });
+        tone(c, dst, { type: 'sine', f: f * 2.76, t: k, a: 0.003, d: 0.22, vol: 0.07 }); // brillo de campana
+        tone(c, dst, { type: 'triangle', f: f / 2, t: k, a: 0.01, d: 0.3, vol: 0.08 });
+        k += len * beat;
+      });
+      SYN.cascabeles(c, dst, t, 0, 'bg', 0.45, k - t);
+      if (tier >= 3) boom(c, dst, k - beat * 2, 0.7);
+    },
+    // Cascabeles de trineo (ruido muy agudo en ráfagas cortas).
+    cascabeles(c, dst, t, tier, kind, k = 1, len = 0) {
+      const dur = len || 0.55 + tier * 0.25;
+      for (let x = 0; x < dur; x += 0.075 + Math.random() * 0.03) {
+        hiss(c, dst, { t: t + x, d: 0.07, vol: 0.2 * k, type: 'bandpass', f: 6500 + Math.random() * 2500, q: 6 });
+        hiss(c, dst, { t: t + x + 0.012, d: 0.05, vol: 0.12 * k, type: 'highpass', f: 9000 });
+      }
+      if (!len) tone(c, dst, { type: 'sine', f: 1568, t, a: 0.004, d: 0.5, vol: 0.12 });
     },
     burbuja(c, dst, t) {
       tone(c, dst, { f: 420, f2: 980, t, a: 0.005, d: 0.11, vol: 0.55 });

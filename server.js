@@ -131,6 +131,8 @@ const DEFAULT_CONFIG = {
       // Lo que no tenga una propia usa la animación de siempre.
       custom: [],
     },
+    // Temporada (adornos de los overlays y las alertas). mode: 'auto' (del 1 de diciembre al 6 de enero), 'navidad' o 'off'.
+    season: { mode: 'auto', sounds: true, snow: true, hats: true, lights: true },
     // Escenas: varios overlays en un solo link (para tener una sola fuente de navegador).
     scenes: [],
     ranking: {
@@ -171,6 +173,12 @@ const DEFAULT_CONFIG = {
         target: '', // fecha y hora, p. ej. "2026-11-19T12:00" (hora de tu computadora)
         endText: '¡A jugar!',
         anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal' },
+      },
+      // Árbol de regalos: se llena de esferas con cada regalo; al llegar a la meta se prende la estrella.
+      tree: {
+        titleStyle: { px: 0, color: '', font: '' },
+        style: 'pino', title: '🎄 Árbol de regalos', showTitle: true, bg: true, goal: 5000, showBar: true, showLast: true, resetOnNewLive: true,
+        anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
       },
       topGift: { titleStyle: { px: 0, color: '', font: '' }, style: 'leyenda', title: 'Regalo más caro del stream', showTitle: true, bg: true, swap: 4, text: { name: { font: '', size: 1, color: '' }, gift: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' } }, anim: { on: true, idle: 'brillo', change: 'pop', intensity: 'normal', counters: true } },
     },
@@ -290,8 +298,8 @@ function cleanCustom(list) {
 config.settings.alerts.custom = cleanCustom(config.settings.alerts.custom);
 
 // Sonidos de las alertas: solo sonidos incluidos o archivos de audio que subiste.
-const SOUND_PRESETS = ['campana', 'moneda', 'fanfarria', 'arcade', 'laser', 'tambores', 'explosion', 'magia', 'latido', 'burbuja', 'ninguno'];
-const ALERT_EFFECTS = ['luz', 'explosion', 'portal', 'fuego', 'relampago', 'neon', 'aleatorio'];
+const SOUND_PRESETS = ['campana', 'moneda', 'fanfarria', 'arcade', 'laser', 'tambores', 'explosion', 'magia', 'latido', 'burbuja', 'villancico', 'cascabeles', 'ninguno'];
+const ALERT_EFFECTS = ['luz', 'explosion', 'portal', 'fuego', 'relampago', 'neon', 'navidad', 'aleatorio'];
 function cleanAlertSounds(a) {
   const def = DEFAULT_CONFIG.settings.alerts.sounds;
   const out = {};
@@ -310,8 +318,16 @@ function cleanAlertSounds(a) {
   a.likeGoalEvery = Math.max(100, Math.min(10000000, Math.round(Number(a.likeGoalEvery) || 5000)));
 }
 cleanAlertSounds(config.settings.alerts);
+function cleanSeason(x) {
+  x.mode = pick1(x.mode, ['auto', 'navidad', 'off'], 'auto');
+  for (const k of ['sounds', 'snow', 'hats', 'lights']) x[k] = x[k] !== false;
+  const t = config.settings.overlays.tree;
+  t.goal = Math.max(10, Math.min(100000000, Math.round(Number(t.goal) || 5000)));
+  t.style = pick1(t.style, ['pino', 'nevado', 'dorado'], 'pino');
+}
+cleanSeason(config.settings.season);
 
-const SCENE_ITEM_TYPES = ['alertas', 'topGift', 'likes', 'gifts', 'chat', 'timer', 'matches', 'rank', 'kickGifts', 'kickTop', 'countdown'];
+const SCENE_ITEM_TYPES = ['alertas', 'topGift', 'likes', 'gifts', 'chat', 'timer', 'matches', 'tree', 'rank', 'kickGifts', 'kickTop', 'countdown'];
 const clampN = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 function cleanScenes(list) {
   if (!Array.isArray(list)) return [];
@@ -442,6 +458,7 @@ export function newLiveReset() {
   dropChat('tiktok');
   followedNow.clear();
   resetTopGifts();
+  if (trcfg().resetOnNewLive) treeReset();
   rankingDirty = true;
   saveRanking();
   io.emit('rankings', rankings());
@@ -556,6 +573,7 @@ function handleGift(d, isTest = false) {
   addToMap(giftsByUser, who, payload.total);
   io.emit('gift', payload);
   trackTopGift(payload);
+  treeAdd(payload);
   broadcastRankings();
 }
 
@@ -725,6 +743,7 @@ const COUNTERS_FILE = path.join(DATA_DIR, 'contadores.json');
 const counters = loadJson(COUNTERS_FILE, {});
 counters.timer ||= { running: false, remaining: (config.settings.overlays.timer.start || 3600) * 1000, endsAt: 0 };
 counters.matches ||= { wins: 0, losses: 0, history: [] };
+counters.tree ||= { total: 0, round: 1, ornaments: [] };
 // Si la app se cerró con el contador corriendo, sigue donde iba (el tiempo que estuvo cerrada sí cuenta).
 let likeAcc = 0;
 let countersTimer = null;
@@ -867,6 +886,71 @@ export function matchesAction(action, value) {
   if (m.history.length > 200) m.history = m.history.slice(-200);
   saveCounters();
   io.emit('matches', matchesState(action));
+}
+
+// ---------------------------------------------------------------------------
+// Árbol de regalos: cada regalo cuelga una esfera y suma diamantes. Al llegar a la meta
+// se prende la estrella, se festeja unos segundos y empieza un árbol nuevo (lo que sobró pasa al siguiente).
+// ---------------------------------------------------------------------------
+const trcfg = () => config.settings.overlays.tree;
+let treeFull = null; // { until, carry: [], carryTotal } mientras se festeja el árbol lleno
+function treeState(event = null, extra = {}) {
+  const t = counters.tree;
+  return { total: t.total, goal: trcfg().goal, round: t.round, ornaments: t.ornaments.slice(-60), full: !!treeFull, event, ...extra };
+}
+function treeAdd(p) {
+  if (!p.total) return;
+  const orn = { user: p.user, name: p.name, avatar: p.avatar, image: p.image, gift: p.gift, diamonds: p.total, ts: Date.now() };
+  if (treeFull) {
+    // Mientras se festeja, lo nuevo va para el siguiente árbol.
+    orn.i = treeFull.carry.length;
+    treeFull.carry.push(orn);
+    treeFull.carryTotal += p.total;
+    return;
+  }
+  const t = counters.tree;
+  t.total += p.total;
+  orn.i = t.seq = (t.seq || 0);
+  t.seq += 1;
+  t.ornaments.push(orn);
+  if (t.ornaments.length > 120) t.ornaments = t.ornaments.slice(-120);
+  const goal = trcfg().goal;
+  if (t.total >= goal) {
+    treeFull = { carry: [], carryTotal: t.total - goal };
+    t.total = goal;
+    io.emit('tree', treeState('full', { orn }));
+    setTimeout(treeNext, 9000);
+  } else io.emit('tree', treeState('add', { orn }));
+  saveCounters();
+}
+function treeNext() {
+  if (!treeFull) return;
+  const t = counters.tree;
+  const goal = trcfg().goal;
+  const over = treeFull.carryTotal;
+  t.round += 1;
+  t.ornaments = treeFull.carry;
+  t.seq = t.ornaments.length;
+  treeFull = null;
+  if (over >= goal) {
+    // Un regalo enorme puede llenar varios árboles seguidos: cada uno se festeja.
+    treeFull = { carry: [], carryTotal: over - goal };
+    t.total = goal;
+    saveCounters();
+    io.emit('tree', { ...treeState('next'), full: false, total: 0 });
+    setTimeout(() => io.emit('tree', treeState('full', { orn: t.ornaments[t.ornaments.length - 1] || null })), 1600);
+    setTimeout(treeNext, 1600 + 9000);
+    return;
+  }
+  t.total = over;
+  saveCounters();
+  io.emit('tree', treeState('next'));
+}
+export function treeReset() {
+  treeFull = null;
+  counters.tree = { total: 0, round: 1, ornaments: [], seq: 0 };
+  saveCounters();
+  io.emit('tree', treeState('reset'));
 }
 
 // ---------------------------------------------------------------------------
@@ -1155,6 +1239,8 @@ io.on('connection', (socket) => {
   socket.emit('kickTopGifts', { list: kickTop, record: null });
   socket.emit('timer', timerState());
   socket.emit('matches', matchesState());
+  socket.emit('tree', treeState());
+  socket.on('tree', (a = {}) => { if (a.action === 'reset') treeReset(); });
   socket.on('timer', (a = {}) => timerAction(String(a.action || ''), a.value));
   socket.on('matches', (a = {}) => matchesAction(String(a.action || ''), a.value));
   socket.emit('rank', rankPublic());
@@ -1215,9 +1301,11 @@ io.on('connection', (socket) => {
     for (const c of config.settings.voices.characters || []) if (c && typeof c === 'object') c.volume = voiceVolume(c.volume);
     config.settings.alerts.custom = cleanCustom(config.settings.alerts.custom);
     cleanAlertSounds(config.settings.alerts);
+    cleanSeason(config.settings.season);
     config.settings.scenes = cleanScenes(config.settings.scenes);
     saveConfig();
     io.emit('config', publicConfig());
+    io.emit('tree', treeState());
   });
 
   socket.on('resetTopGifts', () => resetTopGifts());

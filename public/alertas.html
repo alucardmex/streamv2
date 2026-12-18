@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   /* Opciones por URL: ?escala=1.3  ?posicion=arriba|centro|abajo  ?sonido=0  ?diseno=botin|clasica
-     ?efecto=luz|explosion|portal|fuego|relampago|neon|aleatorio (solo el diseño Botín)
+     ?efecto=luz|explosion|portal|fuego|relampago|neon|navidad|aleatorio (solo el diseño Botín)  ?temporada=0|navidad
      ?vista=1 es la vista previa del panel: no recibe las alertas reales, solo las de prueba. */
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font-family: 'Outfit', system-ui, sans-serif; }
   #stage { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; pointer-events: none; }
@@ -301,6 +301,51 @@
   .bt.ef-neon.out .bt-in { animation: btTvOff .42s ease-in both; }
   @keyframes btTvOff { 0% { opacity: 1; } 50% { opacity: 1; transform: scale(1.05, .03); filter: brightness(3); } 100% { opacity: 0; transform: scale(0, .02); filter: brightness(3); } }
 
+
+  /* — Navidad · Regalo sorpresa: cae una caja de regalo, se abre la tapa y la foto sale de adentro — */
+  .ef-navidad .bt-who { animation: btGiftPop .7s cubic-bezier(.2,1.45,.4,1) .78s both; }
+  @keyframes btGiftPop { 0% { opacity: 0; transform: translateY(calc(var(--p) * .4)) scale(.15); filter: brightness(3); }
+    60% { opacity: 1; transform: translateY(calc(var(--p) * -.1)) scale(1.08); } 100% { transform: none; filter: none; } }
+  .bt-gift { left: 50%; top: 30%; width: calc(var(--p) * 1.2); height: calc(var(--p) * .98); margin-left: calc(var(--p) * -.6);
+    animation: btGiftDrop .45s cubic-bezier(.3,1.5,.5,1) backwards, btGiftAway .55s ease-in 1.75s forwards; }
+  @keyframes btGiftDrop { from { opacity: 0; transform: translateY(-60vh) rotate(-12deg); } }
+  @keyframes btGiftAway { to { opacity: 0; transform: translateY(calc(var(--p) * .35)) scale(.7); } }
+  .gb-in { position: absolute; inset: 0; transform-origin: 50% 100%; animation: btGiftShake .36s ease-in-out .42s 1 both; }
+  @keyframes btGiftShake { 0%, 100% { transform: none; } 25% { transform: rotate(-7deg) scale(1.03, .96); } 60% { transform: rotate(6deg); } }
+  .gb-body { position: absolute; left: 6%; right: 6%; top: 30%; bottom: 0; border-radius: 6px;
+    background: repeating-linear-gradient(-45deg, rgba(255,255,255,.12) 0 9px, transparent 9px 22px), linear-gradient(180deg, #e8273d, #9c0d22);
+    box-shadow: inset 0 -10px 18px rgba(0,0,0,.3), 0 10px 24px rgba(0,0,0,.45); }
+  .gb-lid { position: absolute; left: 0; right: 0; top: 14%; height: 22%; border-radius: 6px; background: linear-gradient(180deg, #ff4258, #c4142c);
+    box-shadow: 0 6px 10px rgba(0,0,0,.35); animation: btLidOff .75s cubic-bezier(.2,.8,.4,1) .76s forwards; }
+  @keyframes btLidOff { to { opacity: 0; transform: translate(-45%, calc(var(--p) * -1.3)) rotate(-48deg); } }
+  .gb-body::before, .gb-lid::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 18%; margin-left: -9%;
+    background: linear-gradient(90deg, var(--c), var(--c2) 50%, var(--c)); }
+  .gb-bow { position: absolute; left: 50%; top: -55%; width: 0; height: 0; }
+  .gb-bow::before, .gb-bow::after { content: ''; position: absolute; bottom: 0; width: calc(var(--p) * .3); height: calc(var(--p) * .2); border-radius: 50%;
+    border: calc(var(--p) * .055) solid var(--c2); box-sizing: border-box; }
+  .gb-bow::before { right: -2px; transform: rotate(28deg); transform-origin: 100% 100%; }
+  .gb-bow::after { left: -2px; transform: rotate(-28deg); transform-origin: 0 100%; }
+  .bt-gglow { left: 50%; top: 40%; width: calc(var(--p) * 2.4); height: calc(var(--p) * 2.4); margin: calc(var(--p) * -1.2) 0 0 calc(var(--p) * -1.2); border-radius: 50%;
+    background: radial-gradient(closest-side, #fff 6%, var(--c2) 22%, var(--glow) 45%, transparent 70%); opacity: 0; animation: btGlowUp 1.1s ease-out .74s forwards; }
+  @keyframes btGlowUp { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+  .bt-mote.flake { width: auto; height: auto; margin-left: 0; background: none; box-shadow: none; color: #fff; font-size: 18px; line-height: 1; text-shadow: 0 0 8px var(--c2); }
+  .bt-mote.flake::before { content: '❄'; }
+  .ef-navidad .bt-plate { animation-delay: .95s; }
+  .ef-navidad .bt-st { animation-delay: 1.1s, 1.9s; }
+  .ef-navidad .bt-what { animation-delay: 1.2s; }
+  .ef-navidad .bt-msg { animation-delay: 1.3s; }
+  .ef-navidad .bt-amt { animation-delay: 1.3s; }
+
+  /* Temporada navideña (panel: Overlays → Temporada): gorro de Santa en la foto, nieve en la placa y copos */
+  .sx-hat { position: absolute; z-index: 4; left: -16%; top: -38%; width: 80%; height: 66%; pointer-events: none; transform: rotate(-24deg);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff4d4d'/%3E%3Cstop offset='1' stop-color='%23a80f1d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M14 78 C22 44 44 10 74 8 C92 7 104 18 106 32 C96 26 86 26 80 34 C88 46 94 60 96 74 Z' fill='url(%23r)'/%3E%3Cpath d='M74 8 C60 12 48 24 40 40' stroke='%23ff8a8a' stroke-width='4' fill='none' opacity='.5' stroke-linecap='round'/%3E%3Crect x='4' y='66' width='104' height='26' rx='13' fill='%23f4f7fb'/%3E%3Cpath d='M8 74 h96' stroke='%23d7dfe8' stroke-width='5' stroke-linecap='round' stroke-dasharray='1 9'/%3E%3Ccircle cx='106' cy='33' r='12' fill='%23f4f7fb'/%3E%3Ccircle cx='103' cy='30' r='4' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); animation: sxHat .6s cubic-bezier(.2,1.5,.4,1) 1s both; }
+  @keyframes sxHat { from { opacity: 0; transform: translateY(-60%) rotate(-60deg) scale(.4); } }
+  .bt.xmas .bt-plate::before { content: ''; position: absolute; z-index: 2; left: 4%; right: 4%; top: -8px; height: 15px; pointer-events: none;
+    background: radial-gradient(circle at 9px 10px, #fff 8px, transparent 9px) 0 0 / 17px 15px repeat-x, linear-gradient(#fff, #fff) 0 10px / 100% 5px no-repeat;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+  .bt-rain.snow { color: #fff; text-shadow: 0 0 6px rgba(160,210,255,.9); animation-name: btSnow; animation-timing-function: linear; }
+  @keyframes btSnow { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(30px, 50vh) rotate(180deg); } 100% { transform: translate(-10px, calc(100vh + 140px)) rotate(360deg); } }
   /* Lo que sale volando por toda la pantalla */
   .bt-p { position: fixed; z-index: 40; pointer-events: none; font: 900 26px/1 system-ui, sans-serif; animation: btP 1.3s cubic-bezier(.15,.8,.3,1) forwards; }
   @keyframes btP { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); } 70% { opacity: 1; }
@@ -631,7 +676,8 @@ function botinEl(a, r, rule, ef = 'luz') {
     el.innerHTML = mediaHtml(rule) + (rule.showText ? card : '');
     return el;
   }
-  el.className = `bt r${r} ${kind} ef-${ef}${a.type === 'join' ? ' mini' : ''}`;
+  const xmas = !!window.Season?.on;
+  el.className = `bt r${r} ${kind} ef-${ef}${a.type === 'join' ? ' mini' : ''}${xmas ? ' xmas' : ''}`;
   el.style.setProperty('--s', scale);
   const luz = ef === 'luz';
   const motes = luz && r >= 1 ? Array.from({ length: 5 + r * 3 }, () => `<i class="bt-mote" style="--x:${Math.round(rnd(-48, 48))}px;animation-delay:${Math.round(rnd(600, 2800))}ms"></i>`).join('') : '';
@@ -639,7 +685,7 @@ function botinEl(a, r, rule, ef = 'luz') {
   el.innerHTML = `${luz ? '' : `<div class="bt-fx">${fxLayer(ef, r)}</div>`}<div class="bt-in">
     <div class="bt-who">
       ${luz ? `<i class="bt-beam"></i><i class="bt-rays"></i>${motes}` : ''}${waves}
-      <div class="bt-core">${ef === 'relampago' ? arcsSvg() : ''}<i class="bt-ret"></i><i class="bt-ring"></i><span class="bt-pic">${picHtml(a)}</span><span class="bt-st ${p.stCls}">${p.sticker}</span></div>
+      <div class="bt-core">${ef === 'relampago' ? arcsSvg() : ''}<i class="bt-ret"></i><i class="bt-ring"></i><span class="bt-pic">${picHtml(a)}</span><span class="bt-st ${p.stCls}">${p.sticker}</span>${xmas && Season.cfg.hats ? '<i class="sx-hat"></i>' : ''}</div>
       <span class="bt-plate"><b>${p.plate}</b></span>
     </div>
     <div class="bt-name"><span class="tx-name">${letters(a.name || 'Alguien', (EFFECTS[ef] || EFFECTS.luz).letters)}</span></div>
@@ -670,7 +716,8 @@ function botinFx(el, a, r, hurry, ef = 'luz') {
   const base = a.type === 'follow' ? ['💖', '💕', '✦'] : a.type === 'share' ? ['✦', '✧', '📢'] : a.type === 'sub' ? ['⭐', '✦', '✧']
     : a.type === 'goal' ? ['❤️', '💖', '✦'] : a.type === 'chest' ? ['💎', '💰', '✦'] : a.type === 'join' ? ['✦', '✧', '👋']
     : a.unit === 'kicks' ? ['✦', '✧', '🟢'] : r >= 2 ? ['💎', '✦', '✧', '💎'] : ['✦', '✧', '💎'];
-  const chars = E.glyph ? [E.glyph, ...base] : base;
+  const xmas = !!window.Season?.on;
+  const chars = [...(E.glyph ? [E.glyph] : []), ...(xmas && E.glyph !== '❄' ? ['❄'] : []), ...base];
   const n = Math.round(E.burst[r] * (calm ? 0.5 : 1));
   if (n) setTimeout(() => burst(who, n, chars, c, c2, E.far || 1), E.at);
   if (E.strobe) setTimeout(() => strobe(who, calm ? 0 : r, calm), 130);
@@ -680,6 +727,7 @@ function botinFx(el, a, r, hurry, ef = 'luz') {
     if (r >= 2) setTimeout(() => rain(a.unit === 'kicks' ? '🟢' : a.type === 'sub' ? '⭐' : '💎', r === 3 ? 34 : 18), E.at + 30);
     if (r >= 1) setTimeout(() => confetti([0, 28, 56, 96][r], [c, c2, '#ffffff', '#fe2c55', '#25f4ee']), E.at + 30);
     if (a.type === 'goal') setTimeout(() => rain('❤️', 22), E.at + 80);
+    if (xmas && Season.cfg.snow) setTimeout(() => rain('❄', [8, 14, 22, 30][r], 'snow'), E.at);
   }
   if (el._amount) countUp(el, el._amount, E.count || 1000);
 }
@@ -693,6 +741,7 @@ const EFFECTS = {
   fuego: { glyph: '🔥', burst: [12, 18, 26, 36], at: 460, flash: 2, flashAt: 360, shake: 2, letters: 560 },
   relampago: { glyph: '⚡', burst: [12, 18, 24, 32], at: 190, flash: 9, flashAt: 0, shake: 1, letters: 360, strobe: true },
   neon: { glyph: '', burst: [0, 8, 14, 22], at: 650, flash: 2, flashAt: 520, shake: 9, letters: 650, count: 1150 },
+  navidad: { glyph: '❄', burst: [14, 20, 28, 38], at: 820, flash: 2, flashAt: 760, shake: 3, letters: 960, count: 1350 },
 };
 const EF_LIST = Object.keys(EFFECTS);
 let lastEf = '';
@@ -730,6 +779,7 @@ function fxLayer(ef, r) {
   }
   if (ef === 'relampago') return boltSvg() + (r >= 2 ? boltSvg('b2') : '');
   if (ef === 'neon') return '<i class="bt-neon-bg"></i><i class="bt-neon"></i><i class="bt-neon n2"></i>';
+  if (ef === 'navidad') return `<i class="bt-gglow"></i><i class="bt-gift"><span class="gb-in"><span class="gb-body"></span><span class="gb-lid"><span class="gb-bow"></span></span></span></i>${motes(8 + r * 3, ' flake')}`;
   return '';
 }
 // Chispas que siguen saliendo después de la explosión.
@@ -830,15 +880,15 @@ function flash(from, glow) {
   document.body.appendChild(f);
   setTimeout(() => f.remove(), 900);
 }
-function rain(ch, n) {
+function rain(ch, n, cls = '') {
   for (let i = 0; i < n; i++) {
     const d = document.createElement('span');
-    d.className = 'bt-rain';
+    d.className = `bt-rain ${cls}`;
     d.textContent = ch;
     d.style.left = `${rnd(0, 98)}vw`;
     d.style.fontSize = `${Math.round(rnd(22, 46))}px`;
     d.style.setProperty('--r', `${Math.round(rnd(-360, 360))}deg`);
-    d.style.animationDuration = `${rnd(1.8, 3.2).toFixed(2)}s`;
+    d.style.animationDuration = `${(cls === 'snow' ? rnd(3.2, 5) : rnd(1.8, 3.2)).toFixed(2)}s`;
     d.style.animationDelay = `${rnd(0, 0.9).toFixed(2)}s`;
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 4400);
@@ -984,8 +1034,13 @@ function alertSound(a, r) {
   const v = Number(s.v);
   const vol = (settings.alerts.volume ?? 0.6) * (Number.isFinite(v) ? v : 1);
   const tier = a.type === 'gift' || a.type === 'chest' ? r : a.type === 'sub' || a.type === 'goal' ? 1 : 0;
-  AlertSounds.play(s.s || 'campana', { vol, tier, kind: a.type });
+  // En temporada navideña, la campana de siempre se vuelve villancico (regalos) o cascabeles (lo demás).
+  let id = s.s || 'campana';
+  if (id === 'campana' && window.Season?.on && Season.cfg.sounds) id = a.type === 'gift' || a.type === 'chest' ? 'villancico' : 'cascabeles';
+  AlertSounds.play(id, { vol, tier, kind: a.type });
 }
 </script>
+<script>window.SEASON_BOX = false;</script>
+<script src="/season.js"></script>
 </body>
 </html>

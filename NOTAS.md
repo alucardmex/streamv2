@@ -1,8 +1,8 @@
-**La app más ligera: vistas previas que se prenden y se apagan.**
+**Llegó la Navidad 🎄: overlays y alertas decorados, y el nuevo Árbol de regalos.**
 
-- **Overlays:** cada vista previa tiene su interruptor **Vista previa**, y arriba están **Prender todas** y **Apagar todas**. Vienen apagadas y la app recuerda cuáles dejaste prendidas
-- **Escena:** interruptor **Vista previa** arriba del lienzo. Apagado, cada overlay es una caja con su nombre que puedes mover igual
-- Las vistas previas de Overlays, Alertas, Kick y Escena ya no corren escondidas: solo mientras estás en su sección
-- Apagar una vista previa no cambia nada en tu stream: los overlays de OBS o TikTok LIVE Studio siguen funcionando igual
+- **Temporada navideña:** luces de colores que parpadean y nieve en tus overlays, gorro de Santa al #1 y en las alertas, nevada al salir cada alerta y sonidos navideños (Villancico y Cascabeles). Se prende sola del 1 de diciembre al 6 de enero; la puedes dejar siempre prendida o apagarla en **Overlays → Temporada navideña**
+- **Árbol de regalos** (nuevo overlay, en **Overlays**): cada regalo cuelga una esfera con la foto de quien lo mandó y prende más luces. Al llegar a la meta se prende la estrella, sale "¡ÁRBOL COMPLETO!" y empieza un árbol nuevo. Estilos Pino, Nevado y Dorado. Link: `http://127.0.0.1:3939/arbol.html`
+- **Efecto nuevo de alertas: 🎁 Regalo sorpresa.** Cae una caja de regalo, se le vuela la tapa y sale la foto entre copos de nieve
+- Tus links de OBS y TikTok LIVE Studio no cambian
 
-**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.26.0 lista", toca **Actualizar**.
+**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.27.0 lista", toca **Actualizar**.

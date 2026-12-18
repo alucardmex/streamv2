@@ -578,6 +578,24 @@
   .pv-bar b { font: 700 15px var(--display); }
   .pv-bar .hint { flex-basis: 100%; margin: 0; }
   .pv-bar .grow { flex: 1; }
+  .season { max-width: 1180px; margin: 0 0 22px; padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(255,90,90,.35);
+    background: radial-gradient(ellipse at 0 0, rgba(255,60,80,.16), transparent 60%), radial-gradient(ellipse at 100% 100%, rgba(40,200,110,.14), transparent 60%), var(--surface); }
+  .season-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .season-head h2 { margin: 0; font: 700 19px var(--display); }
+  .season-state { padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.08); }
+  .season-state.on { background: rgba(46,230,107,.16); color: #7dffad; }
+  .season .grow { flex: 1; }
+  .season .field { margin: 0; }
+  .season .switches { margin-top: 12px; }
+  .season p.hint { margin: 10px 0 0; }
+  .al-season { margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,90,90,.3); background: rgba(255,60,80,.06); }
+  .al-season h3 { margin-top: 0; }
+  .al-season h3 .season-state { display: table; margin-top: 6px; font-size: 12px; }
+  .tr-ctl { display: grid; gap: 10px; margin-bottom: 14px; padding: 14px; border-radius: 14px; background: var(--surface2, rgba(255,255,255,.04)); border: 1px solid var(--line); }
+  .tr-prog { display: flex; align-items: baseline; gap: 10px; font: 700 22px var(--display); }
+  .tr-prog small { font: 600 13px var(--body, inherit); color: var(--muted); }
+  .tr-bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .tr-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ff3b4a, #ffcc33); transition: width .6s; }
   .st-preview iframe { width: 100%; height: 240px; border: 0; border-radius: 14px; display: block; transition: height .2s;
     background: linear-gradient(135deg, #2b3a4a, #142030 60%, #2a1f38); }
 
@@ -962,6 +980,7 @@
           <button type="button" role="radio" aria-checked="false" data-alef="fuego">🔥 Fuego</button>
           <button type="button" role="radio" aria-checked="false" data-alef="relampago">⚡ Relámpago</button>
           <button type="button" role="radio" aria-checked="false" data-alef="neon">💡 Neón</button>
+          <button type="button" role="radio" aria-checked="false" data-alef="navidad">🎁 Regalo sorpresa</button>
           <button type="button" role="radio" aria-checked="false" data-alef="aleatorio" class="wide">🎲 Al azar (uno distinto cada vez)</button>
         </div>
         <h3>Ver alerta de</h3>
@@ -982,6 +1001,15 @@
         <h3>Posición</h3>
         <div class="seg" role="group" aria-label="Posición de la alerta"><button aria-pressed="false" data-alpos="arriba">Arriba</button><button aria-pressed="true" data-alpos="centro">Centro</button><button aria-pressed="false" data-alpos="abajo">Abajo</button></div>
         <p>La vista previa no sale en tu stream ni la lee el bot. Suena con el volumen de abajo. La posición se guarda en el link para OBS.</p>
+        <div class="al-season">
+          <h3>🎄 Navidad <span class="season-state" data-season-state></span></h3>
+          <label class="field">Decoración <select data-key="season.mode"><option value="auto">Automática (1 dic – 6 ene)</option><option value="navidad">Siempre prendida</option><option value="off">Apagada</option></select></label>
+          <div class="switches">
+            <label class="switch"><input type="checkbox" data-key="season.snow"><span class="track"></span>Nieve</label>
+            <label class="switch"><input type="checkbox" data-key="season.hats"><span class="track"></span>Gorro de Santa</label>
+            <label class="switch"><input type="checkbox" data-key="season.sounds"><span class="track"></span>Sonidos navideños</label>
+          </div>
+        </div>
       </div>
     </div>
     <section class="tester" id="tester" aria-labelledby="tt-title">
@@ -1232,6 +1260,48 @@
       <button type="button" class="btn sm quiet" data-pv-all="0">Apagar todas</button>
       <p class="hint">Cada vista previa es el overlay funcionando, con sus animaciones. Apagada no gasta recursos de tu compu, y lo que sale en tu stream sigue igual. Al salir de esta sección se pausan solas.</p>
     </div>
+
+    <section class="season" aria-labelledby="season-h">
+      <div class="season-head">
+        <h2 id="season-h">🎄 Temporada navideña</h2><span class="season-state" data-season-state></span><span class="grow"></span>
+        <label class="field">Decoración <select data-key="season.mode"><option value="auto">Automática (1 dic – 6 ene)</option><option value="navidad">Siempre prendida</option><option value="off">Apagada</option></select></label>
+      </div>
+      <div class="switches">
+        <label class="switch"><input type="checkbox" data-key="season.lights"><span class="track"></span>Luces en los overlays</label>
+        <label class="switch"><input type="checkbox" data-key="season.snow"><span class="track"></span>Nieve</label>
+        <label class="switch"><input type="checkbox" data-key="season.hats"><span class="track"></span>Gorro de Santa al #1 y en las alertas</label>
+        <label class="switch"><input type="checkbox" data-key="season.sounds"><span class="track"></span>Sonidos navideños en las alertas</label>
+      </div>
+      <p class="hint">Se aplica a todos tus overlays y alertas sin cambiar los links. En automático se quita sola después del 6 de enero.</p>
+    </section>
+
+    <section class="studio" data-ov="tree" data-path="/arbol.html">
+      <div class="st-head"><div><h2>🎄 Árbol de regalos</h2><p>Cada regalo cuelga una esfera con la foto de quien lo mandó y prende más luces. Al llegar a la meta se prende la estrella y empieza un árbol nuevo.</p></div><div class="st-link"></div></div>
+      <div class="st-body">
+        <div class="st-side">
+          <div class="tr-ctl" aria-label="Avance del árbol">
+            <div class="tr-prog"><span id="tr-num">0 / 0 💎</span><small id="tr-round"></small></div>
+            <div class="tr-bar"><i id="tr-bar"></i></div>
+            <div class="row"><button type="button" class="btn sm quiet" id="tr-reset">Empezar el árbol de cero</button><span class="hint" style="margin:0">Los regalos de prueba también cuentan.</span></div>
+          </div>
+          <div class="styles" role="radiogroup" aria-label="Estilo del árbol"></div>
+          <div class="fields">
+            <label class="field">Título <input type="text" data-key="overlays.tree.title" placeholder="Escribe un título" maxlength="60"></label>
+            <label class="field">Meta de diamantes para llenarlo <input type="number" min="10" max="100000000" data-key="overlays.tree.goal"></label>
+          </div>
+          <div class="switches">
+            <label class="switch"><input type="checkbox" data-key="overlays.tree.showBar"><span class="track"></span>Barra de avance</label>
+            <label class="switch"><input type="checkbox" data-key="overlays.tree.showLast"><span class="track"></span>Quién colgó la última esfera</label>
+            <label class="switch"><input type="checkbox" data-key="overlays.tree.resetOnNewLive"><span class="track"></span>Empezar de cero en cada live</label>
+            <label class="switch"><input type="checkbox" data-key="overlays.tree.showTitle"><span class="track"></span>Mostrar título</label>
+            <label class="switch"><input type="checkbox" data-key="overlays.tree.bg"><span class="track"></span>Con fondo</label>
+          </div>
+          <div class="st-text"></div>
+          <div class="st-anim"></div>
+        </div>
+        <div class="st-preview"><iframe title="Vista previa del árbol de regalos" data-src="/arbol.html?demo=1"></iframe><span class="hint">Vista previa. Si aún no hay regalos se muestra un ejemplo.</span></div>
+      </div>
+    </section>
 
     <section class="studio" data-ov="topGift" data-path="/top-regalo.html">
       <div class="st-head"><div><h2>Regalo más caro</h2><p>El récord de regalo del stream. Anuncia "¡Nuevo récord!" cuando alguien lo supera.</p></div><div class="st-link"></div></div>
@@ -1624,7 +1694,17 @@ function fillSettings() {
   });
   updateLabels();
 }
+// Temporada navideña: ¿está prendida hoy?
+function seasonState() {
+  const m = settings?.season?.mode || 'auto';
+  const d = new Date();
+  const inRange = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+  const on = m === 'navidad' || (m === 'auto' && inRange);
+  const txt = m === 'off' ? 'Apagada' : on ? (m === 'auto' ? 'Prendida · se quita sola el 7 de enero' : 'Prendida') : 'Se prende sola el 1 de diciembre';
+  $$('[data-season-state]').forEach((el) => { el.textContent = txt; el.classList.toggle('on', on); });
+}
 function updateLabels() {
+  seasonState();
   $('#v-rate').textContent = '×' + Number(settings.tts.rate).toFixed(2);
   $('#v-pitch').textContent = Number(settings.tts.pitch).toFixed(2);
   $('#v-volume').textContent = Math.round(settings.tts.volume * 100) + '%';
@@ -1634,7 +1714,7 @@ function updateLabels() {
   $('#v-delay').textContent = dl ? `${String(dl).replace('.', ',')} s` : 'Sin pausa';
   renderDock();
   // El campo del título se apaga si el título está oculto.
-  for (const k of ['topGift', 'likes', 'gifts']) {
+  for (const k of ['topGift', 'likes', 'gifts', 'tree']) {
     const i = $(`[data-key="overlays.${k}.title"]`);
     if (i && settings.overlays?.[k]) i.disabled = settings.overlays[k].showTitle === false;
   }
@@ -1651,6 +1731,18 @@ $$('[data-key]').forEach((el) => {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => socket.emit('saveSettings', settings), 400);
   });
+});
+
+// Árbol de regalos: avance en vivo y botón para empezarlo de cero.
+socket.on('tree', (t) => {
+  const p = Math.min(1, t.total / Math.max(1, t.goal));
+  $('#tr-num').textContent = `${Number(t.total).toLocaleString('es-MX')} / ${Number(t.goal).toLocaleString('es-MX')} 💎`;
+  $('#tr-round').textContent = t.full ? '¡Completo! Ya viene el siguiente' : `Árbol #${t.round} · ${t.ornaments.length ? `${t.ornaments.length >= 60 ? '60+' : t.ornaments.length} esferas` : 'sin esferas aún'}`;
+  $('#tr-bar').style.width = (t.full ? 100 : p * 100).toFixed(1) + '%';
+});
+$('#tr-reset').addEventListener('click', () => {
+  socket.emit('tree', { action: 'reset' });
+  toast('El árbol empezó de cero');
 });
 
 let serverCfg = {};
@@ -2808,6 +2900,7 @@ const OV_STYLES = {
 OV_STYLES.gifts = OV_STYLES.likes;
 OV_STYLES.rank = [['completo', 'Completo', 'Insignia, puntos, camino y reloj'], ['barra', 'Barra', 'Horizontal estilo PUBG'], ['minimal', 'Minimal', 'Sin panel, solo lo esencial'], ['linea', 'Línea', 'Pastilla delgada'], ['anillo', 'Anillo', 'El avance rodea la insignia'], ['vertical', 'Vertical', 'Tarjeta angosta']];
 OV_STYLES.timer = [['digital', 'Digital', 'Números grandes'], ['barra', 'Barra', 'Con barra de tiempo'], ['compacto', 'Compacto', 'Pequeño, en una línea']];
+OV_STYLES.tree = [['pino', 'Pino', 'Verde clásico con luces de colores'], ['nevado', 'Nevado', 'Con nieve y luces frías'], ['dorado', 'Dorado', 'Elegante, luces doradas']];
 OV_STYLES.matches = [['marcador', 'Marcador', 'Barra estilo PUBG'], ['pollo', 'Pollo', 'Tarjeta con el pollo grande'], ['compacto', 'Compacto', '🍗 y 💀 en una línea']];
 const OV_SIZE = {
   topGift: { leyenda: '600 × 300', tarjeta: '520 × 220', banner: '640 × 120', trofeo: '320 × 480', neon: '520 × 220', minimal: '420 × 120', burbuja: '520 × 180', circulo: '340 × 400', cuadro: '340 × 400' },
@@ -2818,6 +2911,7 @@ OV_STYLES.countdown = [['vice', 'Vice', 'Atardecer rosa, naranja y morado'], ['n
 OV_SIZE.countdown = { vice: '560 × 230', neon: '560 × 230', minimal: '480 × 170', pastilla: '620 × 90' };
 OV_SIZE.rank = { completo: '620 × 340', barra: '820 × 150', minimal: '460 × 200', linea: '640 × 100', anillo: '300 × 360', vertical: '270 × 420' };
 OV_SIZE.timer = { digital: '420 × 260', barra: '640 × 220', compacto: '420 × 180' };
+OV_SIZE.tree = { pino: '450 × 680', nevado: '450 × 680', dorado: '450 × 680' };
 OV_SIZE.matches = { marcador: '720 × 180', pollo: '360 × 360', compacto: '420 × 100' };
 
 function renderStudios() {
@@ -3160,6 +3254,7 @@ function scDefaultItem(type, sc) {
     timer: vertical ? [(W - t.w) / 2, 60] : [(W - t.w) / 2, 30],
     matches: vertical ? [(W - t.w) / 2, Math.min(1720, H - t.h - 30)] : [W - t.w - 40, H - t.h - 40],
     rank: vertical ? [(W - t.w) / 2, 40] : [40, 40],
+    tree: vertical ? [W - t.w - 20, 260] : [40, H - t.h - 40],
   }[type];
   const w = vertical && type === 'alertas' ? 900 : t.w;
   return { id: type, type, on: true, x: Math.round(Math.max(0, pos[0])), y: Math.round(Math.max(0, pos[1])), w: Math.min(w, W), h: Math.min(t.h, H), scale: 1, pos: 'centro' };
@@ -3885,7 +3980,8 @@ FX_IDLE.timer = FX_IDLE.likes.filter(([k]) => k !== 'ola');
 FX_IDLE.matches = FX_IDLE.timer;
 FX_IDLE.rank = FX_IDLE.timer;
 FX_IDLE.countdown = FX_IDLE.timer;
-const FX_CHANGE_LABEL = { topGift: 'Cuando hay nuevo récord', likes: 'Cuando alguien entra o sube de puesto', gifts: 'Cuando alguien entra o sube de puesto', timer: 'Cuando se suma o resta tiempo', matches: 'Cuando sumas una partida', rank: 'Cuando cambian los puntos o el rango', countdown: 'Cuando llega a cero' };
+FX_IDLE.tree = FX_IDLE.timer.filter(([k]) => !['girar3d', 'balanceo'].includes(k));
+const FX_CHANGE_LABEL = { topGift: 'Cuando hay nuevo récord', likes: 'Cuando alguien entra o sube de puesto', gifts: 'Cuando alguien entra o sube de puesto', timer: 'Cuando se suma o resta tiempo', matches: 'Cuando sumas una partida', rank: 'Cuando cambian los puntos o el rango', countdown: 'Cuando llega a cero', tree: 'Cuando se llena el árbol' };
 const FX_CHANGE = [['pop', 'Pop'], ['deslizar', 'Deslizar'], ['zoom', 'Zoom'], ['voltear', 'Voltear'], ['sacudida', 'Sacudida'], ['giro3d', 'Giro 3D'], ['cubo3d', 'Cubo 3D'], ['fondo3d', 'Desde el fondo 3D']];
 const FX_INT = [['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']];
 
@@ -4026,7 +4122,7 @@ setInterval(() => {
       const stage = f.contentDocument?.getElementById('stage');
       if (!stage) return;
       const h = Math.ceil(stage.getBoundingClientRect().height) + 16;
-      if (h > 40 && Math.abs(f.offsetHeight - h) > 4) f.style.height = Math.min(Math.max(h, 120), 640) + 'px';
+      if (h > 40 && Math.abs(f.offsetHeight - h) > 4) f.style.height = Math.min(Math.max(h, 120), 780) + 'px';
     } catch {}
   });
 }, 400);

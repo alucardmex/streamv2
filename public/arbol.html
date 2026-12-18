@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>StreamV2 · Árbol de regalos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fx.css">
+<style>
+  /* Árbol de regalos: cada regalo cuelga una esfera con la foto de quien lo mandó y prende luces.
+     Al llegar a la meta se prende la estrella y empieza un árbol nuevo.
+     ?estilo=pino|nevado|dorado  ?escala=1.2  ?titulo=0  ?fondo=0  ?demo=1  ?animacion=0 */
+  :root { --ink: #10130f; }
+  html, body { margin: 0; background: transparent; overflow: hidden; color: #fff; font-family: 'Outfit', system-ui, sans-serif; }
+  .stage { display: inline-block; padding: 14px; transform-origin: top left; }
+  .pino { --t1: #0c4a2c; --t2: #1f8f4e; --t3: #2fbf63; --trunk: #6b3d1f; --wire: #0a2a17; --bg1: rgba(10,26,18,.86); --bg2: rgba(26,12,18,.86); --acc: #ffcc33; --acc2: #ff3b4a; }
+  .nevado { --t1: #164a4a; --t2: #3c8f86; --t3: #8fd6c8; --trunk: #5b4636; --wire: #24434a; --bg1: rgba(14,30,52,.86); --bg2: rgba(10,16,34,.86); --acc: #bfe8ff; --acc2: #5ab8ff; }
+  .dorado { --t1: #0b3b2e; --t2: #11624a; --t3: #1d8a68; --trunk: #4a2d18; --wire: #8a6a1c; --bg1: rgba(30,20,8,.88); --bg2: rgba(12,10,8,.88); --acc: #ffd36b; --acc2: #fff1c2; }
+  .box { position: relative; width: 420px; box-sizing: border-box; padding: 16px 10px 16px; border-radius: 28px;
+    background: radial-gradient(ellipse at 50% 18%, rgba(255,220,120,.16), transparent 55%), linear-gradient(180deg, var(--bg1), var(--bg2));
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.45); }
+  .nobg .box { background: none; box-shadow: none; }
+  .t { margin: 0 0 4px; text-align: center; font: 900 26px/1.1 'Outfit', sans-serif; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.5); }
+  .tree { position: relative; width: 400px; height: 500px; margin: 0 auto; }
+  .tree svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .tier-a { stop-color: var(--t1); } .tier-b { stop-color: var(--t2); } .tier-c { stop-color: var(--t3); }
+  .tierline { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 2; }
+  .snowcap { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; opacity: 0; }
+  .nevado .snowcap { opacity: .92; }
+  .wire { fill: none; stroke: var(--wire); stroke-width: 2; opacity: .55; }
+  .dorado .wire { stroke-width: 4; stroke-dasharray: 1 7; stroke-linecap: round; }
+  .bulb { fill: var(--bc); opacity: .22; transition: opacity .5s; }
+  .bulb.lit { opacity: 1; }
+  .bulb.lit { animation: tw 1.7s ease-in-out infinite; }
+  @keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  .bulb.pop { animation: bulbPop .6s ease-out, tw 1.7s ease-in-out .6s infinite; }
+  @keyframes bulbPop { 0% { opacity: 0; } 40% { opacity: 1; } }
+  .star { fill: #4a4a3a; stroke: #8a8a70; stroke-width: 2; transition: fill .6s; transform-origin: 200px 44px; }
+  .full .star { fill: #ffd83a; stroke: #fff4b0; animation: starPop .9s cubic-bezier(.2,1.6,.4,1); filter: drop-shadow(0 0 10px #ffd83a) drop-shadow(0 0 26px #ffb21e); }
+  @keyframes starPop { 0% { transform: scale(.3) rotate(-40deg); } 100% { transform: none; } }
+  .rays { opacity: 0; transform-origin: 200px 44px; }
+  .full .rays { opacity: .85; animation: spin 7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .halo { opacity: calc(.15 + var(--p, 0) * .55); transition: opacity .8s; }
+  /* esferas */
+  .orns { position: absolute; inset: 0; }
+  .orn { position: absolute; width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2); }
+  .orn .sw { position: absolute; inset: 0; transform-origin: 50% -14px; }
+  .orn .str { position: absolute; left: 50%; top: -14px; width: 1.5px; height: 12px; margin-left: -.75px; background: rgba(255,240,200,.7); }
+  .orn .cap { position: absolute; left: 50%; top: -5px; width: 34%; height: 8px; margin-left: -17%; border-radius: 3px 3px 1px 1px; background: linear-gradient(90deg, #a77d22, #ffe08a, #a77d22); }
+  .orn .ball { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--oc); box-shadow: 0 0 0 3px var(--oc), 0 6px 12px rgba(0,0,0,.45), 0 0 14px var(--og); }
+  .orn .ball img, .orn .ball .ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .orn .ball .ini { display: grid; place-items: center; font: 800 calc(var(--s) * .45)/1 'Outfit', sans-serif; color: #fff; }
+  .orn .ball::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 26%, rgba(255,255,255,.75), rgba(255,255,255,0) 32%), radial-gradient(circle at 70% 80%, transparent 50%, rgba(0,0,0,.35)); }
+  .orn.new { animation: ornDrop .9s cubic-bezier(.3,1.35,.5,1) both; }
+  .orn.new .sw { animation: swing 2.2s ease-out .5s both; }
+  @keyframes ornDrop { 0% { opacity: 0; transform: translateY(-160px) scale(.3); } 60% { opacity: 1; } }
+  @keyframes swing { 0% { transform: rotate(16deg); } 25% { transform: rotate(-11deg); } 50% { transform: rotate(6deg); } 75% { transform: rotate(-3deg); } 100% { transform: none; } }
+  .fx-on .orn:not(.new) .sw { animation: sway calc(4s * var(--spd)) ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes sway { 0%, 100% { transform: rotate(calc(-3deg * var(--amp))); } 50% { transform: rotate(calc(3deg * var(--amp))); } }
+  .orn.out { animation: ornFall .8s ease-in forwards; animation-delay: var(--d); }
+  @keyframes ornFall { to { opacity: 0; transform: translateY(240px) rotate(40deg); } }
+  .spark { position: absolute; pointer-events: none; font-size: 16px; color: #fff6c2; text-shadow: 0 0 8px #ffd83a; animation: spk .9s ease-out forwards; }
+  @keyframes spk { from { opacity: 1; transform: translate(0, 0) scale(.6); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2); } }
+  /* barra y textos */
+  .bar { position: relative; height: 18px; margin: 6px 18px 0; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+  .bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: inherit; transition: width 1s cubic-bezier(.2,.9,.3,1);
+    background: repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 8px, transparent 8px 16px), linear-gradient(90deg, var(--acc2), var(--acc)); background-size: 45px 100%, 100% 100%; }
+  .fx-on .bar i { animation: candy 1.2s linear infinite; }
+  @keyframes candy { to { background-position: 45px 0, 0 0; } }
+  .info { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 8px 20px 0; }
+  .num { font: 700 34px/1 'Teko', 'Impact', sans-serif; letter-spacing: .5px; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  .num small { font-size: .62em; opacity: .75; }
+  .round { padding: 3px 12px 1px; border-radius: 99px; background: rgba(255,255,255,.12); font: 600 22px/1.1 'Teko', sans-serif; letter-spacing: 1px; white-space: nowrap; }
+  .last { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 30px; margin: 8px 16px 0; font-size: 16px; font-weight: 700; opacity: .92; }
+  .last .face { position: relative; width: 28px; height: 28px; flex: none; border-radius: 50%; overflow: hidden; }
+  .last .face img, .last .face .ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 13px; }
+  .last .gi { width: 22px; height: 22px; object-fit: contain; }
+  .last span.n { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .last.flash { animation: lastIn .6s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes lastIn { from { opacity: 0; transform: translateY(10px) scale(.9); } }
+  /* árbol completo */
+  .banner { position: absolute; left: 50%; top: 46%; z-index: 5; width: 320px; margin-left: -160px; text-align: center; pointer-events: none; animation: banIn .8s cubic-bezier(.2,1.5,.4,1) both; }
+  .banner b { display: block; padding: 10px 18px 4px; border-radius: 16px; background: linear-gradient(180deg, #ff3b4a, #b3112a); box-shadow: 0 0 0 3px #ffd83a, 0 12px 30px rgba(0,0,0,.5);
+    font: 700 40px/1 'Teko', sans-serif; letter-spacing: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  .banner span { display: inline-block; margin-top: 8px; padding: 6px 14px; border-radius: 12px; background: rgba(10,10,14,.82); font-size: 16px; font-weight: 700; }
+  @keyframes banIn { from { opacity: 0; transform: scale(.4) rotate(-8deg); } }
+  .flake { position: absolute; top: -20px; pointer-events: none; color: #fff; font-size: 18px; text-shadow: 0 0 6px rgba(170,220,255,.9); animation: fall linear forwards; }
+  @keyframes fall { to { transform: translate(var(--dx), 560px) rotate(var(--r)); opacity: .2; } }
+  .snowbg { position: absolute; inset: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div id="root"></div></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/fx.js"></script>
+<script src="/text-style.js"></script>
+<script src="/faces.js"></script>
+<script>
+const P = new URLSearchParams(location.search);
+const STYLES = ['pino', 'nevado', 'dorado'];
+const root = document.getElementById('root');
+const stage = document.getElementById('stage');
+let cfg = { style: 'pino', title: '🎄 Árbol de regalos', showTitle: true, bg: true, goal: 5000, showBar: true, showLast: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true } };
+let st = { total: 0, goal: 5000, round: 1, ornaments: [], full: false };
+let demo = null;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n) => Number(n || 0).toLocaleString('es-MX');
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// ---------- El dibujo del árbol (coordenadas 0–400 × 0–500) ----------
+const TIERS = [
+  { top: 196, bottom: 418, half: 168, n: 7 },
+  { top: 118, bottom: 304, half: 128, n: 6 },
+  { top: 58, bottom: 196, half: 88, n: 5 },
+];
+function tierPath({ top, bottom, half, n }) {
+  const cx = 200, h = bottom - top;
+  let d = `M${cx} ${top} C${cx - half * 0.18} ${top + h * 0.3} ${cx - half * 0.72} ${bottom - h * 0.22} ${cx - half} ${bottom}`;
+  const step = (half * 2) / n;
+  for (let i = 0; i < n; i++) d += ` Q${cx - half + step * (i + 0.5)} ${bottom + 16} ${cx - half + step * (i + 1)} ${bottom}`;
+  d += ` C${cx + half * 0.72} ${bottom - h * 0.22} ${cx + half * 0.18} ${top + h * 0.3} ${cx} ${top} Z`;
+  return d;
+}
+function capPath({ bottom, half, n }) {
+  const cx = 200, step = (half * 2) / n;
+  let d = `M${cx - half + 4} ${bottom - 2}`;
+  for (let i = 0; i < n; i++) d += ` Q${cx - half + step * (i + 0.5)} ${bottom + 12} ${cx - half + step * (i + 1)} ${bottom - 2}`;
+  return d;
+}
+// Ancho del árbol a cierta altura (para acomodar luces y esferas adentro).
+function halfAt(y) {
+  let w = 0;
+  for (const t of TIERS) if (y >= t.top && y <= t.bottom) w = Math.max(w, ((y - t.top) / (t.bottom - t.top)) ** 0.9 * t.half);
+  return w;
+}
+// Guirnaldas de luces: de abajo hacia arriba (se prenden en ese orden).
+const GARLANDS = [[392, 30], [334, 26], [270, 26], [212, 24], [160, 20], [112, 18]];
+const BULB_COLORS = { pino: ['#ff3b3b', '#ffd23f', '#2ee66b', '#3aa8ff', '#ff7ad9'], nevado: ['#bfe8ff', '#ffffff', '#5ab8ff', '#9fd8ff'], dorado: ['#ffd36b', '#fff1c2', '#ffb21e'] };
+const ORN_COLORS = [['#e8273d', 'rgba(255,60,80,.6)'], ['#f2b51d', 'rgba(255,200,60,.6)'], ['#2f7bff', 'rgba(70,140,255,.6)'], ['#9b4dff', 'rgba(160,90,255,.6)'], ['#14b866', 'rgba(40,220,120,.5)'], ['#d8dde6', 'rgba(255,255,255,.5)']];
+function garlands() {
+  const paths = [], bulbs = [];
+  GARLANDS.forEach(([y, sag], gi) => {
+    const hw = halfAt(y) - 8;
+    if (hw < 20) return;
+    const x0 = 200 - hw, x1 = 200 + hw, y0 = y - sag * 0.9, y1 = y - sag * 0.2;
+    const flip = gi % 2;
+    const [ya, yb] = flip ? [y1, y0] : [y0, y1];
+    paths.push(`M${x0} ${ya} Q200 ${y + sag * 0.55} ${x1} ${yb}`);
+    const n = Math.max(4, Math.round(hw / 22));
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      const bx = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * 200 + t ** 2 * x1;
+      const by = (1 - t) ** 2 * ya + 2 * (1 - t) * t * (y + sag * 0.55) + t ** 2 * yb;
+      bulbs.push([bx, by]);
+    }
+  });
+  return { paths, bulbs };
+}
+// Lugares para las esferas: de abajo hacia arriba, del centro hacia los lados.
+function slots() {
+  const rows = [372, 304, 246, 184, 132];
+  const out = [];
+  rows.forEach((y, ri) => {
+    const hw = halfAt(y) - 26;
+    const n = Math.max(1, Math.floor((hw * 2) / 56) + 1);
+    const xs = Array.from({ length: n }, (_, i) => (n === 1 ? 200 : 200 - hw + (hw * 2 * i) / (n - 1)) + (ri % 2 ? 12 : -12));
+    xs.sort((a, b) => Math.abs(a - 200) - Math.abs(b - 200));
+    xs.forEach((x, i) => out.push([x, y + (i % 2 ? 12 : -6)]));
+  });
+  return out;
+}
+const G = garlands();
+const SLOTS = slots();
+
+function treeSvg(style) {
+  const colors = BULB_COLORS[style] || BULB_COLORS.pino;
+  const rays = Array.from({ length: 12 }, (_, i) => `<path d="M200 44 L${200 + Math.cos((i / 12) * Math.PI * 2) * 90} ${44 + Math.sin((i / 12) * Math.PI * 2) * 90} L${200 + Math.cos(((i + 0.25) / 12) * Math.PI * 2) * 90} ${44 + Math.sin(((i + 0.25) / 12) * Math.PI * 2) * 90} Z" fill="rgba(255,220,90,.35)"/>`).join('');
+  const star = Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 13 : 30, a = -Math.PI / 2 + (i * Math.PI) / 5; return `${(200 + Math.cos(a) * r).toFixed(1)},${(44 + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
+  return `<svg viewBox="0 0 400 500" aria-hidden="true">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="tier-c"/><stop offset=".55" class="tier-b"/><stop offset="1" class="tier-a"/></linearGradient>
+      <radialGradient id="hl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,220,120,.9)"/><stop offset="1" stop-color="rgba(255,220,120,0)"/></radialGradient></defs>
+    <ellipse class="halo" cx="200" cy="250" rx="210" ry="250" fill="url(#hl)"/>
+    <ellipse cx="200" cy="470" rx="150" ry="16" fill="rgba(255,255,255,.12)"/>
+    <rect x="182" y="410" width="36" height="48" rx="4" fill="var(--trunk)"/>
+    <g>${TIERS.map((t) => `<path d="${tierPath(t)}" fill="url(#tg)"/><path class="snowcap" d="${capPath(t)}"/>`).join('')}</g>
+    ${TIERS.map((t) => `<path class="tierline" d="M200 ${t.top + 20} C190 ${(t.top + t.bottom) / 2} 172 ${t.bottom - 30} 160 ${t.bottom}"/>`).join('')}
+    <g class="presents">
+      <rect x="92" y="430" width="58" height="40" rx="5" fill="#e8273d"/><rect x="116" y="430" width="10" height="40" fill="#ffd23f"/><rect x="88" y="424" width="66" height="12" rx="3" fill="#ff4258"/>
+      <rect x="250" y="436" width="64" height="34" rx="5" fill="#2f7bff"/><rect x="277" y="436" width="10" height="34" fill="#fff"/><rect x="246" y="430" width="72" height="11" rx="3" fill="#4b8fff"/>
+      <rect x="160" y="446" width="40" height="26" rx="4" fill="#9b4dff"/><rect x="176" y="446" width="8" height="26" fill="#ffd23f"/>
+    </g>
+    ${G.paths.map((d) => `<path class="wire" d="${d}"/>`).join('')}
+    ${G.bulbs.map(([x, y], i) => `<circle class="bulb" data-c="${colors[i % colors.length]}" style="--bc:${colors[i % colors.length]};animation-delay:${(-(i * 0.41) % 1.7).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6"/>`).join('')}
+    <g class="rays">${rays}</g>
+    <polygon class="star" points="${star}"/>
+  </svg>`;
+}
+
+// ---------- datos ----------
+function settings() {
+  const s = { ...cfg };
+  if (STYLES.includes(P.get('estilo'))) s.style = P.get('estilo');
+  if (P.get('titulo') !== null) s.title = P.get('titulo') === '0' ? '' : P.get('titulo');
+  if (s.showTitle === false) s.title = '';
+  if (P.get('fondo') === '0') s.bg = false;
+  if (!STYLES.includes(s.style)) s.style = 'pino';
+  return s;
+}
+const DEMO_NAMES = ['Lupita', 'ElPana_77', 'Sofi.gg', 'DonCarlos', 'Valeria', 'Kevin_mx', 'Rey', 'Ana', 'Toño', 'Mar', 'Pepe', 'Luz', 'Beto', 'Iris'];
+function demoState() {
+  return { total: 3100, goal: Number(cfg.goal) || 5000, round: 1, full: false,
+    ornaments: DEMO_NAMES.map((name, i) => ({ i, name, user: name, avatar: demoFace(i), diamonds: [1, 5, 30, 100, 1, 20, 500, 10, 1, 99, 5, 1000, 1, 30][i], gift: 'Rosa' })) };
+}
+function data() {
+  if (demo) return demo;
+  if (P.get('demo') === '1' && !st.ornaments.length && !st.total) return demoState();
+  return st;
+}
+const sizeOf = (d) => (d >= 1000 ? 58 : d >= 100 ? 48 : d >= 10 ? 40 : 32);
+// Cada esfera tiene su lugar fijo (si hay más esferas que lugares, la nueva toma el lugar de la más vieja).
+function placed(list) {
+  const bySlot = new Map();
+  list.forEach((o, k) => bySlot.set((o.i ?? k) % SLOTS.length, o));
+  return [...bySlot.entries()];
+}
+
+let builtStyle = '';
+let shown = new Set();
+function render(evt) {
+  const s = settings();
+  const d = data();
+  stage.style.transform = `scale(${Number(P.get('escala')) || 1})`;
+  document.body.classList.toggle('nobg', !s.bg);
+  const goal = Math.max(1, Number(d.goal) || Number(s.goal) || 5000);
+  const p = Math.max(0, Math.min(1, d.total / goal));
+  if (builtStyle !== s.style + '|' + s.title + '|' + s.showBar + '|' + s.showLast) {
+    builtStyle = s.style + '|' + s.title + '|' + s.showBar + '|' + s.showLast;
+    root.className = s.style;
+    root.innerHTML = `<div class="box">${s.title ? `<h1 class="t tx-title">${esc(s.title)}</h1>` : ''}
+      <div class="tree">${treeSvg(s.style)}<div class="orns"></div><div class="snowbg"></div></div>
+      ${s.showBar ? `<div class="bar"><i></i></div><div class="info"><span class="num"><span data-c="total"></span> <small>/ ${fmt(goal)} 💎</small></span><span class="round"></span></div>` : ''}
+      ${s.showLast ? '<div class="last"></div>' : ''}</div>`;
+    shown = new Set();
+    FX.decorate(root.querySelector('.box'));
+  }
+  const box = root.querySelector('.box');
+  box.style.setProperty('--p', p.toFixed(3));
+  root.classList.toggle('full', !!d.full);
+  const small = root.querySelector('.num small');
+  if (small) small.textContent = `/ ${fmt(goal)} 💎`;
+  const cnt = root.querySelector('[data-c="total"]');
+  if (cnt) FX.count(cnt, 'total', d.total, fmt);
+  const rd = root.querySelector('.round');
+  if (rd) rd.textContent = d.full ? '¡COMPLETO!' : `ÁRBOL #${d.round}`;
+  // luces: se prenden de abajo hacia arriba según cuánto llevan
+  const bulbs = root.querySelectorAll('.bulb');
+  const lit = d.full ? bulbs.length : Math.floor(p * bulbs.length);
+  bulbs.forEach((b, i) => {
+    const on = i < lit;
+    if (on && !b.classList.contains('lit')) { b.classList.add('lit', 'pop'); b.style.filter = `drop-shadow(0 0 5px ${b.dataset.c})`; setTimeout(() => b.classList.remove('pop'), 700); }
+    if (!on && b.classList.contains('lit')) { b.classList.remove('lit'); b.style.filter = ''; }
+  });
+  // esferas
+  const layer = root.querySelector('.orns');
+  const items = placed(d.ornaments);
+  const keep = new Set();
+  items.forEach(([slot, o]) => {
+    const key = `${slot}:${o.i ?? ''}:${o.ts ?? o.name}`;
+    keep.add(key);
+    if (shown.has(key)) return;
+    layer.querySelector(`[data-slot="${slot}"]`)?.remove();
+    const [x, y] = SLOTS[slot];
+    const sz = sizeOf(o.diamonds);
+    const [oc, og] = ORN_COLORS[(o.i ?? slot) % ORN_COLORS.length];
+    const el = document.createElement('div');
+    el.className = 'orn' + ((evt === 'add' || evt === 'full') && o === d.ornaments[d.ornaments.length - 1] ? ' new' : '');
+    el.dataset.slot = slot;
+    el.dataset.key = key;
+    el.style.cssText = `left:${x}px;top:${y}px;--s:${sz}px;--oc:${oc};--og:${og};--d:${(-(slot * 0.6) % 4).toFixed(2)}s`;
+    const face = o.avatar ? faceHtml(o, 'ini') : o.image ? `<img src="${esc(o.image)}" alt="" referrerpolicy="no-referrer">` : faceHtml(o, 'ini');
+    el.innerHTML = `<span class="sw"><i class="str"></i><span class="ball">${face}</span><i class="cap"></i></span>`;
+    layer.appendChild(el);
+    if (el.classList.contains('new')) { setTimeout(() => sparkle(x, y + sz / 2), 700); setTimeout(() => el.classList.remove('new'), 2800); }
+    shown.add(key);
+  });
+  layer.querySelectorAll('.orn').forEach((el) => { if (!keep.has(el.dataset.key)) { el.remove(); shown.delete(el.dataset.key); } });
+  // la última
+  const last = root.querySelector('.last');
+  const lo = d.ornaments[d.ornaments.length - 1];
+  if (last) {
+    const html = lo ? `<span class="face">${faceHtml(lo, 'ini')}</span><span class="n">${esc(lo.name)}</span> colgó ${lo.image ? `<img class="gi" src="${esc(lo.image)}" alt="" referrerpolicy="no-referrer">` : '🎁'} ${fmt(lo.diamonds)} 💎`
+      : '<span>Cada regalo cuelga una esfera 🎁</span>';
+    if (last.dataset.h !== html) { last.dataset.h = html; last.innerHTML = html; if (evt === 'add') { last.classList.remove('flash'); void last.offsetWidth; last.classList.add('flash'); } }
+  }
+  FX.sync(root);
+}
+
+function sparkle(x, y) {
+  const layer = root.querySelector('.orns');
+  if (!layer) return;
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement('span');
+    s.className = 'spark';
+    s.textContent = i % 3 ? '✦' : '❄';
+    const a = (Math.PI * 2 * i) / 10;
+    s.style.left = `${x - 8}px`; s.style.top = `${y - 10}px`;
+    s.style.setProperty('--dx', `${Math.cos(a) * 46}px`); s.style.setProperty('--dy', `${Math.sin(a) * 46}px`);
+    layer.appendChild(s);
+    setTimeout(() => s.remove(), 1000);
+  }
+}
+function snowBurst(n = 40) {
+  const bg = root.querySelector('.snowbg');
+  if (!bg) return;
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement('span');
+    f.className = 'flake';
+    f.textContent = Math.random() < 0.75 ? '❄' : '✦';
+    f.style.left = `${rnd(0, 390)}px`;
+    f.style.fontSize = `${Math.round(rnd(12, 26))}px`;
+    f.style.setProperty('--dx', `${Math.round(rnd(-40, 40))}px`);
+    f.style.setProperty('--r', `${Math.round(rnd(-300, 300))}deg`);
+    f.style.animationDuration = `${rnd(2.4, 4.2).toFixed(2)}s`;
+    f.style.animationDelay = `${rnd(0, 1.2).toFixed(2)}s`;
+    bg.appendChild(f);
+    setTimeout(() => f.remove(), 5600);
+  }
+}
+function celebrate(orn) {
+  const tree = root.querySelector('.tree');
+  if (!tree) return;
+  tree.querySelector('.banner')?.remove();
+  const b = document.createElement('div');
+  b.className = 'banner';
+  b.innerHTML = `<b>¡ÁRBOL COMPLETO!</b>${orn ? `<span>⭐ La estrella la puso ${esc(orn.name)}</span>` : ''}`;
+  tree.appendChild(b);
+  setTimeout(() => b.remove(), 8600);
+  snowBurst(60);
+  FX.change(root.querySelector('.box'), 'arbol');
+}
+function clearTree() {
+  root.querySelectorAll('.orn').forEach((el, i) => { el.style.setProperty('--d', `${(i * 0.04).toFixed(2)}s`); el.classList.add('out'); });
+}
+
+// Botón "Probar animación" del panel: una esfera de prueba que no cuenta (y si ya casi se llena, se llena).
+window.fxDemo = () => {
+  const d = data();
+  const i = (d.ornaments.reduce((m, o) => Math.max(m, o.i ?? 0), 0) || d.ornaments.length) + 1;
+  const orn = { i, name: 'Prueba', user: 'prueba', avatar: demoFace(i), diamonds: 100, ts: Date.now() };
+  demo = { ...d, ornaments: [...d.ornaments, orn], total: d.total + 100 };
+  render('add');
+  clearTimeout(fxDemo.t);
+  fxDemo.t = setTimeout(() => { demo = null; render(); }, 5000);
+};
+
+function applyFx() {
+  const a = { ...cfg.anim };
+  if (P.get('animacion') === '0') a.on = false;
+  FX.apply(a);
+}
+const socket = io();
+socket.on('config', (c) => { cfg = { ...cfg, ...(c.settings?.overlays?.tree || {}) }; applyFx(); applyTitleStyle(cfg.titleStyle); render(); });
+socket.on('tree', (x) => {
+  const prev = st;
+  st = x;
+  if (x.event === 'next' || x.event === 'reset') {
+    clearTree();
+    setTimeout(() => { shown = new Set(); root.querySelector('.orns') && (root.querySelector('.orns').innerHTML = ''); render(); }, 900);
+    return;
+  }
+  render(x.event);
+  if (x.event === 'full') celebrate(x.orn);
+  void prev;
+});
+applyFx();
+render();
+</script>
+<script>window.SEASON_BOX = false;</script>
+<script src="/season.js"></script>
+</body>
+</html>
