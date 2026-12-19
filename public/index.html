@@ -1325,7 +1325,7 @@
     </section>
 
     <section class="studio" data-ov="tree" data-path="/arbol.html">
-      <div class="st-head"><div><h2>🎄 Árbol de regalos</h2><p>Un pino en 3D que gira. Cada regalo cae al árbol con su imagen de TikTok (una rosa chiquita, una galaxia grande) y prende más luces. Al llegar a la meta se prende la estrella y empieza un árbol nuevo.</p></div><div class="st-link"></div></div>
+      <div class="st-head"><div><h2>🎄 Árbol de regalos</h2><p>Un pino de frente. Cada regalo cuelga con la foto de quien lo mandó y la imagen del regalo (más grande entre más diamantes); los de menos de 30 💎 quedan en el piso. Quien dona sale en grande arriba del árbol. Al llegar a la meta se prende la estrella y empieza un árbol nuevo.</p></div><div class="st-link"></div></div>
       <div class="st-body">
         <div class="st-side">
           <div class="tr-ctl" aria-label="Avance del árbol">
@@ -1337,11 +1337,10 @@
           <div class="fields">
             <label class="field">Título <input type="text" data-key="overlays.tree.title" placeholder="Escribe un título" maxlength="60"></label>
             <label class="field">Meta de diamantes para llenarlo <input type="number" min="10" max="100000000" data-key="overlays.tree.goal"></label>
-            <label class="field"><span class="field-head">Velocidad de giro <span class="val" id="v-spin"></span></span><input type="range" min="0" max="100" step="1" data-key="overlays.tree.spin" aria-describedby="v-spin-h"><span class="hint" id="v-spin-h" style="margin:2px 0 0">0 = quieto (solo se mece) · 100 = una vuelta cada 4 segundos</span></label>
           </div>
           <div class="switches">
             <label class="switch"><input type="checkbox" data-key="overlays.tree.showBar"><span class="track"></span>Barra de avance</label>
-            <label class="switch"><input type="checkbox" data-key="overlays.tree.showLast"><span class="track"></span>Quién mandó el último regalo</label>
+            <label class="switch"><input type="checkbox" data-key="overlays.tree.showLast"><span class="track"></span>Quién ha aportado más al árbol</label>
             <label class="switch"><input type="checkbox" data-key="overlays.tree.resetOnNewLive"><span class="track"></span>Empezar de cero en cada live</label>
             <label class="switch"><input type="checkbox" data-key="overlays.tree.showTitle"><span class="track"></span>Mostrar título</label>
             <label class="switch"><input type="checkbox" data-key="overlays.tree.bg"><span class="track"></span>Con fondo</label>
@@ -1782,8 +1781,6 @@ function updateLabels() {
   $('#v-delay').textContent = dl ? `${String(dl).replace('.', ',')} s` : 'Sin pausa';
   renderDock();
   // El campo del título se apaga si el título está oculto.
-  const spin = Number(settings.overlays?.tree?.spin) || 0;
-  if ($('#v-spin')) $('#v-spin').textContent = spin ? `${spin}%` : 'Quieto';
   for (const k of ['topGift', 'likes', 'gifts', 'tree', 'followers']) {
     const i = $(`[data-key="overlays.${k}.title"]`);
     if (i && settings.overlays?.[k]) i.disabled = settings.overlays[k].showTitle === false;
@@ -2999,7 +2996,7 @@ OV_STYLES.countdown = [['vice', 'Vice', 'Atardecer rosa, naranja y morado'], ['n
 OV_SIZE.countdown = { vice: '560 × 230', neon: '560 × 230', minimal: '480 × 170', pastilla: '620 × 90' };
 OV_SIZE.rank = { completo: '620 × 340', barra: '820 × 150', minimal: '460 × 200', linea: '640 × 100', anillo: '300 × 360', vertical: '270 × 420' };
 OV_SIZE.timer = { digital: '420 × 260', barra: '640 × 220', compacto: '420 × 180' };
-OV_SIZE.tree = { pino: '450 × 680', nevado: '450 × 680', dorado: '450 × 680' };
+OV_SIZE.tree = { pino: '450 × 780', nevado: '450 × 780', dorado: '450 × 780' };
 OV_SIZE.followers = { tarjeta: '460 × 260', barra: '800 × 120', circulo: '330 × 380', minimal: '460 × 130' };
 OV_SIZE.matches = { marcador: '720 × 180', pollo: '360 × 360', compacto: '420 × 100' };
 

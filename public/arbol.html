@@ -7,9 +7,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/fx.css">
 <style>
-  /* Árbol de regalos en 3D: el pino gira y cada regalo de TikTok cae con su imagen (una rosa chiquita, una galaxia grande)
-     y los diamantes prenden las luces. Al llegar a la meta se prende la estrella y empieza un árbol nuevo.
-     ?estilo=pino|nevado|dorado  ?giro=0…100 (0 = quieto)  ?escala=1.2  ?titulo=0  ?fondo=0  ?demo=1  ?animacion=0 */
+  /* Árbol de regalos: un pino de frente. Cada regalo cuelga con la foto de quien lo mandó y la imagen del regalo
+     (más grande entre más diamantes); los de menos de 30 💎 quedan en el piso, debajo del pino.
+     Los diamantes prenden las luces y al llegar a la meta se prende la estrella y empieza un árbol nuevo.
+     ?estilo=pino|nevado|dorado  ?escala=1.2  ?titulo=0  ?fondo=0  ?animacion=0 */
   html, body { margin: 0; background: transparent; overflow: hidden; color: #fff; font-family: 'Outfit', system-ui, sans-serif; }
   .stage { display: inline-block; padding: 14px; transform-origin: top left; }
   .pino { --bg1: rgba(10,26,18,.86); --bg2: rgba(26,12,18,.86); --acc: #ffcc33; --acc2: #ff3b4a; }
@@ -20,7 +21,7 @@
     box-shadow: inset 0 0 0 2px rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.45); }
   .nobg .box { background: none; box-shadow: none; }
   .t { margin: 0 0 4px; text-align: center; font: 900 26px/1.1 'Outfit', sans-serif; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.5); }
-  .tree { position: relative; width: 400px; height: 500px; margin: 0 auto; }
+  .tree { position: relative; width: 400px; height: 540px; margin: 0 auto; }
   .tree canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* barra y textos */
   .bar { position: relative; height: 18px; margin: 6px 18px 0; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
@@ -39,6 +40,28 @@
   .last span.n { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .last.flash { animation: lastIn .6s cubic-bezier(.2,1.4,.4,1); }
   @keyframes lastIn { from { opacity: 0; transform: translateY(10px) scale(.9); } }
+  .cta { margin: 6px 18px 0; text-align: center; font-size: 17px; font-weight: 800; letter-spacing: .2px; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .cta b { color: var(--acc); font-size: 1.15em; }
+  .full .cta b { color: #ffd83a; }
+  .last .lbl { color: var(--acc); }
+  /* cuando alguien dona: su foto en grande arriba del árbol */
+  .spot { position: absolute; left: 50%; top: 92px; z-index: 6; width: 300px; margin-left: -150px; text-align: center; pointer-events: none; }
+  .spot .ph { position: relative; width: 116px; height: 116px; margin: 0 auto; border-radius: 50%; padding: 5px; background: conic-gradient(from 0deg, var(--sc1), var(--sc2), var(--sc1));
+    box-shadow: 0 0 0 4px rgba(0,0,0,.35), 0 0 34px var(--sc1), 0 14px 30px rgba(0,0,0,.6); animation: spotIn .55s cubic-bezier(.2,1.6,.4,1) both; }
+  .spot .ph .face { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #222; }
+  .spot .ph .face img, .spot .ph .face .ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font: 900 44px/1 'Outfit', sans-serif; }
+  .spot .gi { position: absolute; right: -26px; bottom: -14px; width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); animation: giftPop .7s .25s cubic-bezier(.2,1.8,.4,1) both; }
+  .spot .gi.emo { display: grid; place-items: center; font-size: 52px; }
+  .spot .cnt { position: absolute; left: -16px; top: -6px; padding: 3px 10px 1px; border-radius: 99px; background: #ff3b5c; font: 700 24px/1 'Teko', sans-serif; box-shadow: 0 4px 10px rgba(0,0,0,.5); animation: giftPop .5s .4s cubic-bezier(.2,1.8,.4,1) both; }
+  .spot .nm { display: inline-block; max-width: 290px; margin-top: 12px; padding: 6px 16px; border-radius: 12px; background: rgba(8,8,12,.88); font-size: 21px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0,0,0,.5); animation: spotIn .5s .1s cubic-bezier(.2,1.5,.4,1) both; }
+  .spot .dm { display: block; margin-top: 4px; font: 700 44px/1 'Teko', sans-serif; color: var(--sc2); letter-spacing: 1px; text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 18px var(--sc1); animation: spotIn .5s .2s cubic-bezier(.2,1.5,.4,1) both; }
+  .spot.t0 { --sc1: #25f4ee; --sc2: #ffffff; } .spot.t1 { --sc1: #ff3b8d; --sc2: #ffd1e6; } .spot.t2 { --sc1: #ffb21e; --sc2: #ffe9a6; } .spot.t3 { --sc1: #b26bff; --sc2: #ffe08a; }
+  .spot.t3 .ph, .spot.t2 .ph { width: 132px; height: 132px; }
+  .spot.out { animation: spotOut .45s ease-in forwards; }
+  @keyframes spotIn { from { opacity: 0; transform: scale(.3) translateY(20px); } }
+  @keyframes giftPop { from { opacity: 0; transform: scale(0) rotate(-30deg); } }
+  @keyframes spotOut { to { opacity: 0; transform: translateY(90px) scale(.35); } }
   /* árbol completo */
   .banner { position: absolute; left: 50%; top: 46%; z-index: 5; width: 320px; margin-left: -160px; text-align: center; pointer-events: none; perspective: 600px; }
   .banner b { display: block; padding: 10px 18px 4px; border-radius: 16px; background: linear-gradient(180deg, #ff3b4a, #b3112a); box-shadow: 0 0 0 3px #ffd83a, 0 12px 30px rgba(0,0,0,.5);
@@ -77,7 +100,7 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 // El mundo en 3D: el eje del árbol es y (hacia arriba), z apunta a la cámara.
 // La cámara está un poquito arriba, viendo hacia abajo, con perspectiva.
 // =====================================================================================
-const W = 400, H = 500, CX = 200, GY = 446, FOCAL = 1100, ELEV = 0.2;
+const W = 400, H = 540, CX = 200, GY = 452, FOCAL = 1100, ELEV = 0.2;
 const CE = Math.cos(ELEV), SE = Math.sin(ELEV);
 function proj(x, y, z) {
   const p = FOCAL / (FOCAL - z);
@@ -133,17 +156,38 @@ const TINSEL = Array.from({ length: 220 }, (_, i) => {
   const [ti, r] = outer(y);
   return { th: -u * 4 * TAU + 1.3, y, r: r + 2, ti };
 });
-// Lugares para las esferas, repartidos por todo el árbol (cada lugar tiene su ángulo y altura).
+// Lugares para los regalos, todos de frente. th es el ángulo (0 = justo al frente).
+// En el árbol van filas en cada piso; en el piso, filas delante del tronco para los chiquitos.
 const SLOTS = (() => {
-  const counts = [24, 19, 14, 8], out = [];
+  const out = [];
   TIERS.forEach((t, ti) => {
-    for (let j = 0; j < counts[ti]; j++) {
-      const y = t.y0 + 8 + ((j * 0.618 + 0.31 * ti) % 1) * (t.y1 - t.y0) * 0.55;
-      out.push({ th: j * 2.39996 + ti * 0.9, y, key: (j + 0.5) / counts[ti] + ti * 0.013 });
+    const rows = [2, 2, 2, 1][ti];
+    for (let k = 0; k < rows; k++) {
+      const y = t.y0 + 14 + k * (t.y1 - t.y0) * 0.3;
+      const r = tierR(t, y);
+      const n = Math.max(1, Math.floor((r * 1.7) / 52));
+      for (let j = 0; j < n; j++) {
+        const u = n === 1 ? 0 : -0.82 + (1.64 * j) / (n - 1) + (k % 2 ? 0.08 : -0.04);
+        const th = Math.asin(clamp(u, -0.9, 0.9));
+        out.push({ th, y, r, ti, order: Math.abs(u) + ti * 0.18 + k * 0.07 });
+      }
     }
   });
-  return out.sort((a, b) => a.key - b.key).map((s) => ({ ...s, ti: outer(s.y)[0], r: outer(s.y)[1] }));
+  return out.sort((a, b) => a.order - b.order);
 })();
+// El piso: filas delante del pino (x de lado a lado, z hacia la cámara), como regalos amontonados.
+const FLOOR = (() => {
+  const out = [];
+  [[200, 7, 132], [238, 8, 150], [276, 7, 138]].forEach(([z, n, half], row) => {
+    for (let j = 0; j < n; j++) {
+      const x = -half + (2 * half * j) / (n - 1) + (row % 2 ? 0 : 10);
+      out.push({ x, z, y: 0, ti: 'floor', order: Math.abs(x) / 150 + row * 0.55 });
+    }
+  });
+  return out.sort((a, b) => a.order - b.order);
+})();
+// Los regalos de menos de esto van al piso.
+const FLOOR_MAX = 30;
 // Nieve en 3D: unos copos van detrás del árbol y otros delante.
 let SNOW = [];
 function makeSnow(n) {
@@ -166,45 +210,79 @@ function hex2(c, a) { // '#rrggbb' + alfa → rgba
   const n = parseInt(c.slice(1), 16);
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
 }
-// Imagen de cada regalo (la misma imagen de TikTok), guardada una sola vez por regalo.
-// También se guarda una versión oscura para cuando el regalo queda de lado.
+// Cada regalo es la foto de quien lo mandó con la imagen del regalo pegada abajo a la derecha.
+// El aro cambia de color según lo que valió: blanco-azul, rosa (100+), dorado (1,000+), morado (10,000+).
 const GIFT_EMOJI = [[1, '🌹'], [5, '🍦'], [10, '🍭'], [30, '🍩'], [99, '💐'], [299, '🎩'], [999, '🎆'], [1999, '🌌'], [9999, '🦁'], [1e12, '🪐']];
-const spriteCache = new Map();
-function giftSprite(o) {
-  const src = o.image || '';
-  const key = src || 'e:' + (GIFT_EMOJI.find(([v]) => (o.unit || 1) <= v) || GIFT_EMOJI[0])[1];
-  if (spriteCache.has(key)) return spriteCache.get(key);
-  const S = 128;
-  const sp = { c: document.createElement('canvas'), d: document.createElement('canvas'), ready: false };
-  sp.c.width = sp.c.height = sp.d.width = sp.d.height = S;
-  const finish = (paint) => {
-    const g = sp.c.getContext('2d');
+const RINGS = [['#25f4ee', '#ffffff'], ['#ff3b8d', '#ffd1e6'], ['#ffb21e', '#fff1c2'], ['#b26bff', '#ffe08a']];
+const tierOf = (d) => (d >= 10000 ? 3 : d >= 1000 ? 2 : d >= 100 ? 1 : 0);
+const emojiOf = (o) => (GIFT_EMOJI.find(([v]) => (unitOf(o) || 1) <= v) || GIFT_EMOJI[0])[1];
+const imgCache = new Map();
+function loadImg(src, cb) {
+  if (!src) return;
+  let e = imgCache.get(src);
+  if (!e) {
+    e = { img: new Image(), ok: false, cbs: [] };
+    e.img.referrerPolicy = 'no-referrer';
+    e.img.onload = () => { e.ok = true; e.cbs.forEach((f) => f(e.img)); e.cbs = []; };
+    e.img.onerror = () => { e.cbs = []; };
+    e.img.src = src;
+    imgCache.set(src, e);
+  }
+  if (e.ok) cb(e.img); else e.cbs.push(cb);
+}
+function ornSprite(o) {
+  const S = 150;
+  const sp = { c: document.createElement('canvas'), ready: true };
+  sp.c.width = sp.c.height = S;
+  const g = sp.c.getContext('2d');
+  const [c1, c2] = RINGS[tierOf(o.diamonds || 0)];
+  let face = null, gift = null;
+  const cx = 66, cy = 70, R = 58;
+  const draw = () => {
     g.clearRect(0, 0, S, S);
-    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 8; g.shadowOffsetY = 4;
-    paint(g); g.restore();
-    const k = sp.d.getContext('2d');
-    k.clearRect(0, 0, S, S); k.drawImage(sp.c, 0, 0);
-    k.globalCompositeOperation = 'source-atop'; k.fillStyle = 'rgb(0,12,6)'; k.fillRect(0, 0, S, S);
-    sp.ready = true;
+    // sombra y aro
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 10; g.shadowOffsetY = 5;
+    const ring = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    ring.addColorStop(0, c2); ring.addColorStop(0.45, c1); ring.addColorStop(1, c1);
+    g.fillStyle = ring; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+    g.restore();
+    // foto
+    g.save(); g.beginPath(); g.arc(cx, cy, R - 7, 0, TAU); g.clip();
+    if (face) {
+      const s = Math.max((R * 2) / face.width, (R * 2) / face.height);
+      g.drawImage(face, cx - (face.width * s) / 2, cy - (face.height * s) / 2, face.width * s, face.height * s);
+    } else {
+      const bg = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+      bg.addColorStop(0, '#3a3550'); bg.addColorStop(1, '#16131f');
+      g.fillStyle = bg; g.fillRect(0, 0, S, S);
+      g.fillStyle = '#fff'; g.font = "900 54px Outfit, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(initialOf(o.name), cx, cy + 3);
+    }
+    // brillo de vidrio
+    const hl = g.createRadialGradient(cx - 22, cy - 26, 0, cx - 22, cy - 26, 34);
+    hl.addColorStop(0, 'rgba(255,255,255,.45)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = hl; g.fillRect(0, 0, S, S);
+    g.restore();
+    // el regalo, abajo a la derecha
+    g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
+    const gs = 70, gx = S - gs - 2, gy = S - gs - 2;
+    if (gift) {
+      const sc = Math.min(gs / gift.width, gs / gift.height);
+      g.drawImage(gift, gx + (gs - gift.width * sc) / 2, gy + (gs - gift.height * sc) / 2, gift.width * sc, gift.height * sc);
+    } else {
+      g.font = `56px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(emojiOf(o), gx + gs / 2, gy + gs / 2 + 4);
+    }
+    g.restore();
   };
-  const emoji = () => finish((g) => { g.font = `${S * 0.78}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(key.startsWith('e:') ? key.slice(2) : '🎁', S / 2, S / 2 + 6); });
-  if (src) {
-    const img = new Image();
-    img.referrerPolicy = 'no-referrer';
-    img.onload = () => finish((g) => {
-      const m = 8, sc = Math.min((S - m * 2) / img.width, (S - m * 2) / img.height);
-      const w = img.width * sc, h = img.height * sc;
-      g.drawImage(img, (S - w) / 2, S - m - h, w, h); // apoyada abajo
-    });
-    img.onerror = emoji;
-    img.src = src;
-  } else emoji();
-  spriteCache.set(key, sp);
+  draw();
+  loadImg(o.avatar, (img) => { face = img; draw(); });
+  loadImg(o.image, (img) => { gift = img; draw(); });
   return sp;
 }
 const unitOf = (o) => Number(o.unit) || Math.max(1, Math.round((Number(o.diamonds) || 1) / (Number(o.count) || 1)));
-// Tamaño según lo que vale cada regalo: una rosa (1 💎) chiquita, una galaxia (1,000 💎) grande, un universo enorme.
-const sizeOf = (o) => clamp(24 + 14.5 * Math.log10(unitOf(o)), 24, 92);
+// Tamaño según lo que valió (diamantes en total): una rosa chiquita, una galaxia grande, un universo enorme.
+const sizeOf = (o) => (Number(o.diamonds) < FLOOR_MAX ? clamp(30 + 6 * Math.log10(Math.max(1, Number(o.diamonds) || 1)), 30, 40) : clamp(40 + 15 * Math.log10(Number(o.diamonds) / FLOOR_MAX), 40, 100));
 
 // ---------- estado ----------
 const cv = { el: null, g: null, dpr: 1 };
@@ -212,7 +290,8 @@ const orns = new Map(); // clave → esfera en el árbol
 let falling = [];       // esferas que se caen (árbol nuevo o reinicio)
 let sparks = [];        // chispas en pantalla
 let risers = [];        // chispas que suben en espiral al llenarse
-let rot = 0, steer = null, lastT = performance.now();
+const rot = 0; // el árbol está quieto, de frente
+let lastT = performance.now();
 const t0 = performance.now();
 let litPrev = -1;
 const litTimes = [];
@@ -222,7 +301,6 @@ let pal = PAL.pino, styleNow = '';
 function settings() {
   const s = { ...cfg };
   if (STYLES.includes(P.get('estilo'))) s.style = P.get('estilo');
-  if (P.get('giro') !== null && P.get('giro') !== '' && Number.isFinite(Number(P.get('giro')))) s.spin = Number(P.get('giro'));
   if (P.get('titulo') !== null) s.title = P.get('titulo') === '0' ? '' : P.get('titulo');
   if (s.showTitle === false) s.title = '';
   if (P.get('fondo') === '0') s.bg = false;
@@ -241,20 +319,6 @@ function data() {
   if (demo) return demo;
   return st;
 }
-// Velocidad de giro: 0 = quieto (solo se mece) … 100 = una vuelta cada 4 segundos.
-const spinSpeed = () => {
-  if (P.get('animacion') === '0') return 0;
-  const v = clamp(Number(settings().spin), 0, 100);
-  return Number.isFinite(v) ? (v / 100) * 1.57 : 0.3;
-};
-
-// Gira el árbol hasta que el ángulo th quede de frente a la cámara (por el camino más corto).
-function faceTo(th, dur = 1300) {
-  let d = ((-(th + rot)) % TAU + TAU) % TAU;
-  if (d > Math.PI) d -= TAU;
-  steer = { from: rot, to: rot + d, t: performance.now(), dur };
-}
-
 // ---------- dibujo de cada cuadro ----------
 function frame(now) {
   requestAnimationFrame(frame);
@@ -263,18 +327,6 @@ function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
   const time = (now - t0) / 1000;
-  if (steer && now >= steer.t) {
-    const k = (now - steer.t) / steer.dur;
-    rot = steer.from + (steer.to - steer.from) * ease(k);
-    if (k >= 1) steer = null;
-  } else if (!steer) {
-    const sp = spinSpeed();
-    if (sp) rot += sp * dt;
-    else { // quieto: se mece tantito, regresando de frente por el camino corto
-      const diff = (((Math.sin(time * 0.6) * 0.18 - rot) % TAU) + TAU * 1.5) % TAU - Math.PI;
-      rot += diff * Math.min(1, dt * 2);
-    }
-  }
   const d = data();
   const goal = Math.max(1, Number(d.goal) || 5000);
   const p = d.full ? 1 : clamp(d.total / goal, 0, 1);
@@ -284,14 +336,14 @@ function frame(now) {
   g.clearRect(0, 0, W, H);
 
   // halo detrás (más fuerte entre más lleno)
-  const halo = g.createRadialGradient(CX, 250, 20, CX, 250, 250);
+  const halo = g.createRadialGradient(CX, 260, 20, CX, 260, 260);
   halo.addColorStop(0, pal.glow + (0.1 + p * 0.25 + starLit * 0.2).toFixed(3) + ')'); halo.addColorStop(1, pal.glow + '0)');
   g.fillStyle = halo; g.fillRect(0, 0, W, H);
   // piso
   const [gx, gy, gp] = proj(0, 0, 0);
   const gr = g.createRadialGradient(gx, gy, 10, gx, gy, 210);
   gr.addColorStop(0, pal.ground[0]); gr.addColorStop(1, pal.ground[1]);
-  g.fillStyle = gr; g.beginPath(); g.ellipse(gx, gy, 210 * gp, 210 * SE * gp * 1.15, 0, 0, TAU); g.fill();
+  g.fillStyle = gr; g.beginPath(); g.ellipse(gx, gy + 30, 215 * gp, 300 * SE * gp * 1.2, 0, 0, TAU); g.fill();
   g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(gx, gy + 2, 150, 150 * SE, 0, 0, TAU); g.fill();
 
   // nieve de atrás
@@ -351,6 +403,9 @@ function frame(now) {
     }
   });
   drawStar(g, time);
+  // los regalos chiquitos, en el piso delante del tronco (los de atrás primero)
+  ornList.filter((o) => o.slot.ti === 'floor').map((o) => ({ o, f: 1, z: o.slot.z }))
+    .sort((a, b) => a.z - b.z).forEach((it) => drawOrn(g, it, now));
   drawFalling(g, now);
   drawRisers(g, now);
   drawSnow(g, dt, true);
@@ -473,48 +528,50 @@ function drawTinsel(g, it, time) {
 }
 function drawOrn(g, it, now) {
   const { o, f } = it;
-  const a = o.slot.th + rot;
+  const a = o.slot.th;
   const age = (now - o.born) / 1000;
-  if (age < 0 || !o.sprite.ready) return;
+  if (age < 0) return;
   const size = o.size;
-  const r = o.slot.r + size * 0.18;
-  // al llegar cae desde arriba del árbol y rebota al quedar en su rama
+  const floor = o.slot.ti === 'floor';
+  const r = o.slot.r + (floor ? 0 : size * 0.12);
+  // al llegar baja desde arriba y rebota al quedar en su lugar
   const T = 1.05;
   let drop = 0;
   if (age < T) {
     const k = age / T;
-    drop = k < 0.62 ? (1 - (k / 0.62) ** 2) * 420 : Math.abs(Math.sin(((k - 0.62) / 0.38) * Math.PI)) * 22 * (1 - (k - 0.62) / 0.38);
+    drop = k < 0.62 ? (1 - (k / 0.62) ** 2) * 460 : Math.abs(Math.sin(((k - 0.62) / 0.38) * Math.PI)) * 22 * (1 - (k - 0.62) / 0.38);
   }
-  const by = o.slot.y - 4 + drop;            // donde se apoya (abajo de la imagen)
-  const [x, y, pp] = proj(r * Math.sin(a), by, r * f);
-  const depth = clamp(0.5 + 0.5 * f, 0, 1);
-  const w = size * pp * (0.82 + 0.18 * depth);
+  const by = (floor ? 0 : o.slot.y - size * 0.25) + drop; // donde se apoya (abajo del dibujo)
+  const [x, y, pp] = floor ? proj(o.slot.x, by, o.slot.z) : proj(r * Math.sin(a), by, r * f);
+  const w = size * pp;
   const squash = age > T * 0.62 && age < T ? 1 - 0.12 * Math.sin(((age / T - 0.62) / 0.38) * Math.PI) : 1;
-  const wob = Math.sin(now / 1100 + o.slot.th * 5) * 0.03;
-  g.globalAlpha = clamp((f + 0.25) / 0.35, 0, 1) * (age < 0.15 ? age / 0.15 : 1);
+  const wob = floor ? 0 : Math.sin(now / 1300 + o.slot.y * 0.07 + a * 4) * 0.04;
+  g.globalAlpha = age < 0.15 ? age / 0.15 : 1;
+  // hilito del que cuelga (en el árbol)
+  if (!floor) {
+    g.strokeStyle = 'rgba(255,236,190,.55)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, y - w * 0.95); g.lineTo(x, y - w * 0.95 - 10 * pp); g.stroke();
+  }
   g.save();
   g.translate(x, y);
-  g.rotate(o.tilt + wob);
+  g.rotate(wob);
   g.scale(2 - squash, squash);
   g.drawImage(o.sprite.c, -w / 2, -w, w, w);
-  if (depth < 0.98) { g.globalAlpha *= (1 - depth) * 0.7; g.drawImage(o.sprite.d, -w / 2, -w, w, w); }
   g.restore();
   g.globalAlpha = 1;
-  if (f > 0) {
-    // "×10" si mandaron varios del mismo
-    if (o.badge) pill(g, x + w * 0.32, y - w * 0.82, '×' + o.badge, '#ff3b5c', 12 * pp);
-    // el nombre de quien lo mandó, unos segundos al llegar
-    if (o.label && age > T * 0.6 && age < 4.2) {
-      g.globalAlpha = clamp(Math.min((age - T * 0.6) / 0.3, (4.2 - age) / 0.5), 0, 1);
-      pill(g, x, y - w - 10 * pp, o.name, 'rgba(10,10,14,.85)', 12.5 * pp);
-      g.globalAlpha = 1;
-    }
+  // "×10" si mandaron varios del mismo
+  if (o.badge) pill(g, x - w * 0.36, y - w * 0.86, '×' + o.badge, '#ff3b5c', clamp(w * 0.2, 10, 15));
+  // el nombre, unos segundos al llegar (los grandes ya salen en grande arriba)
+  if (o.label && age > T * 0.6 && age < 4.6) {
+    g.globalAlpha = clamp(Math.min((age - T * 0.6) / 0.3, (4.6 - age) / 0.5), 0, 1);
+    pill(g, x, y - w - 12 * pp, `${o.name} +${fmt(o.diamonds)} 💎`, 'rgba(10,10,14,.88)', 12.5 * pp);
+    g.globalAlpha = 1;
   }
-  if (!o.sparked && age > T * 0.62) { o.sparked = true; if (o.fresh) burst(x, y - w * 0.4, Math.round(8 + size / 6)); }
+  if (!o.sparked && age > T * 0.62) { o.sparked = true; if (o.fresh) burst(x, y - w * 0.4, Math.round(8 + size / 5)); }
 }
 function pill(g, x, y, text, bg, fs) {
   g.font = `800 ${fs.toFixed(1)}px Outfit, sans-serif`;
-  const t = String(text).length > 16 ? String(text).slice(0, 15) + '…' : String(text);
+  const t = String(text).length > 26 ? String(text).slice(0, 25) + '…' : String(text);
   const w = g.measureText(t).width + fs * 1.1, h = fs * 1.55;
   g.fillStyle = bg;
   g.beginPath();
@@ -542,8 +599,8 @@ function drawStar(g, time) {
     g.drawImage(glow('#ffd83a'), x - gs / 2, y - gs / 2, gs, gs);
     g.globalCompositeOperation = 'source-over';
   }
-  // estrella con grosor que gira como moneda
-  const ang = time * 1.2 + rot;
+  // estrella con grosor, de frente
+  const ang = Math.sin(time * 0.9) * 0.28; // de frente, solo se mece tantito
   const cs = Math.cos(ang), sn = Math.sin(ang);
   const pts = (dz) => Array.from({ length: 10 }, (_, i) => {
     const r = i % 2 ? 13 : 31;
@@ -633,14 +690,14 @@ function drawFalling(g, now) {
     const tt = (now - o.out) / 1000;
     if (tt < 0) return true;
     if (tt > 1.2) return false;
-    const a = o.slot.th + rot, f = Math.cos(a);
-    if (f < -0.2) return true;
-    const r = o.slot.r + o.size * 0.18 + tt * 60;
-    const [x, y, pp] = proj(r * Math.sin(a), o.slot.y - 4 - 260 * tt * tt, r * f);
+    const fl = o.slot.ti === 'floor';
+    const a = fl ? 0 : o.slot.th, f = Math.cos(a);
+    const r = (fl ? 0 : o.slot.r) + tt * 60;
+    const [x, y, pp] = fl ? proj(o.slot.x, -260 * tt * tt, o.slot.z + tt * 60) : proj(r * Math.sin(a), o.slot.y - 260 * tt * tt, r * f);
     const s = o.size * pp;
     g.globalAlpha = clamp(1 - tt / 1.2, 0, 1);
-    g.save(); g.translate(x, y); g.rotate(o.tilt + tt * o.spin);
-    if (o.sprite.ready) g.drawImage(o.sprite.c, -s / 2, -s, s, s);
+    g.save(); g.translate(x, y); g.rotate(tt * o.spin);
+    g.drawImage(o.sprite.c, -s / 2, -s, s, s);
     g.restore();
     g.globalAlpha = 1;
     return true;
@@ -648,31 +705,45 @@ function drawFalling(g, now) {
 }
 
 // ---------- regalos: qué hay en el árbol ----------
-// Cada regalo toma un lugar libre; los grandes prefieren los pisos de abajo (más anchos)
-// y el lugar que en ese momento está más de frente, para que lo veas caer.
-const slotUsed = new Map(); // lugar → clave
-function pickSlot(size, now) {
-  const big = size >= 62;
-  let best = -1, score = -1e9;
-  SLOTS.forEach((s, i) => {
-    if (slotUsed.has(i)) return;
-    let sc = Math.cos(s.th + rot + (steer ? 0 : spinSpeed() * 0.9)) * 3; // dónde va a estar cuando caiga
-    if (big) sc -= s.ti * 1.2; else sc += (s.ti === 3 ? -0.4 : 0);
-    sc += Math.sin(i * 12.9898) * 0.35; // un poco de variedad
-    if (sc > score) { score = sc; best = i; }
-  });
-  if (best >= 0) return best;
-  // sin lugar libre: se cae el más viejo y el nuevo toma su lugar
+// Cada regalo toma el primer lugar libre (del centro hacia afuera, de abajo hacia arriba).
+// Los de menos de 30 💎 van al piso. Cuando ya no cabe, el más viejo de esa zona se cae.
+const slotUsed = new Map(); // 't3' / 'f2' → clave
+function pickSlot(floor, now) {
+  const list = floor ? FLOOR : SLOTS, pre = floor ? 'f' : 't';
+  for (let i = 0; i < list.length; i++) if (!slotUsed.has(pre + i)) return [pre + i, list[i]];
   let oldest = null;
-  for (const o of orns.values()) if (!oldest || o.i < oldest.i) oldest = o;
-  if (!oldest) return 0;
+  for (const o of orns.values()) if (o.slotId.startsWith(pre) && (!oldest || o.i < oldest.i)) oldest = o;
+  if (!oldest) return [pre + 0, list[0]];
   dropOut(oldest, now, 3);
-  return oldest.slotIdx;
+  return [oldest.slotId, oldest.slot];
 }
 function dropOut(o, at, spin) {
   orns.delete(o.key);
-  if (slotUsed.get(o.slotIdx) === o.key) slotUsed.delete(o.slotIdx);
+  if (slotUsed.get(o.slotId) === o.key) slotUsed.delete(o.slotId);
   falling.push({ ...o, out: at, spin });
+}
+// Quien dona sale en grande arriba del árbol (los regalos de 30 💎 o más); se forman en fila si llegan varios.
+const spotQ = [];
+let spotBusy = false;
+function spotlight(o) {
+  spotQ.push(o);
+  if (spotQ.length > 6) spotQ.splice(0, spotQ.length - 6);
+  if (!spotBusy) nextSpot();
+}
+function nextSpot() {
+  const o = spotQ.shift();
+  const tree = root.querySelector('.tree');
+  if (!o || !tree) { spotBusy = false; return; }
+  spotBusy = true;
+  const el = document.createElement('div');
+  el.className = `spot t${tierOf(o.diamonds || 0)}`;
+  const gift = o.image ? `<img class="gi" src="${esc(o.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="gi emo">${emojiOf(o)}</span>`;
+  el.innerHTML = `<div class="ph"><span class="face">${faceHtml(o, 'ini')}</span>${gift}${o.count > 1 ? `<span class="cnt">×${o.count}</span>` : ''}</div>
+    <span class="nm">${esc(o.name)}</span><b class="dm">+${fmt(o.diamonds)} 💎</b>`;
+  tree.appendChild(el);
+  const ms = spotQ.length > 2 ? 1500 : tierOf(o.diamonds || 0) >= 2 ? 3400 : 2600;
+  setTimeout(() => el.classList.add('out'), ms);
+  setTimeout(() => { el.remove(); nextSpot(); }, ms + 460);
 }
 function syncOrnaments(evt) {
   const d = data();
@@ -683,20 +754,20 @@ function syncOrnaments(evt) {
   for (const o of [...orns.values()]) if (!want.has(o.key)) dropOut(o, now + Math.random() * 350, (Math.random() - 0.5) * 6);
   const last = d.ornaments[d.ornaments.length - 1];
   const newer = evt === 'next' || evt === 'reset';
-  let n = 0, faceSlot = null;
   for (const [key, w] of want) {
     if (orns.has(key)) continue;
-    const fresh = (evt === 'add' || evt === 'full') && last && w.o.ts === last.ts && w.o.user === last.user;
-    const size = sizeOf(w.o);
-    const slotIdx = pickSlot(size, now);
-    const o = { key, i: w.i, slotIdx, slot: SLOTS[slotIdx], size, sprite: giftSprite(w.o), name: w.o.name, badge: w.o.badge || 0,
-      tilt: Math.sin(w.i * 7.31) * 0.22, fresh, label: fresh && w.o === last,
-      born: fresh ? now + n++ * 260 : newer ? now + 900 + Math.random() * 600 : now - 5000 };
+    const fresh = (evt === 'add' || evt === 'full') && w.o === last;
+    const floor = Number(w.o.diamonds) < FLOOR_MAX;
+    const [slotId, slot] = pickSlot(floor, now);
+    // los grandes bajan al árbol cuando su foto en grande ya se vio
+    const wait = fresh && !floor ? (spotBusy ? 1200 : 900) : 0;
+    const o = { key, i: w.i, slotId, slot, size: sizeOf(w.o), sprite: ornSprite(w.o), name: w.o.name, diamonds: w.o.diamonds, badge: w.o.badge || 0,
+      fresh, label: fresh && floor,
+      born: fresh ? now + wait : newer ? now + 900 + Math.random() * 600 : now - 5000 };
     orns.set(key, o);
-    slotUsed.set(slotIdx, key);
-    if (fresh && w.o === last) faceSlot = o.slot;
+    slotUsed.set(slotId, key);
+    if (fresh && !floor) spotlight(w.o);
   }
-  if (faceSlot) faceTo(faceSlot.th, 1000);
 }
 
 let builtKey = '';
@@ -713,7 +784,7 @@ function render(evt) {
     root.className = s.style;
     root.innerHTML = `<div class="box">${s.title ? `<h1 class="t tx-title">${esc(s.title)}</h1>` : ''}
       <div class="tree"><canvas></canvas></div>
-      ${s.showBar ? `<div class="bar"><i></i></div><div class="info"><span class="num"><span data-c="total"></span> <small></small></span><span class="round"></span></div>` : ''}
+      ${s.showBar ? `<div class="bar"><i></i></div><div class="info"><span class="num"><span data-c="total"></span> <small></small></span><span class="round"></span></div><div class="cta"></div>` : ''}
       ${s.showLast ? '<div class="last"></div>' : ''}</div>`;
     FX.decorate(root.querySelector('.box'));
     cv.el = root.querySelector('canvas');
@@ -731,16 +802,26 @@ function render(evt) {
   if (cnt) FX.count(cnt, 'total', d.total, fmt);
   const rd = root.querySelector('.round');
   if (rd) rd.textContent = d.full ? '¡COMPLETO!' : `ÁRBOL #${d.round}`;
+  root.classList.toggle('full', !!d.full);
+  // lo que falta, para animar a donar
+  const cta = root.querySelector('.cta');
+  if (cta) cta.innerHTML = d.full ? '⭐ <b>¡Estrella encendida!</b> Gracias a todos' : `Faltan <b>${fmt(Math.max(0, goal - d.total))} 💎</b> para prender la estrella ⭐`;
+  // quién ha aportado más a este árbol
   const last = root.querySelector('.last');
-  const lo = d.ornaments[d.ornaments.length - 1];
+  const top = d.top || topOf(d.ornaments);
   if (last) {
-    const html = lo ? `<span class="face">${faceHtml(lo, 'ini')}</span><span class="n">${esc(lo.name)}</span> mandó ${lo.image ? `<img class="gi" src="${esc(lo.image)}" alt="" referrerpolicy="no-referrer">` : '🎁'} ${fmt(lo.diamonds)} 💎`
-      : '<span>Cada regalo que te manden cae al árbol 🎁</span>';
+    const html = top ? `<span class="lbl">👑 Más generoso:</span><span class="face">${faceHtml(top, 'ini')}</span><span class="n">${esc(top.name)}</span> ${fmt(top.diamonds)} 💎`
+      : '<span>Cada regalo que te manden cuelga en el árbol con tu foto 🎁</span>';
     if (last.dataset.h !== html) { last.dataset.h = html; last.innerHTML = html; if (evt === 'add') { last.classList.remove('flash'); void last.offsetWidth; last.classList.add('flash'); } }
   }
   FX.sync(root);
 }
 
+function topOf(list) {
+  const m = new Map();
+  for (const o of list || []) { const e = m.get(o.user) || { ...o, diamonds: 0 }; e.diamonds += Number(o.diamonds) || 0; m.set(o.user, e); }
+  return [...m.values()].sort((a, b) => b.diamonds - a.diamonds)[0] || null;
+}
 function celebrate(orn) {
   const tree = root.querySelector('.tree');
   if (!tree) return;
@@ -751,8 +832,7 @@ function celebrate(orn) {
   tree.appendChild(b);
   setTimeout(() => b.classList.add('out'), 8000);
   setTimeout(() => b.remove(), 8600);
-  // después de mostrar la última esfera, da una vuelta completa de festejo y suben chispas en espiral
-  setTimeout(() => { steer = { from: rot, to: rot + TAU, t: performance.now(), dur: 2600 }; }, 1200);
+  // suben chispas en espiral hasta la estrella
   launchRisers();
   const [sx, sy] = proj(0, STAR_Y, 0);
   burst(sx, sy, 24);
@@ -765,7 +845,7 @@ window.fxDemo = () => {
   const i = d.ornaments.reduce((m, o) => Math.max(m, o.i ?? 0), 0) + 1;
   const g = demoGift([1, 5, 30, 99, 1000][Math.floor(Math.random() * 5)]);
   const orn = { i, name: 'Prueba', user: 'prueba', avatar: demoFace(i), ...g, count: 1, diamonds: g.unit, ts: Date.now() };
-  demo = { ...d, ornaments: [...d.ornaments, orn], total: d.total + 100 };
+  demo = { ...d, ornaments: [...d.ornaments, orn], total: d.total + g.unit };
   render('add');
   clearTimeout(fxDemo.t);
   fxDemo.t = setTimeout(() => { demo = null; render(); }, 6000);

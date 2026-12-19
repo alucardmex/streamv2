@@ -8,7 +8,7 @@ window.SCENE_TYPES = {
   chat: { name: 'Chat', icon: '💬', path: '/chat.html', w: 460, h: 520 },
   timer: { name: 'Contador de tiempo', icon: '⏱️', path: '/contador.html', w: 460, h: 260 },
   matches: { name: 'Partidas PUBG', icon: '🍗', path: '/partidas.html', w: 720, h: 170 },
-  tree: { name: 'Árbol de regalos', icon: '🎄', path: '/arbol.html', w: 450, h: 680 },
+  tree: { name: 'Árbol de regalos', icon: '🎄', path: '/arbol.html', w: 450, h: 780 },
   followers: { name: 'Seguidores', icon: '👤', path: '/seguidores.html', w: 460, h: 260 },
   // Ocultos por ahora (no se usan). Para regresarlos, quita hidden: true aquí y en las secciones del panel.
   rank: { name: 'Camino a Conquistador', icon: '🏅', path: '/rango.html', w: 620, h: 330, hidden: true },

@@ -53,7 +53,7 @@ Mientras StreamV2 esté abierto, en tu programa de streaming agrega una **Fuente
 | Ranking de regalos | `http://127.0.0.1:3939/ranking.html?tipo=regalos` | 500×600 |
 | Regalo más caro del stream | `http://127.0.0.1:3939/top-regalo.html` | 520×220 |
 | Chat en pantalla | `http://127.0.0.1:3939/chat.html` | 450×700 |
-| Árbol de regalos 🎄 | `http://127.0.0.1:3939/arbol.html` | 450×680 |
+| Árbol de regalos 🎄 | `http://127.0.0.1:3939/arbol.html` | 450×780 |
 | Seguidores | `http://127.0.0.1:3939/seguidores.html` | 460×260 |
 
 Usa los botones **Probar** del panel para ver cómo se ven sin estar en vivo.
@@ -87,9 +87,13 @@ Para un link en particular: `?temporada=0` le quita la decoración y `?temporada
 
 ### Árbol de regalos
 
-En **Overlays → Árbol de regalos** hay un pino **en 3D que gira** y se va llenando con los regalos del live: **cada regalo cae al árbol con su imagen de TikTok** y se queda en una rama. El tamaño va con lo que vale cada regalo: una rosa (1 💎) sale chiquita, una dona más grande, una galaxia (1,000 💎) grande y un universo enorme. Si mandan varios del mismo (por ejemplo 10 rosas) caen hasta 4 y la última lleva "×10". Al caer se ve unos segundos el nombre de quien lo mandó, y los regalos grandes se acomodan en los pisos de abajo, que son más anchos. Los diamantes van prendiendo la guirnalda de luces en espiral, de abajo hacia arriba. Al girar, los regalos pasan por delante y por detrás del árbol, la estrella gira como moneda y la nieve cae por delante y por detrás. Cuando llega un regalo, el árbol gira solo para que lo veas caer.
+En **Overlays → Árbol de regalos** hay un pino de frente que se va llenando con los regalos del live. **Cada regalo cuelga en el árbol con la foto de quien lo mandó** y la imagen del regalo pegada a un lado. El tamaño va con lo que valió: entre más diamantes, más grande, y el aro cambia de color (rosa desde 100 💎, dorado desde 1,000 y morado desde 10,000). Los regalos de **menos de 30 💎 quedan en el piso**, amontonados debajo del pino. Si mandan varios del mismo (por ejemplo 10 rosas) es uno solo con "×10".
 
-Eliges el estilo (**Pino**, **Nevado** con nieve en las ramas, o **Dorado** con hilo dorado), qué tan rápido gira con la barra **Velocidad de giro** (de 0, quieto y solo se mece, a 100, una vuelta cada 4 segundos; en el link también con `?giro=50`), la meta, el título y si se ven la barra de avance y quién colgó la última esfera. Ahí mismo ves el avance en vivo y el botón **Empezar el árbol de cero**. Con **Empezar de cero en cada live** (prendido como viene) cada live empieza con el árbol vacío. Los regalos de prueba también cuentan. También lo puedes poner en tu **Escena**.
+Para que se animen a donar: cuando alguien manda un regalo de 30 💎 o más, **su foto sale en grande arriba del árbol** con su nombre, el regalo y "+1,000 💎", y luego baja a su lugar en el árbol (si llegan varios, salen en fila). Los del piso enseñan su nombre unos segundos. Abajo dice cuánto falta para prender la estrella y quién es el **👑 Más generoso** de ese árbol. Los diamantes van prendiendo la guirnalda de luces, de abajo hacia arriba.
+
+Al llegar a la **meta** (5,000 💎 si no la cambias) se prende la estrella, sale "¡ÁRBOL COMPLETO!" con el nombre de quien puso la estrella y chispas doradas, y empieza un árbol nuevo (Árbol #2, #3…). Lo que sobra de la meta y los regalos que llegan durante el festejo pasan al árbol siguiente. Cuando ya no cabe nada, el regalo más viejo se cae para hacer lugar.
+
+Eliges el estilo (**Pino**, **Nevado** con nieve en las ramas, o **Dorado** con hilo dorado), la meta, el título y si se ven la barra de avance y quién ha aportado más. Ahí mismo ves el avance en vivo y el botón **Empezar el árbol de cero**. Con **Empezar de cero en cada live** (prendido como viene) cada live empieza con el árbol vacío. Los regalos de prueba también cuentan. También lo puedes poner en tu **Escena**.
 
 ### Seguidores
 

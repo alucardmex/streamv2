@@ -975,32 +975,38 @@ setInterval(refreshFollowers, 10 * 60 * 1000);
 
 function treeState(event = null, extra = {}) {
   const t = counters.tree;
-  return { total: t.total, goal: trcfg().goal, round: t.round, ornaments: t.ornaments.slice(-60), full: !!treeFull, event, ...extra };
+  // Quién ha aportado más diamantes a este árbol.
+  const top = Object.entries(t.donors || {}).sort((a, b) => b[1].diamonds - a[1].diamonds)[0];
+  return { total: t.total, goal: trcfg().goal, round: t.round, ornaments: t.ornaments.slice(-80), full: !!treeFull,
+    top: top ? { user: top[0], ...top[1] } : null, event, ...extra };
 }
-// Cada regalo cae al árbol con su imagen. Si mandan varios del mismo (ej. 10 rosas) caen hasta 4
-// y la última lleva "×10".
-const TREE_COPIES = 4;
+// Cada regalo cuelga en el árbol con la foto de quien lo mandó y la imagen del regalo.
+// Si mandan varios del mismo (ej. 10 rosas) es uno solo con "×10".
+function addDonor(t, p) {
+  t.donors ||= {};
+  const d = (t.donors[p.user] ||= { name: p.name, avatar: p.avatar, diamonds: 0 });
+  d.name = p.name || d.name;
+  d.avatar = p.avatar || d.avatar;
+  d.diamonds += p.total;
+}
 function treeAdd(p) {
   if (!p.total) return;
   const count = Math.max(1, Number(p.count) || 1);
-  const copies = Math.min(count, TREE_COPIES);
   const ts = Date.now();
   const unit = Number(p.diamonds) || Math.round(p.total / count) || 1;
-  const make = (c) => ({ user: p.user, name: p.name, avatar: p.avatar, image: p.image, gift: p.gift, unit, count, badge: c === copies - 1 && count > copies ? count : 0, diamonds: p.total, ts, c });
+  const make = () => ({ user: p.user, name: p.name, avatar: p.avatar, image: p.image, gift: p.gift, unit, count, badge: count > 1 ? count : 0, diamonds: p.total, ts, c: 0 });
   if (treeFull) {
     // Mientras se festeja, lo nuevo va para el siguiente árbol.
-    for (let c = 0; c < copies; c++) treeFull.carry.push({ ...make(c), i: treeFull.carry.length });
+    treeFull.carry.push({ ...make(), i: treeFull.carry.length });
     treeFull.carryTotal += p.total;
     return;
   }
   const t = counters.tree;
   t.total += p.total;
-  let orn = null;
-  for (let c = 0; c < copies; c++) {
-    orn = { ...make(c), i: t.seq || 0 };
-    t.seq = (t.seq || 0) + 1;
-    t.ornaments.push(orn);
-  }
+  addDonor(t, p);
+  const orn = { ...make(), i: t.seq || 0 };
+  t.seq = (t.seq || 0) + 1;
+  t.ornaments.push(orn);
   if (t.ornaments.length > 120) t.ornaments = t.ornaments.slice(-120);
   const goal = trcfg().goal;
   if (t.total >= goal) {
@@ -1019,6 +1025,8 @@ function treeNext() {
   t.round += 1;
   t.ornaments = treeFull.carry;
   t.seq = t.ornaments.length;
+  t.donors = {};
+  for (const o of t.ornaments) addDonor(t, { ...o, total: o.diamonds });
   treeFull = null;
   if (over >= goal) {
     // Un regalo enorme puede llenar varios árboles seguidos: cada uno se festeja.
@@ -1036,7 +1044,7 @@ function treeNext() {
 }
 export function treeReset() {
   treeFull = null;
-  counters.tree = { total: 0, round: 1, ornaments: [], seq: 0 };
+  counters.tree = { total: 0, round: 1, ornaments: [], seq: 0, donors: {} };
   saveCounters();
   io.emit('tree', treeState('reset'));
 }
