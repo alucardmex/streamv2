@@ -18,6 +18,7 @@ import {
 } from 'tiktok-live-connector';
 import { synthesize, listVoices, VoiceError, FISH_MODELS } from './tts.js';
 import { KickConnection } from './kick.js';
+import './public/texts.js'; // globalThis.OV_TEXTS: los textos fijos de cada overlay
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3939;
@@ -178,18 +179,34 @@ const DEFAULT_CONFIG = {
       tree: {
         titleStyle: { px: 0, color: '', font: '' },
         style: 'pino', spin: 20, title: '🎄 Árbol de regalos', showTitle: true, bg: true, goal: 5000, showBar: true, showLast: true, resetOnNewLive: true,
+        // Tamaño (en %) de las fotos en el árbol, de los regalos del piso y de la imagen del regalo junto a la foto.
+        photoSize: 100, floorSize: 100, giftSize: 100,
+        text: { name: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' }, msg: { font: '', size: 1, color: '' } },
         anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
       },
       // Seguidores de tu cuenta de TikTok, con meta.
       followers: {
         titleStyle: { px: 0, color: '', font: '' },
         style: 'tarjeta', title: 'Seguidores', showTitle: true, bg: true, goal: 1000, showGoal: true, showLast: true,
+        text: { name: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' }, msg: { font: '', size: 1, color: '' } },
         anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
       },
       topGift: { titleStyle: { px: 0, color: '', font: '' }, style: 'leyenda', title: 'Regalo más caro del stream', showTitle: true, bg: true, swap: 4, text: { name: { font: '', size: 1, color: '' }, gift: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' } }, anim: { on: true, idle: 'brillo', change: 'pop', intensity: 'normal', counters: true } },
     },
   },
 };
+// Los textos fijos de cada overlay se pueden cambiar: null = el de siempre, '' = no mostrarlo.
+for (const [key, list] of Object.entries(globalThis.OV_TEXTS || {})) {
+  const o = DEFAULT_CONFIG.settings.overlays[key];
+  if (o) o.texts = Object.fromEntries(list.map(([id]) => [id, null]));
+}
+function cleanTexts(overlays) {
+  for (const [key, list] of Object.entries(globalThis.OV_TEXTS || {})) {
+    const t = overlays?.[key]?.texts;
+    if (!t) continue;
+    for (const [id] of list) t[id] = typeof t[id] === 'string' ? t[id].slice(0, 140) : null;
+  }
+}
 
 function deepMerge(base, extra) {
   const out = Array.isArray(base) ? [...base] : { ...base };
@@ -336,6 +353,10 @@ function cleanSeason(x) {
   // Velocidad de giro de 0 a 100 (antes eran 4 opciones: se convierten).
   const old = { quieto: 0, lento: 10, normal: 20, rapido: 40 };
   t.spin = typeof t.spin === 'string' && t.spin in old ? old[t.spin] : clampN(t.spin, 0, 100, 20);
+  t.photoSize = clampN(t.photoSize, 40, 250, 100);
+  t.floorSize = clampN(t.floorSize, 40, 250, 100);
+  t.giftSize = clampN(t.giftSize, 30, 200, 100);
+  cleanTexts(config.settings.overlays);
   const f = config.settings.overlays.followers;
   f.goal = clampN(f.goal, 0, 1000000000, 1000);
   f.style = pick1(f.style, ['tarjeta', 'barra', 'circulo', 'minimal'], 'tarjeta');

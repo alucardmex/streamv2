@@ -93,7 +93,13 @@ Para que se animen a donar: cuando alguien manda un regalo de 30 💎 o más, **
 
 Al llegar a la **meta** (5,000 💎 si no la cambias) se prende la estrella, sale "¡ÁRBOL COMPLETO!" con el nombre de quien puso la estrella y chispas doradas, y empieza un árbol nuevo (Árbol #2, #3…). Lo que sobra de la meta y los regalos que llegan durante el festejo pasan al árbol siguiente. Cuando ya no cabe nada, el regalo más viejo se cae para hacer lugar.
 
-Eliges el estilo (**Pino**, **Nevado** con nieve en las ramas, o **Dorado** con hilo dorado), la meta, el título y si se ven la barra de avance y quién ha aportado más. Ahí mismo ves el avance en vivo y el botón **Empezar el árbol de cero**. Con **Empezar de cero en cada live** (prendido como viene) cada live empieza con el árbol vacío. Los regalos de prueba también cuentan. También lo puedes poner en tu **Escena**.
+Cada regalo **cae desde arriba del árbol hasta su lugar** (los del piso atraviesan el árbol hasta abajo), con una estela de chispas, y rebota al llegar.
+
+Eliges el estilo (**Pino**, **Nevado** con nieve en las ramas, o **Dorado** con hilo dorado), la meta, el título, si se ven la barra de avance y quién ha aportado más, y el tamaño con tres barras: **Tamaño de las fotos en el árbol**, **Tamaño de los regalos del piso** y **Tamaño de la imagen del regalo junto a la foto** (de 40% a 250%; los que ya están se ajustan al momento). Ahí mismo ves el avance en vivo y el botón **Empezar el árbol de cero**. Con **Empezar de cero en cada live** (prendido como viene) cada live empieza con el árbol vacío. Los regalos de prueba también cuentan. También lo puedes poner en tu **Escena**.
+
+### Cambiar cualquier texto de los overlays
+
+En cada overlay, en **Texto → Lo que dice cada texto**, están todos sus textos fijos (por ejemplo "Faltan 937 💎 para prender la estrella", "¡ÁRBOL COMPLETO!", "MVP", "¡Nuevo récord!", "Winner winner chicken dinner", "¡TIEMPO!"). Escribe lo que quieras; si lo dejas vacío, ese texto no se muestra, y con ↺ regresa al de siempre. Los textos entre llaves se cambian por el dato real: `{nombre}`, `{diamantes}`, `{faltan}`, `{meta}`, `{n}`… (abajo de la lista dice cuáles acepta cada overlay). Debajo eliges tipografía, tamaño y color del título, los nombres, los números y los mensajes.
 
 ### Seguidores
 

@@ -92,18 +92,21 @@
 <script src="/fx.js"></script>
 <script src="/text-style.js"></script>
 <script src="/faces.js"></script>
+<script src="/texts.js"></script>
 <script>
 const P = new URLSearchParams(location.search);
 const STYLES = ['tarjeta', 'barra', 'circulo', 'minimal'];
 const root = document.getElementById('root');
 const stage = document.getElementById('stage');
-let cfg = { style: 'tarjeta', title: 'Seguidores', showTitle: true, bg: true, goal: 1000, showGoal: true, showLast: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true } };
+let cfg = { texts: {}, text: {}, style: 'tarjeta', title: 'Seguidores', showTitle: true, bg: true, goal: 1000, showGoal: true, showLast: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true } };
 let st = { count: 0, goal: 1000 };
 let demo = null;
 let built = '';
 let prevCount = null;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('es-MX');
+// Textos que el usuario puede cambiar en el panel.
+const T = (id, vars) => ovText(cfg.texts, 'followers', id, vars);
 const ICON = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M1.5 20c.6-4 3.6-6.5 7.5-6.5s6.9 2.5 7.5 6.5z"/><path d="M19 7v3h3v2h-3v3h-2v-3h-3v-2h3V7z"/></svg>';
 
 function settings() {
@@ -128,14 +131,14 @@ function build() {
   built = key;
   root.className = s.style;
   const t = s.title ? `<div class="t tx-title">${esc(s.title)}</div>` : '';
-  const goal = s.showGoal ? '<div class="goal"><span data-left></span><span data-goal></span></div>' : '';
+  const goal = s.showGoal ? '<div class="goal"><span class="tx-msg" data-left></span><span class="tx-msg" data-goal></span></div>' : '';
   const bar = s.showGoal ? '<div class="bar"><i></i></div>' : '';
   const html = {
-    tarjeta: `<div class="box"><div class="head"><span class="ico">${ICON}</span><div>${t}<div class="num" data-c></div></div></div>${bar}${goal}</div>`,
-    barra: `<div class="box"><span class="ico">${ICON}</span><div class="numcol">${t}<div class="num" data-c></div></div><div class="col">${bar}${goal}</div></div>`,
+    tarjeta: `<div class="box"><div class="head"><span class="ico">${ICON}</span><div>${t}<div class="num"><span class="tx-value" data-c></span></div></div></div>${bar}${goal}</div>`,
+    barra: `<div class="box"><span class="ico">${ICON}</span><div class="numcol">${t}<div class="num"><span class="tx-value" data-c></span></div></div><div class="col">${bar}${goal}</div></div>`,
     circulo: `<div class="box">${t}<div class="ring"><svg viewBox="0 0 230 230"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25f4ee"/><stop offset=".5" stop-color="#8a7bff"/><stop offset="1" stop-color="#fe2c55"/></linearGradient></defs><circle class="bgc" cx="115" cy="115" r="100"/>${s.showGoal ? '<circle class="fg" cx="115" cy="115" r="100" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>' : ''}</svg>
-      <div class="mid"><span class="ico">${ICON}</span><div class="num" data-c></div>${s.showGoal ? '<div class="pct" data-pct></div>' : ''}</div></div>${goal}</div>`,
-    minimal: `<div class="box"><div class="num" data-c></div><div>${t}${s.showGoal ? '<div class="goal"><span data-goal></span></div>' : ''}</div></div>`,
+      <div class="mid"><span class="ico">${ICON}</span><div class="num"><span class="tx-value" data-c></span></div>${s.showGoal ? '<div class="pct"><span class="tx-msg" data-pct></span></div>' : ''}</div></div>${goal}</div>`,
+    minimal: `<div class="box"><div class="num"><span class="tx-value" data-c></span></div><div>${t}${s.showGoal ? '<div class="goal"><span class="tx-msg" data-goal></span></div>' : ''}</div></div>`,
   }[s.style];
   root.innerHTML = html;
   FX.decorate(root.querySelector('.box'));
@@ -154,12 +157,12 @@ function render(evt) {
   root.querySelector('.box').style.setProperty('--p', p.toFixed(4));
   FX.count(root.querySelector('[data-c]'), 'seg', d.count, fmt);
   const left = root.querySelector('[data-left]'), gl = root.querySelector('[data-goal]');
-  if (left) left.innerHTML = !goal ? '' : done ? '<b>¡Meta cumplida! 🎉</b>' : `Faltan <b>${fmt(goal - d.count)}</b>`;
-  if (gl) gl.innerHTML = goal ? `Meta <b>${fmt(goal)}</b>` : '';
+  if (left) left.innerHTML = !goal ? '' : done ? `<b>${T('done')}</b>` : T('left', { faltan: `<b>${fmt(goal - d.count)}</b>`, meta: `<b>${fmt(goal)}</b>` });
+  if (gl) gl.innerHTML = goal ? T('goal', { meta: `<b>${fmt(goal)}</b>` }) : '';
   const fg = root.querySelector('.fg');
   if (fg) fg.setAttribute('stroke-dashoffset', String(Math.round(1000 * (1 - p))));
   const pct = root.querySelector('[data-pct]');
-  if (pct) pct.textContent = goal ? `${Math.floor(p * 100)}% de ${fmt(goal)}` : '';
+  if (pct) pct.innerHTML = goal ? T('pct', { pct: Math.floor(p * 100), meta: fmt(goal) }) : '';
   // si cruzó la meta mientras estabas en vivo, se festeja
   if (prevCount != null && goal > 0 && prevCount < goal && d.count >= goal) celebrate();
   if (prevCount != null && d.count > prevCount) FX.change(root.querySelector('.box'), 'seg');
@@ -182,7 +185,7 @@ function showNew(u) {
   box.querySelector('.new')?.remove();
   const el = document.createElement('div');
   el.className = 'new';
-  el.innerHTML = `<span class="face">${faceHtml(u, 'ini')}</span><span class="n">${esc(u.name || u.user)}</span> te sigue`;
+  el.innerHTML = `<span class="face">${faceHtml(u, 'ini')}</span><span class="tx-name">${T('follow', { nombre: `<span class="n">${esc(u.name || u.user)}</span>` })}</span>`;
   if (s.style === 'barra') { el.style.right = '24px'; el.style.top = '-18px'; }
   else if (s.style === 'minimal') { el.style.left = '0'; el.style.top = '100%'; }
   else { el.style.right = '16px'; el.style.bottom = '-18px'; }
@@ -193,7 +196,8 @@ function celebrate() {
   const box = root.querySelector('.box');
   if (!box) return;
   const w = document.createElement('div');
-  w.className = 'win'; w.textContent = '¡META CUMPLIDA!';
+  w.className = 'win'; w.innerHTML = `<span class="tx-msg">${T('win')}</span>`;
+  if (!T('win')) w.hidden = true;
   box.appendChild(w);
   setTimeout(() => w.remove(), 4600);
   const cols = ['#25f4ee', '#fe2c55', '#ffc24b', '#ffffff', '#8a7bff'];
@@ -225,7 +229,7 @@ function applyFx() {
   FX.apply(a);
 }
 const socket = io();
-socket.on('config', (c) => { cfg = { ...cfg, ...(c.settings?.overlays?.followers || {}) }; applyFx(); applyTitleStyle(cfg.titleStyle); built = ''; render(); });
+socket.on('config', (c) => { cfg = { ...cfg, ...(c.settings?.overlays?.followers || {}) }; applyFx(); applyTitleStyle(cfg.titleStyle); applyTextStyle(cfg.text); built = ''; render(); });
 let gotFirst = false;
 socket.on('followers', (x) => {
   const isFollow = x.event === 'follow';

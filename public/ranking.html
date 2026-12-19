@@ -312,6 +312,7 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/fx.js"></script>
 <script src="/text-style.js"></script>
+<script src="/texts.js"></script>
 <script src="/faces.js"></script>
 <script>
 const P = new URLSearchParams(location.search);
@@ -324,13 +325,15 @@ const icon = KICKS ? KC : tipo === 'gifts' ? '💎' : '❤️';
 const stage = document.getElementById('stage');
 const root = document.getElementById('root');
 const STYLES = ['mvp', 'mvp-podio', 'mvp-barra', 'mvp-mini', 'mvp-columna', 'lista', 'podio', 'lider', 'compacto', 'neon', 'cinta', 'bolitas'];
-let cfg = { style: 'mvp', title: tipo === 'gifts' ? '💎 Top regalos' : '❤️ Top taps', showTitle: true, top: 5, bg: true, anim: { on: true, idle: 'ola', change: 'pop', intensity: 'normal', counters: true, rankUp: true } };
+let cfg = { texts: {}, style: 'mvp', title: tipo === 'gifts' ? '💎 Top regalos' : '❤️ Top taps', showTitle: true, top: 5, bg: true, anim: { on: true, idle: 'ola', change: 'pop', intensity: 'normal', counters: true, rankUp: true } };
 let last = null;
 let prev = new Map();   // usuario -> { value, pos } de la vez anterior
 let lastKey = '';       // qué hay dibujado (si no cambia, solo se actualizan los números)
 let override = null;    // filas de prueba del botón "Probar animación"
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Textos que el usuario puede cambiar en el panel.
+const TX = (id, vars) => ovText(cfg.texts, tipo, id, vars);
 const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : Number(n).toLocaleString('es-MX');
 const av = (u) => u.avatar
   ? `<img class="av" src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=av>${esc((u.name || '?')[0].toUpperCase())}</span>'">`
@@ -360,7 +363,7 @@ const sel = (k) => `[data-k="${CSS.escape(k)}"]`;
 // Dibuja todo el overlay. Solo se llama cuando cambia quién aparece o el estilo;
 // si solo suben los números se actualizan en su lugar (así las animaciones no se cortan).
 function build(s, rows) {
-  const empty = `<div class="empty">¡Sé el primero en aparecer aquí!</div>`;
+  const empty = `<div class="empty">${TX('empty')}</div>`;
   const cnt = (u) => `<span class="tx-value"><span class="cnt" data-k="${esc(u.user)}">${fmt(u.value)}</span> ${icon}</span>`;
   const plain = (u) => `<span class="tx-value"><span class="cv" data-k="${esc(u.user)}">${fmt(u.value)}</span></span>`;
   const nm = (u) => `<span class="tx-name">${esc(u.name)}</span>`;
@@ -371,8 +374,8 @@ function build(s, rows) {
     const [a, ...more] = rows;
     const cntI = (u) => `<span class="tx-value"><span class="cnt" data-k="${esc(u.user)}">${fmt(u.value)}</span><span class="ic">${icon}</span></span>`;
     const hero = a
-      ? `<div class="mv-hero" data-id="${esc(a.user)}" style="--i:0"><span class="mv-bg"></span><div class="mv-who orb"><i class="mv-ret"></i><i class="mv-ring"></i><span class="mv-pic">${faceHtml(a, 'mv-ini')}</span><span class="mv-crown">👑</span></div><div class="mv-txt"><span class="mv-tag"><b>MVP</b></span><b class="nm">${nm(a)}</b><div class="v">${cntI(a)}</div>${more[0] ? `<div class="mv-gap">${nm(more[0])} está a <b class="gapv">${fmt(Math.max(0, a.value - more[0].value))}</b> ${icon}</div>` : ''}</div></div>`
-      : `<div class="mv-hero empty"><span class="mv-bg"></span><div class="mv-who"><i class="mv-ret"></i><i class="mv-ring"></i><span class="mv-pic"><span class="mv-ini" style="background:linear-gradient(135deg,#ffb21e,#ff2d55)">👑</span></span></div><div class="mv-txt"><span class="mv-tag"><b>MVP</b></span><b class="nm">¡Sé el primero en aparecer aquí!</b></div></div>`;
+      ? `<div class="mv-hero" data-id="${esc(a.user)}" style="--i:0"><span class="mv-bg"></span><div class="mv-who orb"><i class="mv-ret"></i><i class="mv-ring"></i><span class="mv-pic">${faceHtml(a, 'mv-ini')}</span><span class="mv-crown">👑</span></div><div class="mv-txt"><span class="mv-tag"><b>${TX('mvp')}</b></span><b class="nm">${nm(a)}</b><div class="v">${cntI(a)}</div>${more[0] && TX('gap') ? `<div class="mv-gap">${TX('gap', { nombre: nm(more[0]), falta: `<b class="gapv">${fmt(Math.max(0, a.value - more[0].value))}</b> ${icon}` })}</div>` : ''}</div></div>`
+      : `<div class="mv-hero empty"><span class="mv-bg"></span><div class="mv-who"><i class="mv-ret"></i><i class="mv-ring"></i><span class="mv-pic"><span class="mv-ini" style="background:linear-gradient(135deg,#ffb21e,#ff2d55)">👑</span></span></div><div class="mv-txt"><span class="mv-tag"><b>${TX('mvp')}</b></span><b class="nm">${TX('empty')}</b></div></div>`;
     const list = more.map((u, i) => `<li data-id="${esc(u.user)}" style="--i:${i + 1}"><span class="pos">${i + 2}</span><span class="mv-av orb">${faceHtml(u, 'mv-ini')}</span><span class="mid"><span class="nm shadow">${nm(u)}</span><span class="bar"><i data-bar="${esc(u.user)}" style="width:${pct(u.value, a.value)}%"></i></span></span><span class="v">${cntI(u)}</span></li>`).join('');
     root.innerHTML = `<div class="box"><h1 class="tx-title">${esc(s.title)}</h1>${hero}${list ? `<ol>${list}</ol>` : ''}</div>`;
   } else if (s.style === 'podio') {
@@ -386,13 +389,13 @@ function build(s, rows) {
     const a = rows[0];
     root.innerHTML = a
       ? `<div class="box" data-id="${esc(a.user)}"><div class="who"><span class="crown">👑</span>${av(a)}</div><div><small class="tx-title">${esc(s.title)}</small><b class="shadow">${nm(a)}</b><div class="v">${cnt(a)}</div>${rows[1] ? `<div class="next">Le sigue ${nm(rows[1])} con ${plain(rows[1])}</div>` : ''}</div></div>`
-      : `<div class="box"><div><small class="tx-title">${esc(s.title)}</small><b>¿Quién será el primero?</b></div></div>`;
+      : `<div class="box"><div><small class="tx-title">${esc(s.title)}</small><b>${TX('wait')}</b></div></div>`;
   } else if (s.style === 'bolitas') {
     const list = rows.map((u, i) => `<li data-id="${esc(u.user)}" style="--i:${i}"><div class="orb"><span class="ring"></span><div class="pic">${av(u)}</div><span class="pos">${i + 1}</span>${i === 0 ? '<span class="crown">👑</span>' : ''}</div><div class="lbl"><b class="nm shadow">${nm(u)}</b><span class="v shadow">${cnt(u)}</span></div></li>`).join('');
     root.innerHTML = `<div class="box"><h1 class="shadow tx-title">${esc(s.title)}</h1>${list ? `<ol>${list}</ol>` : empty}</div>`;
   } else if (s.style === 'cinta') {
     const items = rows.map((u, i) => `<span class="it" style="--i:${i}">${i === 0 ? '👑' : `${i + 1}.`} ${av(u)} ${nm(u)} <em>${plain(u)} ${icon}</em></span>`).join('');
-    const content = items || '<span class="it">¡Sé el primero en aparecer aquí!</span>';
+    const content = items || `<span class="it">${TX('empty')}</span>`;
     root.style.setProperty('--w', ancho() + 'px');
     root.innerHTML = `<div class="box"><div class="tag">${esc(s.title)}</div><div class="track"><div class="run">${content}${content}</div></div></div>`;
     const run = root.querySelector('.run');
@@ -412,17 +415,17 @@ function buildMvpk(s, rows) {
   const cntI = (u) => `<span class="tx-value"><span class="cnt" data-k="${esc(u.user)}">${fmt(u.value)}</span><span class="ic">${icon}</span></span>`;
   const rk = (i) => (i < 3 ? `rk${i + 1}` : 'rkn');
   const who = (u, i) => `<div class="mv-who orb"><i class="mv-ret"></i><i class="mv-ring"></i><span class="mv-pic">${faceHtml(u, 'mv-ini')}</span>${i === 0 ? '<span class="mv-crown">👑</span>' : ''}</div>`;
-  const tag = (i) => `<span class="mv-tag"><b>${i === 0 ? 'MVP' : `#${i + 1}`}</b></span>`;
+  const tag = (i) => `<span class="mv-tag"><b>${i === 0 ? TX('mvp') : `#${i + 1}`}</b></span>`;
   const [a] = rows;
-  const gap = a && rows[1] ? `<div class="mv-gap">${nm(rows[1])} está a <b class="gapv">${fmt(Math.max(0, a.value - rows[1].value))}</b> ${icon}</div>` : '';
+  const gap = a && rows[1] && TX('gap') ? `<div class="mv-gap">${TX('gap', { nombre: nm(rows[1]), falta: `<b class="gapv">${fmt(Math.max(0, a.value - rows[1].value))}</b> ${icon}` })}</div>` : '';
   const bar = (u) => `<span class="bar"><i data-bar="${esc(u.user)}" style="width:${pct(u.value, a.value)}%"></i></span>`;
   const row = (u, i) => `<li class="${rk(i)}" data-id="${esc(u.user)}" style="--i:${i}"><span class="pos">${i + 1}</span><span class="mv-av orb">${faceHtml(u, 'mv-ini')}</span><span class="mid"><span class="nm">${nm(u)}</span>${bar(u)}</span><span class="v">${cntI(u)}</span></li>`;
   const title = `<h1 class="tx-title">${esc(s.title)}</h1>`;
-  const emptyHero = (cls, head = tag(0)) => `<div class="mk-card rk1 ${cls} mk-empty"><span class="mv-bg"></span><div class="mv-who"><i class="mv-ret"></i><i class="mv-ring"></i><span class="mv-pic"><span class="mv-ini" style="background:linear-gradient(135deg,#ffb21e,#ff2d55)">👑</span></span></div><div class="mk-txt">${head}<b class="nm">¡Sé el primero en aparecer aquí!</b></div></div>`;
+  const emptyHero = (cls, head = tag(0)) => `<div class="mk-card rk1 ${cls} mk-empty"><span class="mv-bg"></span><div class="mv-who"><i class="mv-ret"></i><i class="mv-ring"></i><span class="mv-pic"><span class="mv-ini" style="background:linear-gradient(135deg,#ffb21e,#ff2d55)">👑</span></span></div><div class="mk-txt">${head}<b class="nm">${TX('empty')}</b></div></div>`;
   if (s.style === 'mvp-podio') {
     const card = (u, i) => u
       ? `<div class="mk-card ${rk(i)}" data-id="${esc(u.user)}" style="--i:${i}"><span class="mv-bg"></span>${who(u, i)}${tag(i)}<b class="nm">${nm(u)}</b><div class="v">${cntI(u)}</div></div>`
-      : `<div class="mk-card ${rk(i)} mk-slot"><div class="mv-who"><i class="mv-ret"></i><span class="mv-pic"><span class="mv-ini">?</span></span></div>${tag(i)}<b class="nm">${i === 0 ? '¿Quién será?' : '—'}</b></div>`;
+      : `<div class="mk-card ${rk(i)} mk-slot"><div class="mv-who"><i class="mv-ret"></i><span class="mv-pic"><span class="mv-ini">?</span></span></div>${tag(i)}<b class="nm">${i === 0 ? TX('slot') : '—'}</b></div>`;
     const rest = rows.slice(3).map((u, i) => row(u, i + 3)).join('');
     root.innerHTML = `<div class="box">${title}<div class="mp-stand">${card(rows[1], 1)}${card(rows[0], 0)}${card(rows[2], 2)}</div>${rest ? `<ol>${rest}</ol>` : ''}</div>`;
   } else if (s.style === 'mvp-barra') {

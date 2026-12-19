@@ -209,6 +209,7 @@
 <script src="/gifts.js"></script>
 <script src="/faces.js"></script>
 <script src="/text-style.js"></script>
+<script src="/texts.js"></script>
 <script src="/fx.js"></script>
 <script>
 const P = new URLSearchParams(location.search);
@@ -217,7 +218,7 @@ const KICK = /kick/i.test(P.get('plataforma') || '');
 const stage = document.getElementById('stage');
 const root = document.getElementById('root');
 const STYLES = ['leyenda', 'tarjeta', 'banner', 'trofeo', 'neon', 'minimal', 'burbuja', 'circulo', 'cuadro'];
-let cfg = { style: 'leyenda', title: 'Regalo más caro del stream', showTitle: true, bg: true, swap: 4, anim: { on: true, idle: 'brillo', change: 'pop', intensity: 'normal', counters: true } };
+let cfg = { texts: {}, style: 'leyenda', title: 'Regalo más caro del stream', showTitle: true, bg: true, swap: 4, anim: { on: true, idle: 'brillo', change: 'pop', intensity: 'normal', counters: true } };
 let record = null;
 let demoGift = null; // regalo de prueba del botón "Probar animación"
 const DEMO_GIFTS = [
@@ -228,6 +229,8 @@ let lastKey = '';
 const DEMO = { user: 'elpana77', name: 'ElPana_77', avatar: demoFace(2), gift: 'León', image: '', diamonds: 29999, count: 1, total: 29999, ts: Date.now() };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Textos que el usuario puede cambiar en el panel.
+const TX = (id, vars) => ovText(cfg.texts, 'topGift', id, vars);
 const full = (n) => Number(n).toLocaleString('es-MX');
 
 function settings() {
@@ -260,7 +263,7 @@ function render(isRecord = false) {
   const val = g ? `<span class="tx-value"><span class="cnt">${full(g.diamonds)}</span> ${g.unit === 'kicks' ? '<span class="kc">K</span>' : '💎'}</span>` : '';
   const nm = g ? `<span class="tx-name">${esc(g.name)}</span>` : '';
   const T = esc(s.title);
-  const badge = '<span class="badge">¡Nuevo récord!</span>';
+  const badge = TX('record') ? `<span class="badge">${TX('record')}</span>` : '';
   // Leyenda: la rareza va según cuántos diamantes (o Kicks) vale el regalo.
   const rar = g ? (g.diamonds >= 10000 ? 3 : g.diamonds >= 1000 ? 2 : g.diamonds >= 100 ? 1 : 0) : 2;
   const PLATE = ['¡REGALO!', '¡ÉPICO!', '¡LEGENDARIO!', '¡MÍTICO!'];
@@ -292,9 +295,9 @@ function render(isRecord = false) {
     trofeo: `<div class="card">${badge}<div class="crown">👑</div><div class="t tx-title">${T}</div><div class="gimg float">${img}</div><div class="n sh">${gift}</div><div class="v">${val}</div><div class="f sh">${av}${nm}</div></div>`,
     neon: `<div class="card">${badge}<div class="gimg float">${img}</div><div><div class="t tx-title">${T}</div><div class="n">${gift}</div><div class="v">${val}</div><div class="f">${av}${nm}</div></div></div>`,
     minimal: `<div class="card">${badge}<div class="gimg">${img}</div><div><div class="t tx-title">${T}</div><div class="n">${gift} <span>${val}</span></div><div class="f">de ${nm}</div></div></div>`,
-    leyenda: `<div class="card r${rar}">${badge}<span class="lg-bg"></span><div class="t tx-title">${T}</div><div class="lg-who"><i class="lg-ret"></i><i class="lg-ring"></i><span class="lg-pic">${faceHtml(g, 'lg-ini')}</span><span class="lg-crown">👑</span><span class="lg-st">${img}</span><span class="lg-plate"><b>${PLATE[rar]}</b></span></div><div class="lg-txt"><div class="n">${nm}</div><div class="lg-gift">mandó ${g.unit === 'kicks' ? '' : `<span class="gi3">${img}</span>`}${gift}</div><div class="v"><span class="tx-value"><span class="dia">${coin}</span><span class="cnt">${full(g.diamonds)}</span></span></div></div></div>`,
+    leyenda: `<div class="card r${rar}">${badge}<span class="lg-bg"></span><div class="t tx-title">${T}</div><div class="lg-who"><i class="lg-ret"></i><i class="lg-ring"></i><span class="lg-pic">${faceHtml(g, 'lg-ini')}</span><span class="lg-crown">👑</span><span class="lg-st">${img}</span><span class="lg-plate"><b>${PLATE[rar]}</b></span></div><div class="lg-txt"><div class="n">${nm}</div><div class="lg-gift">${TX('sent')} ${g.unit === 'kicks' ? '' : `<span class="gi3">${img}</span>`}${gift}</div><div class="v"><span class="tx-value"><span class="dia">${coin}</span><span class="cnt">${full(g.diamonds)}</span></span></div></div></div>`,
     circulo: `<div class="t tx-title">${T}</div><div class="card ${side === 'regalo' ? 'flipped' : ''}">${badge}<div class="faces"><div class="face front">${face(g)}</div><div class="face back"><div class="gimg float">${img}</div></div></div></div><div class="info"><div class="n sh">${nm}</div><div class="v sh">${gift} · <b>${val}</b></div></div>`,
-    burbuja: `<div class="card">${badge}<div class="who">${av}<div class="gimg">${img}</div></div><div><div class="t sh tx-title">${T}</div><div class="n sh">${nm}</div><div class="v sh">mandó ${gift} · <b>${val}</b></div></div></div>`,
+    burbuja: `<div class="card">${badge}<div class="who">${av}<div class="gimg">${img}</div></div><div><div class="t sh tx-title">${T}</div><div class="n sh">${nm}</div><div class="v sh">${TX('sent')} ${gift} · <b>${val}</b></div></div></div>`,
   }[s.style === 'cuadro' ? 'circulo' : s.style];
   root.innerHTML = `<div class="fxw">${noTitle(html)}</div>`;
 

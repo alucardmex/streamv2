@@ -430,6 +430,14 @@
   .tx-px input::-webkit-inner-spin-button { -webkit-appearance: none; }
   .tx-px span { padding-right: 10px; color: var(--muted); font-size: 13px; }
   .tx-part.title { border: 1px solid rgba(255,255,255,.08); }
+  .ovt { display: grid; gap: 8px; }
+  .ovt-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
+  .ovt-row > span { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  .ovt-row .btn:disabled { opacity: .35; cursor: default; }
+  .ovt-row input { min-width: 0; }
+  .ovt-row input.custom { border-color: var(--gift); }
+  .ovt-row .btn.sm { padding: 6px 9px; }
+  .ovt .hint { margin: 0; }
   .tx-row select { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; font-size: 15px; min-width: 170px; width: auto; }
   .tx-row input[type=range] { width: 130px; }
   .tx-row .pct { font-size: 12.5px; color: var(--muted); min-width: 42px; }
@@ -1337,6 +1345,9 @@
           <div class="fields">
             <label class="field">Título <input type="text" data-key="overlays.tree.title" placeholder="Escribe un título" maxlength="60"></label>
             <label class="field">Meta de diamantes para llenarlo <input type="number" min="10" max="100000000" data-key="overlays.tree.goal"></label>
+            <label class="field"><span class="field-head">Tamaño de las fotos en el árbol <span class="val" id="v-tr-photo"></span></span><input type="range" min="40" max="250" step="5" data-key="overlays.tree.photoSize" aria-label="Tamaño de las fotos en el árbol"></label>
+            <label class="field"><span class="field-head">Tamaño de los regalos del piso <span class="val" id="v-tr-floor"></span></span><input type="range" min="40" max="250" step="5" data-key="overlays.tree.floorSize" aria-label="Tamaño de los regalos del piso"></label>
+            <label class="field"><span class="field-head">Tamaño de la imagen del regalo junto a la foto <span class="val" id="v-tr-gift"></span></span><input type="range" min="30" max="200" step="5" data-key="overlays.tree.giftSize" aria-label="Tamaño de la imagen del regalo"></label>
           </div>
           <div class="switches">
             <label class="switch"><input type="checkbox" data-key="overlays.tree.showBar"><span class="track"></span>Barra de avance</label>
@@ -1700,6 +1711,7 @@
 <script src="/alert-sounds.js"></script>
 <script src="/scene-types.js"></script>
 <script src="/text-style.js"></script>
+<script src="/texts.js"></script>
 <script>
 const socket = io();
 const $ = (s) => document.querySelector(s);
@@ -1781,6 +1793,8 @@ function updateLabels() {
   $('#v-delay').textContent = dl ? `${String(dl).replace('.', ',')} s` : 'Sin pausa';
   renderDock();
   // El campo del título se apaga si el título está oculto.
+  const trv = settings.overlays?.tree || {};
+  [['#v-tr-photo', trv.photoSize], ['#v-tr-floor', trv.floorSize], ['#v-tr-gift', trv.giftSize]].forEach(([sel, v]) => { if ($(sel)) $(sel).textContent = `${Number(v) || 100}%`; });
   for (const k of ['topGift', 'likes', 'gifts', 'tree', 'followers']) {
     const i = $(`[data-key="overlays.${k}.title"]`);
     if (i && settings.overlays?.[k]) i.disabled = settings.overlays[k].showTitle === false;
@@ -3020,13 +3034,16 @@ const TX_PARTS = {
   topGift: [['name', 'Nombre de quien lo mandó'], ['gift', 'Nombre del regalo'], ['value', 'Diamantes']],
   likes: [['name', 'Nombres'], ['value', 'Cantidad de taps']],
   gifts: [['name', 'Nombres'], ['value', 'Cantidad de diamantes']],
+  tree: [['name', 'Nombres (de quien dona y el más generoso)'], ['value', 'Números y diamantes'], ['msg', 'Mensajes (lo que falta, árbol completo…)']],
+  followers: [['value', 'Número de seguidores'], ['msg', 'Mensajes (meta, lo que falta…)'], ['name', 'Quién te siguió']],
 };
 let txFontsLoaded = false;
 let txLocal = null, txLocalTimer = null;
 function txSave(now) {
   clearTimeout(saveTimer);
   clearTimeout(txLocalTimer);
-  txLocal = Object.fromEntries(Object.keys(TX_PARTS).map((k) => [k, settings.overlays[k].text]));
+  txLocal = Object.fromEntries([...new Set([...Object.keys(TX_PARTS), ...Object.keys(globalThis.OV_TEXTS || {})])]
+    .filter((k) => settings.overlays[k]).map((k) => [k, { text: settings.overlays[k].text, texts: settings.overlays[k].texts }]));
   txLocalTimer = setTimeout(() => { txLocal = null; }, now ? 1500 : 2000);
   if (now) socket.emit('saveSettings', settings);
   else saveTimer = setTimeout(() => socket.emit('saveSettings', settings), 350);
@@ -3109,9 +3126,9 @@ function renderTextCtl(st, key) {
   // En el panel se cargan las tipografías para verlas en la lista.
   if (!txFontsLoaded) { txFontsLoaded = true; TEXT_FONTS.forEach(([, fam]) => loadTextFont(fam)); }
   if (box.contains(document.activeElement)) return; // no redibujar mientras lo estás moviendo
-  if (!TX_PARTS[key]) { box.innerHTML = `<h3>Texto</h3>` + titleCtl(key); return; }
+  if (!TX_PARTS[key]) { box.innerHTML = `<h3>Texto</h3>` + titleCtl(key) + ovtCtl(key); return; }
   const text = (settings.overlays[key].text ||= {});
-  box.innerHTML = `<h3>Texto</h3>` + titleCtl(key) + TX_PARTS[key].map(([part, label]) => {
+  box.innerHTML = `<h3>Texto</h3>` + titleCtl(key) + ovtCtl(key) + TX_PARTS[key].map(([part, label]) => {
     const t = (text[part] ||= { font: '', size: 1, color: '' });
     const id = `${key}:${part}`;
     return `<div class="tx-part"><b>${label}</b>
@@ -3125,6 +3142,43 @@ function renderTextCtl(st, key) {
       </div></div>`;
   }).join('');
 }
+// Lo que dicen los textos fijos del overlay: se cambian aquí. Vacío = no se muestra; ↺ = el de siempre.
+function ovtCtl(key) {
+  const list = globalThis.OV_TEXTS?.[key];
+  if (!list) return '';
+  const t = (settings.overlays[key].texts ||= {});
+  const marks = [...new Set(list.flatMap((x) => x[3] || []))];
+  return `<div class="tx-part ovt"><b>Lo que dice cada texto</b>
+    ${list.map(([id, label, def]) => {
+      const v = typeof t[id] === 'string' ? t[id] : def;
+      return `<label class="ovt-row"><span>${esc(label)}</span><input type="text" maxlength="140" value="${esc(v)}" placeholder="Vacío: no se muestra" data-ovt="${key}:${id}" class="${typeof t[id] === 'string' ? 'custom' : ''}">
+        <button type="button" class="btn sm quiet" data-ovtreset="${key}:${id}" title="Regresar al texto de siempre" aria-label="Regresar ${esc(label)} al texto de siempre" ${typeof t[id] === 'string' ? '' : 'disabled'}>↺</button></label>`;
+    }).join('')}
+    ${marks.length ? `<p class="hint">Puedes usar ${marks.map((m) => `<code>{${m}}</code>`).join(' ')}: se cambian por el dato real (por ejemplo <code>{nombre}</code> por el nombre de quien dona).</p>` : ''}</div>`;
+}
+document.addEventListener('input', (e) => {
+  const el = e.target.closest('[data-ovt]');
+  if (!el) return;
+  const [key, id] = el.dataset.ovt.split(':');
+  const def = globalThis.OV_TEXTS[key].find((x) => x[0] === id)[2];
+  const t = (settings.overlays[key].texts ||= {});
+  t[id] = el.value === def ? null : el.value;
+  el.classList.toggle('custom', t[id] !== null);
+  const rb = el.parentElement.querySelector('[data-ovtreset]');
+  if (rb) rb.disabled = t[id] === null;
+  txSave();
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ovtreset]');
+  if (!b) return;
+  const [key, id] = b.dataset.ovtreset.split(':');
+  settings.overlays[key].texts[id] = null;
+  const inp = b.parentElement.querySelector('[data-ovt]');
+  inp.value = globalThis.OV_TEXTS[key].find((x) => x[0] === id)[2];
+  inp.classList.remove('custom');
+  b.disabled = true;
+  txSave(true);
+});
 function txTarget(el) {
   const [key, part, prop] = el.dataset.tx.split(':');
   const t = ((settings.overlays[key].text ||= {})[part] ||= { font: '', size: 1, color: '' });
@@ -3151,7 +3205,7 @@ document.addEventListener('click', (e) => {
   txSave(true);
 });
 socket.on('config', () => {
-  if (txLocal) for (const [k, v] of Object.entries(txLocal)) settings.overlays[k].text = v;
+  if (txLocal) for (const [k, v] of Object.entries(txLocal)) { if (v.text) settings.overlays[k].text = v.text; if (v.texts) settings.overlays[k].texts = v.texts; }
 });
 
 // ---------------------------------------------------------------- camino a Conquistador

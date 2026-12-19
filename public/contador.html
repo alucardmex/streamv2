@@ -60,13 +60,14 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/fx.js"></script>
 <script src="/text-style.js"></script>
+<script src="/texts.js"></script>
 <script src="/gifts.js"></script>
 <script>
 const P = new URLSearchParams(location.search);
 const STYLES = ['digital', 'barra', 'compacto'];
 const root = document.getElementById('root');
 const stage = document.getElementById('stage');
-let cfg = { style: 'digital', title: 'Tiempo restante', showTitle: true, bg: true, showAdds: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal' } };
+let cfg = { texts: {}, style: 'digital', title: 'Tiempo restante', showTitle: true, bg: true, showAdds: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal' } };
 let st = { running: false, remaining: 0, endsAt: 0, start: 3600000, max: 0 };
 let built = '';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -116,9 +117,9 @@ function tick() {
   const ms = remaining();
   const time = root.querySelector('.time');
   if (!time) return;
-  time.textContent = ms <= 0 ? '¡TIEMPO!' : fmtTime(ms);
+  time.textContent = ms <= 0 ? ovTextPlain(cfg.texts, 'timer', 'over') : fmtTime(ms);
   const state = root.querySelector('.state');
-  if (state) state.textContent = ms <= 0 ? 'Se acabó el tiempo' : st.running ? '' : 'En pausa';
+  if (state) state.textContent = ms <= 0 ? ovTextPlain(cfg.texts, 'timer', 'overSub') : st.running ? '' : ovTextPlain(cfg.texts, 'timer', 'paused');
   root.classList.toggle('low', st.running && ms > 0 && ms <= 60000);
   root.classList.toggle('ended', ms <= 0);
   const fill = root.querySelector('.fill');

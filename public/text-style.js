@@ -40,7 +40,7 @@ window.TEXT_FONTS = [
     document.head.appendChild(l);
   };
 
-  const PARTS = ['name', 'gift', 'value'];
+  const PARTS = ['name', 'gift', 'value', 'msg'];
   const css = PARTS.map((p) => `
     .tx-${p} { font-size: calc(1em * var(--tx-${p}-size, 1)); }
     body.tx-${p}-f .tx-${p}, body.tx-${p}-f .tx-${p} * { font-family: var(--tx-${p}-font), sans-serif !important; }

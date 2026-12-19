@@ -1,10 +1,8 @@
-**Árbol de regalos nuevo: con la foto de quien dona 🎄📸**
+**Árbol de regalos a tu medida, y todos los textos editables ✏️**
 
-- El pino ya **no gira**: está quieto, de frente
-- **Cada regalo cuelga con la foto de quien lo mandó** y la imagen del regalo. Entre más diamantes, más grande, y el aro cambia de color (rosa 100+, dorado 1,000+, morado 10,000+)
-- Los regalos de **menos de 30 💎 quedan en el piso**, debajo del pino
-- **Más visible para que se animen a donar:** quien manda 30 💎 o más sale en grande arriba del árbol con su nombre y "+💎", y luego baja a su lugar
-- Abajo dice cuánto falta para prender la estrella y quién es el **👑 Más generoso** del árbol
-- Si mandan varios del mismo regalo, es uno solo con "×10"
+- **Tamaño de las fotos y regalos del árbol:** tres barras nuevas en Overlays → Árbol de regalos: fotos en el árbol, regalos del piso e imagen del regalo junto a la foto (de 40% a 250%)
+- **Los regalos caen desde arriba** del árbol hasta su lugar, con estela de chispas, y rebotan al llegar. Los chiquitos atraviesan el árbol hasta el piso
+- **Todos los textos se pueden cambiar:** en cada overlay, en Texto → **Lo que dice cada texto**, cambias lo que dice cada letrero ("Faltan… para prender la estrella", "¡ÁRBOL COMPLETO!", "MVP", "¡Nuevo récord!", "Winner winner chicken dinner", "¡TIEMPO!"…). Vacío = no se muestra; ↺ = el de siempre
+- En el Árbol y en Seguidores ahora también eliges tipografía, tamaño y color de los nombres, los números y los mensajes
 
-**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.32.0 lista", toca **Actualizar**. El árbol ahora es más alto: en OBS ponle 450 × 780.
+**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.33.0 lista", toca **Actualizar**.

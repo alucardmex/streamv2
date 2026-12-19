@@ -73,15 +73,18 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/fx.js"></script>
 <script src="/text-style.js"></script>
+<script src="/texts.js"></script>
 <script>
 const P = new URLSearchParams(location.search);
 const STYLES = ['marcador', 'pollo', 'compacto'];
 const root = document.getElementById('root');
 const stage = document.getElementById('stage');
-let cfg = { style: 'marcador', title: 'Partidas de hoy', showTitle: true, bg: true, winLabel: 'Pollos', lossLabel: 'Derrotas', showStreak: true, showRate: true, goal: 0, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal' } };
+let cfg = { texts: {}, style: 'marcador', title: 'Partidas de hoy', showTitle: true, bg: true, winLabel: 'Pollos', lossLabel: 'Derrotas', showStreak: true, showRate: true, goal: 0, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal' } };
 let m = { wins: 0, losses: 0, streak: 0 };
 let demo = null;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Textos que el usuario puede cambiar en el panel.
+const TX = (id, vars) => ovText(cfg.texts, 'matches', id, vars);
 
 function settings() {
   const s = { ...cfg };
@@ -112,8 +115,8 @@ function render() {
   if (s.style === 'pollo') {
     root.innerHTML = `<div class="box">${s.title ? `<div class="t tx-title">${esc(s.title)}</div>` : ''}
       <div class="big"><span class="chick">🍗</span>${v('wins')}${goal ? `<span class="goal">/${goal}</span>` : ''}</div>
-      <div class="wwcd">Winner winner chicken dinner</div>
-      <div class="meta"><div><span>${L}</span> <b class="num" data-c="losses"></b></div>${s.showStreak ? `<div><span>Racha</span> <b class="num" data-c="streak"></b></div>` : ''}${s.showRate ? `<div><span>Win</span> <b class="num">${rate}%</b></div>` : ''}</div></div>`;
+      ${TX('wwcd') ? `<div class="wwcd">${TX('wwcd')}</div>` : ''}
+      <div class="meta"><div><span>${L}</span> <b class="num" data-c="losses"></b></div>${s.showStreak ? `<div><span>${TX('streak')}</span> <b class="num" data-c="streak"></b></div>` : ''}${s.showRate ? `<div><span>${TX('rate')}</span> <b class="num">${rate}%</b></div>` : ''}</div></div>`;
   } else if (s.style === 'compacto') {
     root.innerHTML = `<div class="box">${s.title ? `<span class="t">${esc(s.title)}</span>` : ''}<span class="it win"><span class="e">🍗</span>${v('wins')}${goal ? `<span style="opacity:.6">/${goal}</span>` : ''}</span><span class="it loss"><span class="e">💀</span>${v('losses')}</span>${s.showStreak && d.streak > 1 ? `<span class="it"><span class="e">🔥</span>${v('streak')}</span>` : ''}</div>`;
   } else {
@@ -121,8 +124,8 @@ function render() {
     root.innerHTML = `<div class="box">${s.title ? `<div class="t tx-title">${esc(s.title)}</div>` : ''}<div class="row">
       ${cell('win', '🍗', W, `${v('wins')}${goal ? `<span class="val" style="font-size:30px;opacity:.6">/${goal}</span>` : ''}`)}
       ${cell('loss', '💀', L, v('losses'))}
-      ${s.showStreak ? cell('streak', '🔥', 'Racha', v('streak')) : ''}
-      ${s.showRate ? cell('rate', '🎯', 'Win', `<span class="val num">${rate}%</span>`) : ''}</div></div>`;
+      ${s.showStreak ? cell('streak', '🔥', TX('streak'), v('streak')) : ''}
+      ${s.showRate ? cell('rate', '🎯', TX('rate'), `<span class="val num">${rate}%</span>`) : ''}</div></div>`;
   }
   root.querySelectorAll('[data-c]').forEach((el) => FX.count(el, el.dataset.c, d[el.dataset.c] || 0, (n) => String(n)));
   FX.decorate(root.querySelector('.box'));
