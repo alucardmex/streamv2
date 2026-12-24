@@ -184,6 +184,20 @@ const DEFAULT_CONFIG = {
         text: { name: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' }, msg: { font: '', size: 1, color: '' } },
         anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
       },
+      // Frasco de diamantes 3D: meta de diamantes del live.
+      jar: {
+        titleStyle: { px: 0, color: '', font: '' },
+        style: 'gemas', title: '💎 Meta de diamantes', showTitle: true, bg: true, goal: 10000, showLast: true,
+        text: { name: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' }, msg: { font: '', size: 1, color: '' } },
+        anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
+      },
+      // Corazón de taps 3D: se llena con los taps del live; al llenarse sube de nivel.
+      heart: {
+        titleStyle: { px: 0, color: '', font: '' },
+        style: 'rojo', title: '❤️ Meta de taps', showTitle: true, bg: true, goal: 10000, showTop: true,
+        text: { name: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' }, msg: { font: '', size: 1, color: '' } },
+        anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
+      },
       // Seguidores de tu cuenta de TikTok, con meta.
       followers: {
         titleStyle: { px: 0, color: '', font: '' },
@@ -323,7 +337,7 @@ function cleanCustom(list) {
 
 // Sonidos de las alertas: solo sonidos incluidos o archivos de audio que subiste.
 const SOUND_PRESETS = ['campana', 'moneda', 'fanfarria', 'arcade', 'laser', 'tambores', 'explosion', 'magia', 'latido', 'burbuja', 'villancico', 'cascabeles', 'ninguno'];
-const ALERT_EFFECTS = ['luz', 'explosion', 'portal', 'fuego', 'relampago', 'neon', 'navidad', 'aleatorio'];
+const ALERT_EFFECTS = ['luz', 'explosion', 'portal', 'fuego', 'relampago', 'neon', 'navidad', 'cofre3d', 'regalo3d', 'lluvia3d', 'aleatorio'];
 function cleanAlertSounds(a) {
   const def = DEFAULT_CONFIG.settings.alerts.sounds;
   const out = {};
@@ -359,11 +373,14 @@ function cleanSeason(x) {
   cleanTexts(config.settings.overlays);
   const f = config.settings.overlays.followers;
   f.goal = clampN(f.goal, 0, 1000000000, 1000);
-  f.style = pick1(f.style, ['tarjeta', 'barra', 'circulo', 'minimal'], 'tarjeta');
+  f.style = pick1(f.style, ['tarjeta', 'barra', 'circulo', 'minimal', 'medalla3d'], 'tarjeta');
+  const jr = config.settings.overlays.jar, ht = config.settings.overlays.heart;
+  jr.goal = clampN(jr.goal, 10, 1e9, 10000); jr.style = pick1(jr.style, ['gemas', 'monedas'], 'gemas');
+  ht.goal = clampN(ht.goal, 10, 1e10, 10000); ht.style = pick1(ht.style, ['rojo', 'dorado', 'neon'], 'rojo');
 }
 cleanSeason(config.settings.season);
 
-const SCENE_ITEM_TYPES = ['alertas', 'topGift', 'likes', 'gifts', 'chat', 'timer', 'matches', 'tree', 'followers', 'rank', 'kickGifts', 'kickTop', 'countdown'];
+const SCENE_ITEM_TYPES = ['alertas', 'topGift', 'likes', 'gifts', 'chat', 'timer', 'matches', 'tree', 'followers', 'jar', 'heart', 'rank', 'kickGifts', 'kickTop', 'countdown'];
 function cleanScenes(list) {
   if (!Array.isArray(list)) return [];
   return list.slice(0, 12).filter((s) => s && typeof s === 'object').map((s, i) => {

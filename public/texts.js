@@ -31,6 +31,19 @@
       ['follow', 'Seguidor nuevo', '{nombre} te sigue', ['nombre']],
       ['win', 'Letrero de meta cumplida', '¡META CUMPLIDA!'],
     ],
+    jar: [
+      ['cta', 'Lo que falta para la meta', 'Faltan {faltan} 💎 para la meta', ['faltan', 'meta', 'total']],
+      ['done', 'Cuando se cumple (abajo)', '¡Meta cumplida! Gracias 💎'],
+      ['win', 'Letrero de meta cumplida', '¡META CUMPLIDA!'],
+      ['last', 'Último regalo', '{nombre} echó {diamantes} 💎', ['nombre', 'diamantes']],
+      ['empty', 'Cuando todavía no hay regalos', 'Cada regalo llena el frasco 💎'],
+    ],
+    heart: [
+      ['cta', 'Lo que falta para la meta', 'Faltan {faltan} taps para la meta', ['faltan', 'meta', 'total']],
+      ['level', 'Nivel', 'NIVEL {n}', ['n']],
+      ['win', 'Letrero de meta cumplida', '¡META DE TAPS!'],
+      ['top', 'Quién da más taps', '👑 {nombre} va ganando', ['nombre']],
+    ],
     likes: RANK,
     gifts: RANK,
     topGift: [

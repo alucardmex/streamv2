@@ -201,6 +201,28 @@
   .nobg .circulo .t, .nobg .circulo .info { background: none; border-color: transparent; text-shadow: 0 2px 6px rgba(0,0,0,.9); }
 
   @media (prefers-reduced-motion: reduce) { body:not(.fx-on) * { animation: none !important; } body:not(.fx-on) .record .badge { opacity: 1; transform: none; } }
+  /* ---------- TROFEO 3D: copa dorada con volumen; la foto de quien lo mandó al frente ---------- */
+  .trofeo3d .card { position: relative; width: 400px; padding: 16px 16px 18px; border-radius: 26px; text-align: center; box-sizing: border-box;
+    background: radial-gradient(ellipse at 50% 35%, rgba(255,200,80,.22), transparent 62%), linear-gradient(180deg, rgba(26,20,10,.93), rgba(10,9,14,.95)); box-shadow: inset 0 0 0 2px rgba(255,214,120,.16), 0 18px 40px rgba(0,0,0,.5); }
+  .nobg .trofeo3d .card { background: none; box-shadow: none; }
+  .trofeo3d .t { font: 900 20px/1.15 'Outfit', sans-serif; letter-spacing: .3px; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .t3-space { position: relative; height: 310px; margin: 2px -16px 0; }
+  .t3-space canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .t3-ph { position: absolute; z-index: 2; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; padding: 5px; background: conic-gradient(#fff1c2, #ffc23d, #b8860b, #ffc23d, #fff1c2);
+    box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.55), 0 0 30px rgba(255,194,61,.65); }
+  .t3-ph > span { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+  .t3-ph img, .t3-ph .lg-ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .t3-ph .lg-ini { display: grid; place-items: center; font: 900 46px/1 'Outfit', sans-serif; }
+  .t3-ph .gi { position: absolute; right: -26px; bottom: -14px; width: 58px; height: 58px; display: grid; place-items: center; font-size: 42px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
+  .t3-ph .gi img { width: 100%; height: 100%; object-fit: contain; }
+  .trofeo3d .n { margin-top: -6px; font: 900 30px/1.1 'Outfit', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 3px 10px rgba(0,0,0,.7); }
+  .trofeo3d .g { margin-top: 4px; font: 700 18px/1.2 'Outfit', sans-serif; color: #f3e6c6; }
+  .trofeo3d .v { margin-top: 4px; font: 700 52px/1 'Teko', 'Impact', sans-serif; letter-spacing: 1px; color: #ffe08a; text-shadow: 0 3px 0 rgba(0,0,0,.5), 0 0 18px rgba(255,194,61,.6); }
+  .trofeo3d .badge { position: absolute; z-index: 5; top: 54px; right: 18px; padding: 7px 14px 3px; border-radius: 8px; transform: rotate(8deg); background: linear-gradient(180deg, #ff3b5c, #c01238);
+    font: 700 22px/1 'Teko', sans-serif; letter-spacing: 1px; box-shadow: 0 6px 14px rgba(0,0,0,.45); opacity: 0; }
+  .trofeo3d.record .badge { animation: t3Badge 4.5s cubic-bezier(.2,1.6,.4,1) .5s forwards; }
+  @keyframes t3Badge { 0% { opacity: 0; transform: rotate(-20deg) scale(2.4); } 12% { opacity: 1; transform: rotate(8deg) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+  .trofeo3d .empty-msg { margin-top: 6px; font: 800 20px/1.25 'Outfit', sans-serif; }
 </style>
 </head>
 <body>
@@ -217,7 +239,7 @@ const P = new URLSearchParams(location.search);
 const KICK = /kick/i.test(P.get('plataforma') || '');
 const stage = document.getElementById('stage');
 const root = document.getElementById('root');
-const STYLES = ['leyenda', 'tarjeta', 'banner', 'trofeo', 'neon', 'minimal', 'burbuja', 'circulo', 'cuadro'];
+const STYLES = ['leyenda', 'tarjeta', 'banner', 'trofeo', 'neon', 'minimal', 'burbuja', 'circulo', 'cuadro', 'trofeo3d'];
 let cfg = { texts: {}, style: 'leyenda', title: 'Regalo más caro del stream', showTitle: true, bg: true, swap: 4, anim: { on: true, idle: 'brillo', change: 'pop', intensity: 'normal', counters: true } };
 let record = null;
 let demoGift = null; // regalo de prueba del botón "Probar animación"
@@ -269,6 +291,7 @@ function render(isRecord = false) {
   const PLATE = ['¡REGALO!', '¡ÉPICO!', '¡LEGENDARIO!', '¡MÍTICO!'];
   const coin = g?.unit === 'kicks' ? '<span class="kc">K</span>' : '💎';
 
+  if (s.style === 'trofeo3d') return renderTrofeo3d(s, g, { img, gift, val, nm, T, badge, rar, coin, isRecord });
   if (!g) {
     const msg = '¡Sé el primero en mandar un regalo!';
     root.innerHTML = s.style === 'leyenda'
@@ -313,6 +336,42 @@ function render(isRecord = false) {
   if (isRecord) {
     root.classList.add('record');
     sparks(card);
+    clearTimeout(render.t);
+    render.t = setTimeout(() => root.classList.remove('record'), 6500);
+  }
+  lastKey = key;
+}
+
+// ---- Trofeo 3D: la copa es 3D (ov3d.js) y se queda; la foto, el nombre y los números son HTML encima.
+const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+let t3 = null, t3cv = null, t3pending = null;
+function renderTrofeo3d(s, g, { img, gift, val, nm, T, badge, rar, isRecord }) {
+  const key = g ? `${g.ts}-${g.user}-${g.gift}` : '';
+  const ph = g ? `<div class="t3-ph"><span>${faceHtml(g, 'lg-ini')}</span><span class="gi">${img}</span></div>` : `<div class="t3-ph"><span><span class="lg-ini" style="background:linear-gradient(135deg,#ffb21e,#ff2d55)">🎁</span></span></div>`;
+  root.innerHTML = `<div class="fxw"><div class="card">${g ? badge : ''}${T ? `<div class="t tx-title">${T}</div>` : ''}<div class="t3-space">${ph}</div>
+    ${g ? `<div class="n">${nm}</div><div class="g">${TX('sent')} ${gift}</div><div class="v">${val}</div>` : `<div class="empty-msg">¡Sé el primero en mandar un regalo!</div>`}</div></div>`;
+  const space = root.querySelector('.t3-space');
+  // el canvas 3D se reusa (no se crea uno nuevo cada vez)
+  if (!t3cv) t3cv = document.createElement('canvas');
+  space.prepend(t3cv);
+  const place = () => {
+    const at = t3 ? t3.photoAt() : [200, 140];
+    const p = root.querySelector('.t3-ph');
+    if (p) { p.style.left = `${at[0]}px`; p.style.top = `${at[1]}px`; }
+  };
+  if (HAS_3D && !t3 && !t3pending) t3pending = import('/ov3d.js').then((m) => { t3 = m.trophy(t3cv); place(); if (isRecord) t3.record(rar); }).catch((e) => console.warn('3D', e));
+  else if (t3) { t3.resize(); if (isRecord && FX.on) t3.record(rar); }
+  place();
+  const card = root.querySelector('.card');
+  FX.decorate(card);
+  if (g) {
+    if (key !== lastKey) FX.reset('diamantes');
+    FX.count(root.querySelector('.cnt'), 'diamantes', g.diamonds, full);
+    if (key !== lastKey && FX.on) FX.change(root.querySelector('.t3-ph'), 'regalo');
+  }
+  FX.sync(root);
+  if (isRecord) {
+    root.classList.add('record');
     clearTimeout(render.t);
     render.t = setTimeout(() => root.classList.remove('record'), 6500);
   }

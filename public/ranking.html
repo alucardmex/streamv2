@@ -305,6 +305,37 @@
   .fx-on .podio .crown, .fx-on .lider .crown { display: inline-block; animation: crown calc(2.6s * var(--spd)) ease-in-out infinite; }
   @keyframes crown { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(-4px * var(--amp)); } }
   @media (prefers-reduced-motion: reduce) { body:not(.fx-on) .cinta .run { animation: none; } }
+  /* ---------- PODIO 3D: bloques de oro, plata y bronce con volumen; la foto de cada quien arriba de su bloque ---------- */
+  .podio3d .box { position: relative; width: 560px; padding: 16px 14px 14px; border-radius: 26px; box-sizing: border-box;
+    background: radial-gradient(ellipse at 50% 30%, rgba(255,214,120,.16), transparent 60%), linear-gradient(180deg, rgba(22,18,34,.92), rgba(10,9,16,.94)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.07), 0 18px 40px rgba(0,0,0,.45); }
+  .nobg .podio3d .box { background: none; box-shadow: none; }
+  .podio3d h1 { margin: 0 0 2px; text-align: center; font: 900 24px/1.1 'Outfit', sans-serif; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .p3-stage { position: relative; height: 380px; }
+  .p3-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .p3-who { position: absolute; z-index: 2; width: 170px; margin-left: -85px; text-align: center; transform: translateY(-100%); }
+  .p3-who .ph { position: relative; display: block; width: var(--ps); height: var(--ps); margin: 0 auto; border-radius: 50%; padding: 4px; background: var(--rg);
+    box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.55), 0 0 26px var(--gl); }
+  .p3-who .ph > span { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+  .p3-who .ph img, .p3-who .ph .mv-ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .p3-who .ph .mv-ini { font-size: calc(var(--ps) * .42); }
+  .p3-who .crown { position: absolute; left: 50%; top: -30px; margin-left: -18px; font-size: 34px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+  .p3-who .nm { display: block; margin-top: 6px; font: 900 18px/1.1 'Outfit', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+  .p3-who .v { display: block; font: 700 28px/1 'Teko', 'Impact', sans-serif; letter-spacing: .5px; text-shadow: 0 2px 0 rgba(0,0,0,.6), 0 0 12px var(--gl); }
+  .p3-who.r0 { --ps: 96px; --rg: conic-gradient(#fff1c2, #ffc23d, #b8860b, #ffc23d, #fff1c2); --gl: rgba(255,194,61,.6); }
+  .p3-who.r1 { --ps: 74px; --rg: conic-gradient(#ffffff, #cfd8e3, #8d99a8, #cfd8e3, #ffffff); --gl: rgba(210,225,240,.45); }
+  .p3-who.r2 { --ps: 66px; --rg: conic-gradient(#ffd7b3, #d9894a, #8a4f22, #d9894a, #ffd7b3); --gl: rgba(217,137,74,.5); }
+  .p3-who.r0 .nm { font-size: 21px; } .p3-who.r0 .v { font-size: 34px; color: #ffe08a; }
+  .p3-who.empty .ph > span { display: grid; place-items: center; background: rgba(255,255,255,.08); font: 900 30px 'Outfit'; color: rgba(255,255,255,.6); }
+  .p3-num { position: absolute; z-index: 1; width: 80px; margin: 0 0 0 -40px; transform: translateY(-50%); text-align: center; pointer-events: none;
+    font: 700 64px/1 'Teko', 'Impact', sans-serif; color: rgba(255,255,255,.92); text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 14px rgba(255,255,255,.35); mix-blend-mode: overlay; }
+  .p3-num.n0 { font-size: 84px; }
+  .podio3d ol { list-style: none; margin: 6px 6px 0; padding: 0; display: grid; gap: 6px; }
+  .podio3d ol li { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 8px; border-radius: 14px; background: rgba(255,255,255,.07); }
+  .podio3d ol .pos { width: 22px; font: 700 26px/1 'Teko', sans-serif; text-align: center; color: rgba(255,255,255,.7); }
+  .podio3d ol .mv-av { position: relative; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: none; }
+  .podio3d ol .mv-av img, .podio3d ol .mv-av .mv-ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; font-size: 15px; }
+  .podio3d ol .nm { flex: 1; min-width: 0; font: 800 17px 'Outfit', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .podio3d ol .v { font: 700 24px/1 'Teko', sans-serif; }
 </style>
 </head>
 <body>
@@ -324,7 +355,7 @@ const KC = '<span class="kc">K</span>';
 const icon = KICKS ? KC : tipo === 'gifts' ? '💎' : '❤️';
 const stage = document.getElementById('stage');
 const root = document.getElementById('root');
-const STYLES = ['mvp', 'mvp-podio', 'mvp-barra', 'mvp-mini', 'mvp-columna', 'lista', 'podio', 'lider', 'compacto', 'neon', 'cinta', 'bolitas'];
+const STYLES = ['mvp', 'mvp-podio', 'mvp-barra', 'mvp-mini', 'mvp-columna', 'lista', 'podio', 'lider', 'compacto', 'neon', 'cinta', 'bolitas', 'podio3d'];
 let cfg = { texts: {}, style: 'mvp', title: tipo === 'gifts' ? '💎 Top regalos' : '❤️ Top taps', showTitle: true, top: 5, bg: true, anim: { on: true, idle: 'ola', change: 'pop', intensity: 'normal', counters: true, rankUp: true } };
 let last = null;
 let prev = new Map();   // usuario -> { value, pos } de la vez anterior
@@ -368,6 +399,10 @@ function build(s, rows) {
   const plain = (u) => `<span class="tx-value"><span class="cv" data-k="${esc(u.user)}">${fmt(u.value)}</span></span>`;
   const nm = (u) => `<span class="tx-name">${esc(u.name)}</span>`;
 
+  if (s.style === 'podio3d') {
+    buildPodio3d(s, rows, cnt, nm);
+    return;
+  }
   if (s.style.startsWith('mvp-')) {
     buildMvpk(s, rows);
   } else if (s.style === 'mvp') {
@@ -443,6 +478,39 @@ function buildMvpk(s, rows) {
   }
 }
 
+// ---- Podio 3D (los bloques se dibujan con ov3d.js; las fotos, nombres y números son HTML encima)
+let p3 = null, p3Loading = null;
+const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+function buildPodio3d(s, rows, cnt, nm) {
+  const who = (u, i) => u
+    ? `<div class="p3-who r${i}" data-id="${esc(u.user)}" data-pos="${i}">${i === 0 ? '<span class="crown">👑</span>' : ''}<span class="ph"><span>${faceHtml(u, 'mv-ini')}</span></span><span class="nm">${nm(u)}</span><span class="v">${cnt(u)}</span></div>`
+    : `<div class="p3-who r${i} empty" data-pos="${i}"><span class="ph"><span>?</span></span><span class="nm">${i === 0 ? TX('slot') : '—'}</span></div>`;
+  const rest = rows.slice(3).map((u, i) => `<li data-id="${esc(u.user)}"><span class="pos">${i + 4}</span><span class="mv-av">${faceHtml(u, 'mv-ini')}</span><span class="nm">${nm(u)}</span><span class="v">${cnt(u)}</span></li>`).join('');
+  // el canvas 3D se queda (no se vuelve a crear cada vez que cambia alguien)
+  let stageEl = root.querySelector('.p3-stage');
+  if (!stageEl || root.dataset.p3 !== s.title) {
+    root.innerHTML = `<div class="box">${s.title ? `<h1 class="tx-title">${esc(s.title)}</h1>` : ''}<div class="p3-stage"><canvas class="p3-cv"></canvas><div class="p3-lbl"></div></div><ol></ol></div>`;
+    root.dataset.p3 = s.title;
+    stageEl = root.querySelector('.p3-stage');
+    p3 = null;
+    if (HAS_3D) {
+      const cv = stageEl.querySelector('canvas');
+      p3Loading = import('/ov3d.js').then((m) => { p3 = m.podium(cv, { icon: tipo === 'gifts' || KICKS ? 'gem' : 'heart' }); placePodio3d(); }).catch((e) => console.warn('3D', e));
+    }
+  }
+  stageEl.querySelector('.p3-lbl').innerHTML = [0, 1, 2].map((i) => who(rows[i], i)).join('') + [0, 1, 2].map((i) => `<span class="p3-num n${i}" data-num="${i}">${i + 1}</span>`).join('');
+  root.querySelector('ol').innerHTML = rest;
+  placePodio3d();
+}
+// Pone cada foto arriba de su bloque y el número en la cara del bloque.
+function placePodio3d() {
+  const st = root.querySelector('.p3-stage');
+  if (!st) return;
+  // sin 3D: una fila sencilla
+  const spots = p3 ? p3.spots() : [{ top: [280, 230], face: [280, 300] }, { top: [100, 270], face: [100, 320] }, { top: [460, 290], face: [460, 330] }];
+  st.querySelectorAll('[data-pos]').forEach((el) => { const sp = spots[+el.dataset.pos]; el.style.left = `${sp.top[0]}px`; el.style.top = `${sp.top[1] - 6}px`; });
+  st.querySelectorAll('[data-num]').forEach((el) => { const sp = spots[+el.dataset.num]; el.style.left = `${sp.face[0]}px`; el.style.top = `${sp.face[1]}px`; el.hidden = !p3; });
+}
 function restart(el, cls) {
   if (!el) return;
   el.classList.remove(cls);
@@ -522,6 +590,10 @@ function render() {
     root.querySelectorAll(`.cv${sel(u.user)}`).forEach((n) => { n.textContent = fmt(u.value); });
     const n = root.querySelector(`.cnt${sel(u.user)}`);
     FX.count(n, `${tipo}:${u.user}`, u.value, fmt, oldVal.get(u.user) ?? 0);
+    if (s.style === 'podio3d' && p3 && FX.on && (changed.has(u.user) || up.has(u.user))) {
+      const pos = rows.indexOf(u);
+      if (pos < 3) p3.bump(pos, up.has(u.user));
+    }
     if (changed.has(u.user) && !entered.has(u.user)) {
       if (FX.on) {
         restart(n?.closest('.v'), 'fx-tick');

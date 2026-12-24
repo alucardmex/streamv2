@@ -67,6 +67,20 @@
   .minimal .t { font-size: 20px; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
   .minimal .goal { font-size: 20px; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
 
+  /* ---------- MEDALLA 3D: medalla dorada con volumen; da una vuelta cuando alguien te sigue ---------- */
+  .medalla3d .box { width: 460px; box-sizing: border-box; padding: 16px 22px 18px; border-radius: 24px;
+    background: radial-gradient(ellipse at 0 0, rgba(254,44,85,.22), transparent 55%), radial-gradient(ellipse at 100% 100%, rgba(37,244,238,.18), transparent 55%), linear-gradient(160deg, rgba(24,22,36,.94), rgba(10,10,16,.94));
+    border: 2px solid rgba(255,255,255,.1); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+  .medalla3d .head { display: flex; align-items: center; gap: 12px; }
+  .m3 { position: relative; flex: none; width: 128px; height: 128px; margin: -10px 0 -10px -12px; }
+  .m3 canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .m3 .ico { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; background: none; box-shadow: none; pointer-events: none; transition: opacity .2s; }
+  .m3 .ico svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+  .m3.flipping .ico { opacity: 0; }
+  .medalla3d .t { font-size: 17px; color: rgba(255,255,255,.75); text-transform: uppercase; letter-spacing: 2px; }
+  .medalla3d .num { font-size: 80px; margin-top: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.4), 0 0 18px rgba(255,194,61,.35); }
+  .medalla3d .bar { margin-top: 12px; }
+  .medalla3d .goal { margin-top: 8px; }
   /* +1 de cada seguidor nuevo */
   .new { position: absolute; z-index: 4; display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; white-space: nowrap;
     background: linear-gradient(90deg, var(--rd), #ff5c7c); font-weight: 800; font-size: 16px; box-shadow: 0 8px 20px rgba(254,44,85,.45);
@@ -95,7 +109,7 @@
 <script src="/texts.js"></script>
 <script>
 const P = new URLSearchParams(location.search);
-const STYLES = ['tarjeta', 'barra', 'circulo', 'minimal'];
+const STYLES = ['tarjeta', 'barra', 'circulo', 'minimal', 'medalla3d'];
 const root = document.getElementById('root');
 const stage = document.getElementById('stage');
 let cfg = { texts: {}, text: {}, style: 'tarjeta', title: 'Seguidores', showTitle: true, bg: true, goal: 1000, showGoal: true, showLast: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true } };
@@ -135,6 +149,7 @@ function build() {
   const bar = s.showGoal ? '<div class="bar"><i></i></div>' : '';
   const html = {
     tarjeta: `<div class="box"><div class="head"><span class="ico">${ICON}</span><div>${t}<div class="num"><span class="tx-value" data-c></span></div></div></div>${bar}${goal}</div>`,
+    medalla3d: `<div class="box"><div class="head"><span class="m3"><span class="ico">${ICON}</span></span><div>${t}<div class="num"><span class="tx-value" data-c></span></div></div></div>${bar}${goal}</div>`,
     barra: `<div class="box"><span class="ico">${ICON}</span><div class="numcol">${t}<div class="num"><span class="tx-value" data-c></span></div></div><div class="col">${bar}${goal}</div></div>`,
     circulo: `<div class="box">${t}<div class="ring"><svg viewBox="0 0 230 230"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25f4ee"/><stop offset=".5" stop-color="#8a7bff"/><stop offset="1" stop-color="#fe2c55"/></linearGradient></defs><circle class="bgc" cx="115" cy="115" r="100"/>${s.showGoal ? '<circle class="fg" cx="115" cy="115" r="100" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>' : ''}</svg>
       <div class="mid"><span class="ico">${ICON}</span><div class="num"><span class="tx-value" data-c></span></div>${s.showGoal ? '<div class="pct"><span class="tx-msg" data-pct></span></div>' : ''}</div></div>${goal}</div>`,
@@ -142,6 +157,7 @@ function build() {
   }[s.style];
   root.innerHTML = html;
   FX.decorate(root.querySelector('.box'));
+  if (s.style === 'medalla3d') mountMedal();
   }
 
 function render(evt) {
@@ -170,7 +186,27 @@ function render(evt) {
   FX.sync(root);
 }
 
+// ---- Medalla 3D (ov3d.js). El canvas se reusa aunque se redibuje la tarjeta.
+const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+let m3 = null, m3cv = null, m3pending = null;
+function mountMedal() {
+  const slot = root.querySelector('.m3');
+  if (!slot) return;
+  if (!HAS_3D) { slot.querySelector('.ico').style.cssText = 'background:linear-gradient(135deg,#25f4ee,#3a5bff 55%,#fe2c55);border-radius:50%'; return; }
+  if (!m3cv) m3cv = document.createElement('canvas');
+  slot.prepend(m3cv);
+  if (m3) m3.resize();
+  else if (!m3pending) m3pending = import('/ov3d.js').then((m) => { m3 = m.medal(m3cv, { color: 0xfe2c55 }); }).catch((e) => console.warn('3D', e));
+}
+async function medalFlip() {
+  if (!m3 || !FX.on) return;
+  const slot = root.querySelector('.m3');
+  slot?.classList.add('flipping');
+  await m3.flip();
+  slot?.classList.remove('flipping');
+}
 function showNew(u) {
+  medalFlip();
   const box = root.querySelector('.box');
   if (!box) return;
   const s = settings();

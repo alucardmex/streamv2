@@ -1009,6 +1009,9 @@
           <button type="button" role="radio" aria-checked="false" data-alef="relampago">⚡ Relámpago</button>
           <button type="button" role="radio" aria-checked="false" data-alef="neon">💡 Neón</button>
           <button type="button" role="radio" aria-checked="false" data-alef="navidad">🎁 Regalo sorpresa</button>
+          <button type="button" role="radio" aria-checked="false" data-alef="cofre3d">🧰 Cofre 3D</button>
+          <button type="button" role="radio" aria-checked="false" data-alef="regalo3d">🎀 Regalo 3D</button>
+          <button type="button" role="radio" aria-checked="false" data-alef="lluvia3d">💰 Lluvia 3D</button>
           <button type="button" role="radio" aria-checked="false" data-alef="aleatorio" class="wide">🎲 Al azar (uno distinto cada vez)</button>
         </div>
         <h3>Ver alerta de</h3>
@@ -1302,6 +1305,48 @@
         <label class="switch"><input type="checkbox" data-key="season.sounds"><span class="track"></span>Sonidos navideños en las alertas</label>
       </div>
       <p class="hint">Se aplica a todos tus overlays y alertas sin cambiar los links. En automático se quita sola después del 6 de enero.</p>
+    </section>
+
+    <section class="studio" data-ov="jar" data-path="/frasco.html">
+      <div class="st-head"><div><h2>💎 Frasco de diamantes (3D)</h2><p>Un frasco de vidrio en 3D que se llena de gemas (o monedas) con los diamantes de los regalos de este live. Quien manda un regalo sale arriba del frasco y sus gemas caen adentro. Al llegar a la meta brillan y saltan.</p></div><div class="st-link"></div></div>
+      <div class="st-body">
+        <div class="st-side">
+          <div class="styles" role="radiogroup" aria-label="Estilo de 💎 Frasco de diamantes (3D)"></div>
+          <div class="fields">
+            <label class="field">Título <input type="text" data-key="overlays.jar.title" placeholder="Escribe un título" maxlength="60"></label>
+            <label class="field">Meta de diamantes <input type="number" min="10" max="10000000000" data-key="overlays.jar.goal"></label>
+          </div>
+          <div class="switches">
+            <label class="switch"><input type="checkbox" data-key="overlays.jar.showLast"><span class="track"></span>Quién mandó el último regalo</label>
+            <label class="switch"><input type="checkbox" data-key="overlays.jar.showTitle"><span class="track"></span>Mostrar título</label>
+            <label class="switch"><input type="checkbox" data-key="overlays.jar.bg"><span class="track"></span>Con fondo</label>
+          </div>
+          <div class="st-text"></div>
+          <div class="st-anim"></div>
+        </div>
+        <div class="st-preview"><iframe title="Vista previa de 💎 Frasco de diamantes (3D)" data-src="/frasco.html?demo=1"></iframe><span class="hint">Vista previa. Si todavía no hay datos se muestra un ejemplo.</span></div>
+      </div>
+    </section>
+
+    <section class="studio" data-ov="heart" data-path="/corazon.html">
+      <div class="st-head"><div><h2>❤️ Corazón de taps (3D)</h2><p>Un corazón de vidrio en 3D que se llena con los taps del live. Al llenarse late, salen corazones y sube de nivel (empieza otra vez con la misma meta).</p></div><div class="st-link"></div></div>
+      <div class="st-body">
+        <div class="st-side">
+          <div class="styles" role="radiogroup" aria-label="Estilo de ❤️ Corazón de taps (3D)"></div>
+          <div class="fields">
+            <label class="field">Título <input type="text" data-key="overlays.heart.title" placeholder="Escribe un título" maxlength="60"></label>
+            <label class="field">Taps para llenarlo <input type="number" min="10" max="10000000000" data-key="overlays.heart.goal"></label>
+          </div>
+          <div class="switches">
+            <label class="switch"><input type="checkbox" data-key="overlays.heart.showTop"><span class="track"></span>Quién da más taps</label>
+            <label class="switch"><input type="checkbox" data-key="overlays.heart.showTitle"><span class="track"></span>Mostrar título</label>
+            <label class="switch"><input type="checkbox" data-key="overlays.heart.bg"><span class="track"></span>Con fondo</label>
+          </div>
+          <div class="st-text"></div>
+          <div class="st-anim"></div>
+        </div>
+        <div class="st-preview"><iframe title="Vista previa de ❤️ Corazón de taps (3D)" data-src="/corazon.html?demo=1"></iframe><span class="hint">Vista previa. Si todavía no hay datos se muestra un ejemplo.</span></div>
+      </div>
     </section>
 
     <section class="studio" data-ov="followers" data-path="/seguidores.html">
@@ -1795,7 +1840,7 @@ function updateLabels() {
   // El campo del título se apaga si el título está oculto.
   const trv = settings.overlays?.tree || {};
   [['#v-tr-photo', trv.photoSize], ['#v-tr-floor', trv.floorSize], ['#v-tr-gift', trv.giftSize]].forEach(([sel, v]) => { if ($(sel)) $(sel).textContent = `${Number(v) || 100}%`; });
-  for (const k of ['topGift', 'likes', 'gifts', 'tree', 'followers']) {
+  for (const k of ['topGift', 'likes', 'gifts', 'tree', 'followers', 'jar', 'heart']) {
     const i = $(`[data-key="overlays.${k}.title"]`);
     if (i && settings.overlays?.[k]) i.disabled = settings.overlays[k].showTitle === false;
   }
@@ -2979,6 +3024,7 @@ const OV_STYLES = {
     ['burbuja', 'Burbuja', 'Foto de quien lo mandó'],
     ['circulo', 'Círculo', 'Alterna foto y regalo'],
     ['cuadro', 'Cuadro', 'Alterna foto y regalo'],
+    ['trofeo3d', 'Trofeo 3D', 'Copa dorada con la foto'],
   ],
   likes: [
     ['mvp', 'MVP', 'El #1 en grande y barras'],
@@ -2993,17 +3039,20 @@ const OV_STYLES = {
     ['neon', 'Neón', 'Brillos de colores'],
     ['cinta', 'Cinta', 'Barra que se desplaza'],
     ['bolitas', 'Bolitas', 'Vertical, fotos en círculo'],
+    ['podio3d', 'Podio 3D', 'Bloques de oro, plata y bronce'],
   ],
 };
 OV_STYLES.gifts = OV_STYLES.likes;
 OV_STYLES.rank = [['completo', 'Completo', 'Insignia, puntos, camino y reloj'], ['barra', 'Barra', 'Horizontal estilo PUBG'], ['minimal', 'Minimal', 'Sin panel, solo lo esencial'], ['linea', 'Línea', 'Pastilla delgada'], ['anillo', 'Anillo', 'El avance rodea la insignia'], ['vertical', 'Vertical', 'Tarjeta angosta']];
 OV_STYLES.timer = [['digital', 'Digital', 'Números grandes'], ['barra', 'Barra', 'Con barra de tiempo'], ['compacto', 'Compacto', 'Pequeño, en una línea']];
 OV_STYLES.tree = [['pino', 'Pino', 'Verde clásico con luces de colores'], ['nevado', 'Nevado', 'Con nieve y luces frías'], ['dorado', 'Dorado', 'Elegante, luces doradas']];
-OV_STYLES.followers = [['tarjeta', 'Tarjeta', 'Número grande y barra de meta'], ['barra', 'Barra', 'Horizontal, para arriba o abajo'], ['circulo', 'Círculo', 'La meta rodea el número'], ['minimal', 'Minimal', 'Solo el número, sin caja']];
+OV_STYLES.followers = [['tarjeta', 'Tarjeta', 'Número grande y barra de meta'], ['barra', 'Barra', 'Horizontal, para arriba o abajo'], ['circulo', 'Círculo', 'La meta rodea el número'], ['minimal', 'Minimal', 'Solo el número, sin caja'], ['medalla3d', 'Medalla 3D', 'Da una vuelta con cada seguidor']];
+OV_STYLES.jar = [['gemas', 'Gemas', 'Diamantes de colores'], ['monedas', 'Monedas', 'Monedas de oro']];
+OV_STYLES.heart = [['rojo', 'Rojo', 'Corazón rojo brillante'], ['dorado', 'Dorado', 'Oro líquido'], ['neon', 'Neón', 'Celeste brillante']];
 OV_STYLES.matches = [['marcador', 'Marcador', 'Barra estilo PUBG'], ['pollo', 'Pollo', 'Tarjeta con el pollo grande'], ['compacto', 'Compacto', '🍗 y 💀 en una línea']];
 const OV_SIZE = {
-  topGift: { leyenda: '600 × 300', tarjeta: '520 × 220', banner: '640 × 120', trofeo: '320 × 480', neon: '520 × 220', minimal: '420 × 120', burbuja: '520 × 180', circulo: '340 × 400', cuadro: '340 × 400' },
-  likes: { mvp: '440 × 590', 'mvp-podio': '570 × 530', 'mvp-barra': '1040 × 190', 'mvp-mini': '430 × 200', 'mvp-columna': '290 × 610', lista: '500 × 600', podio: '480 × 420', lider: '520 × 200', compacto: '340 × 360', neon: '500 × 600', cinta: '940 × 90', bolitas: '250 × 760' },
+  topGift: { leyenda: '600 × 300', tarjeta: '520 × 220', banner: '640 × 120', trofeo: '320 × 480', neon: '520 × 220', minimal: '420 × 120', burbuja: '520 × 180', circulo: '340 × 400', cuadro: '340 × 400', trofeo3d: '430 × 560' },
+  likes: { mvp: '440 × 590', 'mvp-podio': '570 × 530', 'mvp-barra': '1040 × 190', 'mvp-mini': '430 × 200', 'mvp-columna': '290 × 610', lista: '500 × 600', podio: '480 × 420', lider: '520 × 200', compacto: '340 × 360', neon: '500 × 600', cinta: '940 × 90', bolitas: '250 × 760', podio3d: '590 × 640' },
 };
 OV_SIZE.gifts = OV_SIZE.likes;
 OV_STYLES.countdown = [['vice', 'Vice', 'Atardecer rosa, naranja y morado'], ['neon', 'Neón', 'Oscuro con luz rosa y cian'], ['minimal', 'Minimal', 'Solo el texto'], ['pastilla', 'Pastilla', 'Una línea delgada']];
@@ -3011,7 +3060,9 @@ OV_SIZE.countdown = { vice: '560 × 230', neon: '560 × 230', minimal: '480 × 1
 OV_SIZE.rank = { completo: '620 × 340', barra: '820 × 150', minimal: '460 × 200', linea: '640 × 100', anillo: '300 × 360', vertical: '270 × 420' };
 OV_SIZE.timer = { digital: '420 × 260', barra: '640 × 220', compacto: '420 × 180' };
 OV_SIZE.tree = { pino: '450 × 780', nevado: '450 × 780', dorado: '450 × 780' };
-OV_SIZE.followers = { tarjeta: '460 × 260', barra: '800 × 120', circulo: '330 × 380', minimal: '460 × 130' };
+OV_SIZE.followers = { tarjeta: '460 × 260', barra: '800 × 120', circulo: '330 × 380', minimal: '460 × 130', medalla3d: '490 × 260' };
+OV_SIZE.jar = { gemas: '450 × 640', monedas: '450 × 640' };
+OV_SIZE.heart = { rojo: '430 × 560', dorado: '430 × 560', neon: '430 × 560' };
 OV_SIZE.matches = { marcador: '720 × 180', pollo: '360 × 360', compacto: '420 × 100' };
 
 function renderStudios() {
@@ -3036,6 +3087,8 @@ const TX_PARTS = {
   gifts: [['name', 'Nombres'], ['value', 'Cantidad de diamantes']],
   tree: [['name', 'Nombres (de quien dona y el más generoso)'], ['value', 'Números y diamantes'], ['msg', 'Mensajes (lo que falta, árbol completo…)']],
   followers: [['value', 'Número de seguidores'], ['msg', 'Mensajes (meta, lo que falta…)'], ['name', 'Quién te siguió']],
+  jar: [['value', 'Números y porcentaje'], ['msg', 'Mensajes (lo que falta, meta cumplida…)'], ['name', 'Quién mandó el regalo']],
+  heart: [['value', 'Números y porcentaje'], ['msg', 'Mensajes (lo que falta, nivel…)'], ['name', 'Quién da más taps']],
 };
 let txFontsLoaded = false;
 let txLocal = null, txLocalTimer = null;
@@ -3396,6 +3449,8 @@ function scDefaultItem(type, sc) {
     rank: vertical ? [(W - t.w) / 2, 40] : [40, 40],
     tree: vertical ? [W - t.w - 20, 260] : [40, H - t.h - 40],
     followers: vertical ? [(W - t.w) / 2, 200] : [W - t.w - 40, H - t.h - 40],
+    jar: vertical ? [W - t.w - 20, 300] : [W - t.w - 40, (H - t.h) / 2],
+    heart: vertical ? [20, 300] : [40, (H - t.h) / 2],
   }[type];
   const w = vertical && type === 'alertas' ? 900 : t.w;
   return { id: type, type, on: true, x: Math.round(Math.max(0, pos[0])), y: Math.round(Math.max(0, pos[1])), w: Math.min(w, W), h: Math.min(t.h, H), scale: 1, pos: 'centro' };
@@ -4250,8 +4305,10 @@ FX_IDLE.matches = FX_IDLE.timer;
 FX_IDLE.rank = FX_IDLE.timer;
 FX_IDLE.countdown = FX_IDLE.timer;
 FX_IDLE.followers = FX_IDLE.timer;
+FX_IDLE.jar = FX_IDLE.timer;
+FX_IDLE.heart = FX_IDLE.timer;
 FX_IDLE.tree = FX_IDLE.timer.filter(([k]) => !['girar3d', 'balanceo'].includes(k));
-const FX_CHANGE_LABEL = { topGift: 'Cuando hay nuevo récord', likes: 'Cuando alguien entra o sube de puesto', gifts: 'Cuando alguien entra o sube de puesto', timer: 'Cuando se suma o resta tiempo', matches: 'Cuando sumas una partida', rank: 'Cuando cambian los puntos o el rango', countdown: 'Cuando llega a cero', tree: 'Cuando se llena el árbol', followers: 'Cuando alguien te sigue' };
+const FX_CHANGE_LABEL = { topGift: 'Cuando hay nuevo récord', likes: 'Cuando alguien entra o sube de puesto', gifts: 'Cuando alguien entra o sube de puesto', timer: 'Cuando se suma o resta tiempo', matches: 'Cuando sumas una partida', rank: 'Cuando cambian los puntos o el rango', countdown: 'Cuando llega a cero', tree: 'Cuando se llena el árbol', followers: 'Cuando alguien te sigue', jar: 'Cuando llega un regalo', heart: 'Cuando llegan taps' };
 const FX_CHANGE = [['pop', 'Pop'], ['deslizar', 'Deslizar'], ['zoom', 'Zoom'], ['voltear', 'Voltear'], ['sacudida', 'Sacudida'], ['giro3d', 'Giro 3D'], ['cubo3d', 'Cubo 3D'], ['fondo3d', 'Desde el fondo 3D']];
 const FX_INT = [['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']];
 

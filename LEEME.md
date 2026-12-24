@@ -55,8 +55,21 @@ Mientras StreamV2 esté abierto, en tu programa de streaming agrega una **Fuente
 | Chat en pantalla | `http://127.0.0.1:3939/chat.html` | 450×700 |
 | Árbol de regalos 🎄 | `http://127.0.0.1:3939/arbol.html` | 450×780 |
 | Seguidores | `http://127.0.0.1:3939/seguidores.html` | 460×260 |
+| Frasco de diamantes 3D | `http://127.0.0.1:3939/frasco.html` | 450×640 |
+| Corazón de taps 3D | `http://127.0.0.1:3939/corazon.html` | 430×560 |
 
 Usa los botones **Probar** del panel para ver cómo se ven sin estar en vivo.
+
+### 3D
+
+Las cosas 3D tienen volumen, luces, sombras y reflejos de verdad (oro, vidrio, gemas), pero **no se mueven solas**: se quedan quietas y solo se animan cuando pasa algo (llega un regalo, alguien sube de puesto, alguien te sigue). Así casi no gastan tu compu. Necesitan que OBS tenga la aceleración por hardware prendida (viene prendida); si una compu no puede dibujar 3D, esos estilos se ven en su versión plana y los efectos 3D de alertas no se ofrecen.
+
+- **Frasco de diamantes** (overlay nuevo, en **Overlays**): un frasco de vidrio que se llena de gemas de colores (o monedas de oro) con los diamantes de los regalos de este live, hasta tu **meta**. Cuando alguien manda un regalo, su foto sale arriba del frasco con "+500 💎" y caen sus gemas adentro. Al llegar a la meta brillan, saltan y sale "¡META CUMPLIDA!". Se reinicia con cada live.
+- **Corazón de taps** (overlay nuevo): un corazón de vidrio que se va llenando con los taps del live (rojo, oro líquido o neón). Con los taps salen corazoncitos; al llenarse late, explota en corazones y sube de **nivel** (empieza otra vez con la misma meta). Abajo dice cuánto falta y quién va ganando.
+- **Podio 3D** (estilo nuevo de Top taps y Top regalos): bloques de oro, plata y bronce con la foto, nombre y número de cada quien arriba de su bloque; del #4 para abajo en lista. Cuando alguien sube, su bloque brinca y le salen corazones (o gemas y monedas).
+- **Trofeo 3D** (estilo nuevo del Regalo más caro): una copa dorada con la foto de quien mandó el regalo al frente y su regalo a un lado. Con un nuevo récord la copa cae, brilla y salen monedas y gemas.
+- **Medalla 3D** (estilo nuevo de Seguidores): una medalla dorada con los colores de TikTok; cuando alguien te sigue da una vuelta y salen corazones.
+- **Efectos 3D de alertas** (Alertas → efecto, diseño Botín): **🧰 Cofre 3D** (cae un cofre, tiembla, se abre con luz dorada, salen monedas y gemas y la foto sale de adentro), **🎀 Regalo 3D** (una caja de regalo del color de la rareza, la tapa sale volando hacia la cámara con listones de confeti) y **💰 Lluvia 3D** (monedas y gemas que caen por toda la pantalla y rebotan abajo). En seguidores salen corazones, en compartidos estrellas.
 
 ### Estilos de overlay
 
@@ -176,6 +189,7 @@ Los seguidores, compartidos y subs de Kick también salen con su foto. Si alguie
 - **⚡ Relámpago:** cae un rayo sobre la foto con destello y la foto queda electrizada.
 - **💡 Neón:** se prende como letrero de neón, con parpadeo, y al final se apaga como tele vieja.
 - **🎁 Regalo sorpresa:** cae una caja de regalo, tiembla y se le vuela la tapa; de adentro sale la foto entre copos de nieve.
+- **🧰 Cofre 3D, 🎀 Regalo 3D y 💰 Lluvia 3D:** efectos con objetos 3D de verdad (ver la sección 3D).
 - **🎲 Al azar:** cada alerta con un efecto distinto.
 
 Los efectos son del diseño Botín (si eliges uno estando en Clásica, se cambia a Botín).

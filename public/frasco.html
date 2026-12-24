@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>StreamV2 · Frasco de diamantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fx.css">
+<style>
+  /* Frasco de diamantes: meta de diamantes del live. Cada regalo echa gemas (o monedas) 3D al frasco
+     y se va llenando; al llegar a la meta las gemas brillan y saltan.
+     ?estilo=gemas|monedas  ?escala=1.2  ?titulo=0  ?fondo=0  ?demo=1  ?animacion=0 */
+  html, body { margin: 0; background: transparent; overflow: hidden; color: #fff; font-family: 'Outfit', system-ui, sans-serif; }
+  .stage { display: inline-block; padding: 14px; transform-origin: top left; }
+  .box { position: relative; width: 420px; box-sizing: border-box; padding: 16px 12px 16px; border-radius: 28px;
+    background: radial-gradient(ellipse at 50% 40%, rgba(80,200,255,.16), transparent 60%), linear-gradient(180deg, rgba(14,20,38,.92), rgba(8,9,18,.94));
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.07), 0 18px 40px rgba(0,0,0,.45); }
+  .monedas .box { background: radial-gradient(ellipse at 50% 40%, rgba(255,200,80,.18), transparent 60%), linear-gradient(180deg, rgba(30,22,10,.92), rgba(12,10,8,.94)); }
+  .nobg .box { background: none; box-shadow: none; }
+  .t { margin: 0; text-align: center; font: 900 25px/1.1 'Outfit', sans-serif; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.5); }
+  .jar { position: relative; height: 430px; margin: 0 -12px; }
+  .jar canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pct { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font: 700 76px/1 'Teko', 'Impact', sans-serif; letter-spacing: 1px; pointer-events: none;
+    color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.55), 0 0 22px rgba(80,200,255,.6); }
+  .monedas .pct { text-shadow: 0 3px 0 rgba(0,0,0,.55), 0 0 22px rgba(255,194,61,.6); }
+  .info { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 2px; }
+  .num { font: 700 40px/1 'Teko', 'Impact', sans-serif; letter-spacing: .5px; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  .num small { font-size: .6em; opacity: .75; }
+  .cta { margin: 4px 12px 0; text-align: center; font-size: 17px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .cta b { color: #7fe3ff; font-size: 1.15em; }
+  .monedas .cta b, .done .cta b { color: #ffd36b; }
+  .last { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 30px; margin: 8px 10px 0; font-size: 16px; font-weight: 700; }
+  .last .face { position: relative; width: 28px; height: 28px; flex: none; border-radius: 50%; overflow: hidden; }
+  .last .face img, .last .face .ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 13px; }
+  .last .n { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .last.flash { animation: lastIn .6s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes lastIn { from { opacity: 0; transform: translateY(10px) scale(.9); } }
+  /* quien manda: su foto sale arriba del frasco unos segundos */
+  .drop { position: absolute; left: 50%; top: 14px; z-index: 4; display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 5px; border-radius: 999px; white-space: nowrap;
+    transform: translateX(-50%); background: rgba(8,8,14,.88); font-size: 17px; font-weight: 900; box-shadow: 0 8px 20px rgba(0,0,0,.5); animation: dropIn 3s cubic-bezier(.2,1.4,.4,1) forwards; }
+  .drop .face { position: relative; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px #7fe3ff; }
+  .drop .face img, .drop .face .ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 17px; }
+  .drop b { color: #7fe3ff; font-family: 'Teko', sans-serif; font-size: 26px; font-weight: 700; line-height: 1; }
+  .monedas .drop b { color: #ffd36b; }
+  @keyframes dropIn { 0% { opacity: 0; transform: translate(-50%, -14px) scale(.6); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 8px); } }
+  .win { position: absolute; left: 50%; top: 40%; z-index: 5; transform: translate(-50%, -50%); padding: 10px 22px 4px; border-radius: 16px; white-space: nowrap;
+    background: linear-gradient(180deg, #ffe08a, #ffc24b 60%, #e8941a); color: #2a1600; font: 700 40px/1 'Teko', sans-serif; letter-spacing: 2px;
+    box-shadow: 0 0 0 3px #fff, 0 0 40px rgba(255,194,75,.8); animation: winIn 4.5s cubic-bezier(.2,1.5,.4,1) forwards; }
+  @keyframes winIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-10deg); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } 18% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div id="root"></div></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/fx.js"></script>
+<script src="/text-style.js"></script>
+<script src="/faces.js"></script>
+<script src="/texts.js"></script>
+<script>
+const P = new URLSearchParams(location.search);
+const STYLES = ['gemas', 'monedas'];
+const root = document.getElementById('root');
+const stage = document.getElementById('stage');
+let cfg = { texts: {}, text: {}, style: 'gemas', title: '💎 Meta de diamantes', showTitle: true, bg: true, goal: 10000, showLast: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true } };
+let total = null, lastGift = null, demo = null, built = '';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('es-MX');
+const T = (id, vars) => ovText(cfg.texts, 'jar', id, vars);
+function settings() {
+  const s = { ...cfg };
+  if (STYLES.includes(P.get('estilo'))) s.style = P.get('estilo');
+  if (P.get('titulo') !== null) s.title = P.get('titulo') === '0' ? '' : P.get('titulo');
+  if (s.showTitle === false) s.title = '';
+  if (P.get('fondo') === '0') s.bg = false;
+  if (!STYLES.includes(s.style)) s.style = 'gemas';
+  return s;
+}
+const goalOf = () => Math.max(1, Number(cfg.goal) || 10000);
+const data = () => (demo ? demo : P.get('demo') === '1' && !total ? { total: Math.round(goalOf() * 0.62), last: { name: 'Lupita', avatar: demoFace(0), diamonds: 500 } } : { total: total || 0, last: lastGift });
+
+// ---------- 3D ----------
+const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+let K = null, st = null, jar = null, shown = 0, styleNow = '';
+const pieces = []; // las gemas (o monedas) que ya están en el frasco
+let REST = [];
+let N = 300;
+const JR = 1.15, JH = 2.7;
+// Dónde queda cada pieza: se van acomodando del fondo hacia arriba (siempre igual, para que al recargar se vea igual).
+function restPositions() {
+  let seed = 9;
+  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const cells = [];
+  for (let x = -1.05; x <= 1.06; x += 0.3) for (let z = -1.05; z <= 1.06; z += 0.3) if (Math.hypot(x, z) <= 0.95) cells.push({ x, z, h: 0.13 });
+  const out = [];
+  // se llena hasta que ya no cabe nada (eso es el 100%)
+  while (out.length < 900) {
+    let best = null;
+    for (let k = 0; k < 4; k++) { const c = cells[Math.floor(r() * cells.length)]; if (!best || c.h < best.h) best = c; }
+    if (best.h > JH - 0.3) { if (cells.every((c) => c.h > JH - 0.3)) break; continue; }
+    out.push({ x: best.x + (r() - 0.5) * 0.14, y: best.h + 0.12, z: best.z + (r() - 0.5) * 0.14, rx: r() * 6.3, ry: r() * 6.3, rz: r() * 6.3, c: r() });
+    best.h += 0.17 + r() * 0.04;
+  }
+  N = out.length;
+  return out;
+}
+async function init3d(canvas) {
+  K = await import('/kit3d.js');
+  st = new K.Stage3D(canvas, { fov: 28, z: 9 });
+  st.camera.position.set(0, 2.9, 8.6);
+  st.camera.lookAt(0, 1.3, 0);
+  jar = K.B.jar(JR, JH);
+  const sh = K.B.shadow(3.4); sh.position.y = 0.005; jar.add(sh);
+  st.scene.add(jar);
+  REST = restPositions();
+  sync(false);
+}
+const GEM_COLORS = [0x4fd8ff, 0xff4fa3, 0xb56bff, 0x2ee6a0, 0xffc23d];
+function makePiece(i) {
+  const rp = REST[i];
+  const o = styleNow === 'monedas' ? K.B.coin() : K.B.gem(GEM_COLORS[Math.floor(rp.c * GEM_COLORS.length)]);
+  o.scale.setScalar(styleNow === 'monedas' ? 0.38 : 0.33);
+  if (styleNow === 'monedas') o.rotation.set(Math.PI / 2 + (rp.rx - 3) * 0.12, rp.ry, (rp.rz - 3) * 0.1);
+  else o.rotation.set(rp.rx, rp.ry, rp.rz);
+  return o;
+}
+// Pone en el frasco las piezas que tocan según lo que llevan; las nuevas caen desde arriba.
+function sync(animate = true) {
+  if (!st) return;
+  const p = Math.min(1, data().total / goalOf());
+  const want = Math.round(p * N);
+  // cambió el estilo: se vuelve a llenar
+  if (styleNow !== settings().style) {
+    styleNow = settings().style;
+    pieces.splice(0).forEach((o) => st.drop(o));
+    shown = 0;
+    animate = false;
+  }
+  if (want < shown) {
+    pieces.splice(want).forEach((o) => st.drop(o));
+    shown = want;
+    st.render();
+    return;
+  }
+  if (want === shown) { st.render(); return; }
+  const add = want - shown;
+  const fall = animate && FX.on && P.get('animacion') !== '0' ? Math.min(add, 26) : 0;
+  const jobs = [];
+  for (let i = shown; i < want; i++) {
+    const o = makePiece(i);
+    const rp = REST[i];
+    st.scene.add(o);
+    pieces.push(o);
+    const k = i - (want - fall);
+    if (k < 0) { o.position.set(rp.x, rp.y, rp.z); continue; }
+    // cae desde arriba del frasco, girando, y rebota un poquito al llegar
+    const y0 = JH + 2.4 + k * 0.05;
+    o.position.set(rp.x * 0.6, y0, rp.z * 0.6);
+    o.visible = false;
+    const delay = k * 70, spin = [K.rnd(-8, 8), K.rnd(-8, 8)];
+    jobs.push(st.animate((dt, t) => {
+      const tt = (t - delay) / 1000;
+      if (tt < 0) return true;
+      o.visible = true;
+      const T1 = Math.sqrt((2 * (y0 - rp.y)) / 18);
+      if (tt < T1) {
+        const e = tt / T1;
+        o.position.set(rp.x * (0.6 + 0.4 * e), y0 - 9 * tt * tt, rp.z * (0.6 + 0.4 * e));
+        o.rotation.x += spin[0] * dt; o.rotation.y += spin[1] * dt;
+        return true;
+      }
+      const b = (tt - T1) / 0.28;
+      if (b < 1) { o.position.y = rp.y + Math.sin(b * Math.PI) * 0.18 * (1 - b); return true; }
+      o.position.set(rp.x, rp.y, rp.z);
+      return false;
+    }));
+  }
+  shown = want;
+  if (!jobs.length) st.render();
+}
+// Meta cumplida: brillan y saltan gemas del frasco.
+async function celebrate3d() {
+  if (!st) return;
+  const bits = new K.Bits(st, { gravity: -12, life: 2.4 });
+  for (let i = 0; i < 34; i++) {
+    const o = styleNow === 'monedas' ? K.B.coin() : K.B.gem(GEM_COLORS[i % GEM_COLORS.length]);
+    bits.add(o, { p: new K.THREE.Vector3(K.rnd(-0.6, 0.6), JH, K.rnd(-0.5, 0.5)), v: new K.THREE.Vector3(K.rnd(-3, 3), K.rnd(7, 11), K.rnd(-1, 3)),
+      spin: new K.THREE.Vector3(K.rnd(-8, 8), K.rnd(-8, 8), K.rnd(-8, 8)), scale: 0.36, delay: i * 0.025, life: K.rnd(1.6, 2.4) });
+  }
+  st.flashLight.position.set(0, JH * 0.6, 2.2);
+  const fly = bits.run();
+  await st.tween(1600, (e, k) => { st.flashLight.intensity = 50 * Math.sin(k * Math.PI); jar.scale.setScalar(1 + Math.sin(k * Math.PI * 3) * 0.03 * (1 - k)); }, K.ease.linear);
+  st.flashLight.intensity = 0; jar.scale.setScalar(1);
+  await fly;
+  st.render();
+}
+
+// ---------- HTML ----------
+function build() {
+  const s = settings();
+  const key = [s.style, s.title, s.showLast].join('|');
+  if (built === key) return;
+  built = key;
+  root.className = s.style;
+  root.innerHTML = `<div class="box">${s.title ? `<h1 class="t tx-title">${esc(s.title)}</h1>` : ''}<div class="jar"><span class="pct"><span class="tx-value"></span></span></div>
+    <div class="info"><span class="num"><span class="tx-value"><span data-c="total"></span> <small></small></span></span></div><div class="cta"><span class="tx-msg"></span></div>
+    ${s.showLast ? '<div class="last"></div>' : ''}</div>`;
+  FX.decorate(root.querySelector('.box'));
+  const holder = root.querySelector('.jar');
+  if (!build.cv) build.cv = document.createElement('canvas');
+  holder.prepend(build.cv);
+  if (HAS_3D && !build.loading) build.loading = init3d(build.cv).catch((e) => console.warn('3D', e));
+  else if (st) { st.resize(); st.render(); }
+}
+let prevTotal = null;
+function render(evt) {
+  const s = settings();
+  stage.style.transform = `scale(${Number(P.get('escala')) || 1})`;
+  document.body.classList.toggle('nobg', !s.bg);
+  build();
+  const d = data();
+  const goal = goalOf();
+  const p = Math.min(1, d.total / goal);
+  const done = d.total >= goal;
+  root.classList.toggle('done', done);
+  root.querySelector('.pct').firstElementChild.textContent = `${Math.floor(p * 100)}%`;
+  root.querySelector('.num small').textContent = `/ ${fmt(goal)} 💎`;
+  FX.count(root.querySelector('[data-c="total"]'), 'frasco', d.total, fmt);
+  const cta = root.querySelector('.cta');
+  const h = done ? T('done') : T('cta', { faltan: `<b>${fmt(goal - d.total)}</b>`, meta: fmt(goal), total: fmt(d.total) });
+  cta.firstElementChild.innerHTML = h; cta.hidden = !h;
+  const last = root.querySelector('.last');
+  if (last) {
+    const lo = d.last;
+    const html = lo ? `<span class="face">${faceHtml(lo, 'ini')}</span><span class="tx-msg">${T('last', { nombre: `<span class="n tx-name">${esc(lo.name)}</span>`, diamantes: fmt(lo.diamonds) })}</span>` : `<span class="tx-msg">${T('empty')}</span>`;
+    if (last.dataset.h !== html) { last.dataset.h = html; last.innerHTML = html; if (evt === 'gift') { last.classList.remove('flash'); void last.offsetWidth; last.classList.add('flash'); } }
+  }
+  sync(evt === 'gift' || evt === 'demo');
+  if (prevTotal != null && prevTotal < goal && d.total >= goal) celebrate();
+  prevTotal = d.total;
+  FX.sync(root);
+}
+function showDrop(g) {
+  const box = root.querySelector('.jar');
+  if (!box || !g) return;
+  box.querySelector('.drop')?.remove();
+  const el = document.createElement('div');
+  el.className = 'drop';
+  el.innerHTML = `<span class="face">${faceHtml(g, 'ini')}</span><span class="tx-name">${esc(g.name)}</span><b class="tx-value">+${fmt(g.diamonds)} 💎</b>`;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 3100);
+}
+function celebrate() {
+  const box = root.querySelector('.jar');
+  if (!box) return;
+  if (T('win')) {
+    const w = document.createElement('div');
+    w.className = 'win'; w.innerHTML = `<span class="tx-msg">${T('win')}</span>`;
+    box.appendChild(w);
+    setTimeout(() => w.remove(), 4600);
+  }
+  if (FX.on) celebrate3d();
+}
+
+// Botón "Probar animación": un regalo de prueba que echa gemas (no cuenta).
+window.fxDemo = () => {
+  const d = data();
+  const g = { name: 'Prueba', avatar: demoFace(3), diamonds: Math.round(goalOf() * 0.08) };
+  demo = { total: d.total + g.diamonds, last: g };
+  render('demo'); showDrop(g);
+  clearTimeout(fxDemo.t);
+  fxDemo.t = setTimeout(() => { demo = null; render(); }, 6000);
+};
+function applyFx() { const a = { ...cfg.anim }; if (P.get('animacion') === '0') a.on = false; FX.apply(a); }
+const socket = io();
+socket.on('config', (c) => { cfg = { ...cfg, ...(c.settings?.overlays?.jar || {}) }; applyFx(); applyTitleStyle(cfg.titleStyle); applyTextStyle(cfg.text); built = ''; render(); });
+// el total de diamantes del live viene con los rankings; cada regalo trae quién lo mandó
+socket.on('rankings', (r) => { const t = Number(r?.stats?.diamonds) || 0; if (t !== total) { const first = total === null; total = t; if (first) prevTotal = t; render(first ? null : 'gift'); } });
+socket.on('gift', (g) => { lastGift = { name: g.name, avatar: g.avatar, user: g.user, diamonds: g.total || g.diamonds }; showDrop(lastGift); });
+applyFx();
+render();
+</script>
+<script>window.SEASON_BOX = false;</script>
+<script src="/season.js"></script>
+</body>
+</html>
