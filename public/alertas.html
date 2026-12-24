@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   /* Opciones por URL: ?escala=1.3  ?posicion=arriba|centro|abajo  ?sonido=0  ?diseno=botin|clasica
-     ?efecto=luz|explosion|portal|fuego|relampago|neon|navidad|airdrop|granada|botin3d|aleatorio (solo el diseño Botín)  ?temporada=0|navidad
+     ?efecto=luz|explosion|portal|fuego|relampago|neon|navidad|airdrop|airdropcine|granada|botin3d|aleatorio (solo el diseño Botín)  ?temporada=0|navidad
      ?vista=1 es la vista previa del panel: no recibe las alertas reales, solo las de prueba. */
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font-family: 'Outfit', system-ui, sans-serif; }
   #stage { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; pointer-events: none; }
@@ -391,6 +391,16 @@
   .ef-airdrop .bt-st { animation-delay: 1.9s, 2.7s; }
   .ef-airdrop .bt-what { animation-delay: 1.98s; }
   .ef-airdrop .bt-msg, .ef-airdrop .bt-amt { animation-delay: 2.08s; }
+  /* Airdrop cine: el video va detrás de la foto; la caja queda abajo y la foto sale de adentro */
+  .ef-airdropcine { --tac-in: 1.65s; }
+  .bt-fx > .bt-cine { position: absolute; display: block; width: calc(var(--p) * 4.21); height: calc(var(--p) * 4.21); left: calc(var(--p) * -1.605); top: calc(var(--p) * -1.543); max-width: none; }
+  /* al final el video se desvanece (no se queda el humo congelado) */
+  .ef-airdropcine .bt-cine { animation: btFade .6s ease-in 2.75s both; }
+  .ef-airdropcine .bt-who { animation: tacRise .75s cubic-bezier(.2,1.4,.4,1) 1.62s both; }
+  .ef-airdropcine .bt-plate { animation-delay: 1.9s; }
+  .ef-airdropcine .bt-st { animation-delay: 2s, 2.8s; }
+  .ef-airdropcine .bt-what { animation-delay: 2.08s; }
+  .ef-airdropcine .bt-msg, .ef-airdropcine .bt-amt { animation-delay: 2.18s; }
   /* Granada: la foto sale de la explosión */
   .ef-granada { --tac-in: 1.2s; --shk: 1.16s; }
   .ef-granada .bt-who { animation: tacBlast .6s cubic-bezier(.2,1.5,.4,1) 1.16s both; }
@@ -822,6 +832,8 @@ const EFFECTS = {
   // 3D táctico (battle royale): lo principal lo dibuja alert3d.js; la tarjeta es de HUD (clase .tac)
   airdrop: { glyph: '', burst: [0, 0, 0, 0], at: 1500, flash: 1, flashAt: 1470, shake: 0, letters: 1650, count: 2100, three: true, tac: true },
   granada: { glyph: '', burst: [0, 0, 0, 0], at: 1160, flash: 9, flashAt: 0, shake: 0, letters: 1300, count: 1700, three: true, tac: true },
+  // Cinemático: video hecho en Blender (fondo transparente) detrás de la foto
+  airdropcine: { glyph: '', burst: [0, 0, 0, 0], at: 1650, flash: 1, flashAt: 1640, shake: 0, letters: 1850, count: 2300, tac: true, cine: '/fx/airdrop.webm' },
   botin3d: { glyph: '', burst: [0, 0, 0, 0], at: 420, flash: 2, flashAt: 300, shake: 2, letters: 560, three: true, tac: true },
 };
 // Los efectos 3D necesitan WebGL; si esta compu u OBS no lo tienen, no se ofrecen.
@@ -830,6 +842,13 @@ if (!HAS_3D) for (const k of Object.keys(EFFECTS)) if (EFFECTS[k].three) delete 
 let a3d = null;
 const load3d = () => (a3d ||= import('/alert3d.js').then((m) => { if (m.ok) m.warm(); return m; }).catch((e) => { console.warn('3D', e); return null; }));
 const EF_LIST = Object.keys(EFFECTS);
+const cineCache = {};
+function preloadCine(ef) {
+  const src = EFFECTS[ef]?.cine;
+  if (!src || cineCache[src]) return;
+  const v = document.createElement('video'); v.src = src; v.muted = true; v.preload = 'auto'; v.style.display = 'none';
+  document.body.appendChild(v); cineCache[src] = v;
+}
 // Nombres de antes (versión 1.34): cofre → airdrop, regalo → granada, lluvia → botín.
 const EF_ALIAS = { cofre3d: 'airdrop', regalo3d: 'granada', lluvia3d: 'botin3d' };
 let lastEf = '';
@@ -844,6 +863,7 @@ function pickEffect(forced) {
   if (!EFFECTS[e]) e = 'luz';
   lastEf = e;
   if (EFFECTS[e].three) load3d();
+  preloadCine(e);
   return e;
 }
 // Los adornos de cada efecto (van detrás de la foto, en .bt-fx).
@@ -869,6 +889,7 @@ function fxLayer(ef, r) {
   }
   if (ef === 'relampago') return boltSvg() + (r >= 2 ? boltSvg('b2') : '');
   if (ef === 'neon') return '<i class="bt-neon-bg"></i><i class="bt-neon"></i><i class="bt-neon n2"></i>';
+  if (EFFECTS[ef]?.cine) return `<video class="bt-cine" src="${EFFECTS[ef].cine}" muted playsinline autoplay preload="auto"></video>`;
   if (ef === 'navidad') return `<i class="bt-gglow"></i><i class="bt-gift"><span class="gb-in"><span class="gb-body"></span><span class="gb-lid"><span class="gb-bow"></span></span></span></i>${motes(8 + r * 3, ' flake')}`;
   return '';
 }
@@ -1085,8 +1106,8 @@ function run() {
     setTimeout(() => { el.remove(); busy = false; setTimeout(run, 250); }, 520);
   };
   current = { type: a.type, finish };
-  const video = el.querySelector('video');
-  if (video && !rule.secs) {
+  const video = el.querySelector('video.custom-media');
+  if (video && !rule?.secs) {
     // El video dura lo que dure (hasta 60 s); si hay muchas alertas en fila, se corta antes.
     video.volume = Math.min(1, (settings.alerts.volume ?? 0.6) * vidVol(rule));
     const limit = queue.length > 4 ? 5000 : 60000;
