@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>StreamV2 · Boost de taps</title>
+<link rel="stylesheet" href="/tac.css">
+<link rel="stylesheet" href="/fx.css">
+<style>
+  /* Boost de taps (estilo battle royale): una bebida de energía y su barra de boost de 4 partes que se llenan
+     con los taps del live. Al llenarse la lata se abre con espuma, sube de nivel y vuelve a empezar.
+     ?estilo=naranja|verde|azul  ?escala=1.2  ?titulo=0  ?fondo=0  ?demo=1  ?animacion=0 */
+  html, body { margin: 0; background: transparent; overflow: hidden; color: #fff; font-family: var(--tac-cond); }
+  .stage { display: inline-block; padding: 14px; transform-origin: top left; }
+  #root { --bc: #ff7a12; --bc2: #ffd2a6; }
+  #root.verde { --bc: #7dff3a; --bc2: #e2ffd0; }
+  #root.azul { --bc: #2ea8ff; --bc2: #d4eeff; }
+  .box { position: relative; width: 400px; box-sizing: border-box; padding: 18px 14px 16px; clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+    background: radial-gradient(ellipse at 35% 45%, color-mix(in srgb, var(--bc) 18%, transparent), transparent 62%), linear-gradient(180deg, rgba(22,26,16,.93), rgba(9,11,7,.95)); }
+  .box::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: repeating-linear-gradient(-45deg, var(--tac-amber) 0 10px, #12130e 10px 20px); }
+  .nobg .box { background: none; clip-path: none; } .nobg .box::before { display: none; }
+  .t { margin: 2px 0 0; text-align: center; font: 400 26px/1.1 var(--tac-stencil); letter-spacing: 1.5px; color: var(--tac-bone); text-shadow: 0 3px 0 rgba(0,0,0,.6); }
+  .hz { position: relative; height: 340px; margin: 0 -14px; }
+  .hz canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hud { position: absolute; right: 22px; top: 36%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+  .pct { font: 400 70px/.9 var(--tac-stencil); letter-spacing: 1px; text-shadow: 3px 3px 0 #0a0c08, 0 6px 0 color-mix(in srgb, var(--bc) 55%, transparent), 0 0 22px color-mix(in srgb, var(--bc) 40%, transparent); }
+  .lvl { padding: 6px 14px 4px 12px; background: rgba(10,12,8,.88); border-left: 5px solid var(--bc); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    font: 400 24px/1 var(--tac-stencil); letter-spacing: 1.5px; white-space: nowrap; color: var(--bc2); }
+  .info { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 2px; }
+  .num { font: 400 38px/1 var(--tac-stencil); letter-spacing: 1px; text-shadow: 0 3px 0 rgba(0,0,0,.55); }
+  .num small { font-size: .58em; opacity: .7; }
+  .cta { margin: 6px 12px 0; text-align: center; font: 700 19px/1.2 var(--tac-cond); text-transform: uppercase; letter-spacing: .5px; }
+  .cta b { color: var(--bc2); font-size: 1.12em; }
+  .top { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 32px; margin: 10px 8px 0; padding: 4px 10px; background: rgba(255,255,255,.05);
+    border-left: 4px solid var(--bc); font: 700 17px/1.2 var(--tac-cond); text-transform: uppercase; }
+  .top:empty { display: none; }
+  .top .face { position: relative; width: 28px; height: 28px; flex: none; overflow: hidden; clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%); }
+  .top .face img, .top .face .ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 13px; }
+  .top .n { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bc2); }
+  .win { position: absolute; left: 50%; top: 44%; z-index: 5; transform: translate(-50%, -50%); padding: 10px 22px 6px; white-space: nowrap; background: #0c0e09; color: var(--bc2);
+    border: 6px solid; border-image: repeating-linear-gradient(-45deg, var(--tac-amber) 0 9px, #12130e 9px 18px) 6; font: 400 28px/1 var(--tac-stencil); letter-spacing: 1px;
+    box-shadow: 0 0 40px color-mix(in srgb, var(--bc) 60%, transparent); animation: winIn 4s cubic-bezier(.2,1.5,.4,1) forwards; }
+  @keyframes winIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-10deg); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } 18% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div id="root"></div></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/fx.js"></script>
+<script src="/text-style.js"></script>
+<script src="/faces.js"></script>
+<script src="/texts.js"></script>
+<script>
+const P = new URLSearchParams(location.search);
+const STYLES = ['naranja', 'verde', 'azul'];
+const root = document.getElementById('root');
+const stage = document.getElementById('stage');
+let cfg = { texts: {}, text: {}, style: 'naranja', title: '⚡ Meta de taps', showTitle: true, bg: true, goal: 10000, showTop: true, anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true } };
+let likes = null, topU = null, demo = null, built = '';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('es-MX');
+const T = (id, vars) => ovText(cfg.texts, 'heart', id, vars);
+function settings() {
+  const s = { ...cfg };
+  if (STYLES.includes(P.get('estilo'))) s.style = P.get('estilo');
+  if (P.get('titulo') !== null) s.title = P.get('titulo') === '0' ? '' : P.get('titulo');
+  if (s.showTitle === false) s.title = '';
+  if (P.get('fondo') === '0') s.bg = false;
+  if (!STYLES.includes(s.style)) s.style = 'naranja';
+  return s;
+}
+const goalOf = () => Math.max(1, Number(cfg.goal) || 10000);
+const data = () => (demo || (P.get('demo') === '1' && !likes ? { likes: Math.round(goalOf() * 1.58), top: { name: 'Lupita', avatar: demoFace(0) } } : { likes: likes || 0, top: topU }));
+// nivel y avance dentro del nivel (cada meta cumplida sube de nivel y empieza otra vez)
+const level = (n) => Math.floor(n / goalOf()) + 1;
+const inLevel = (n) => (n % goalOf()) / goalOf();
+
+// ---------- 3D ----------
+const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+let baseColor = null;
+let K = null, TT = null, st = null, can = null, segs = [], fill = 0, fillTo = 0, styleNow = '';
+const COLORS = { naranja: 0xff7a12, verde: 0x7dff3a, azul: 0x2ea8ff };
+const SEG = 4, SW = 0.86, SGAP = 0.1;
+async function init3d(canvas) {
+  K = await import('/kit3d.js');
+  TT = await import('/tac3d.js');
+  await TT.ready();
+  const { THREE } = K;
+  st = new K.Stage3D(canvas, { fov: 28, z: 10, shadows: true });
+  st.camera.position.set(0, 1.4, 10);
+  st.camera.lookAt(0, 0.35, 0);
+  const floor = TT.shadowCatcher(10, 0.45); floor.position.y = -1.62; st.scene.add(floor);
+  st.shadowBox(new THREE.Vector3(-0.5, -0.5, 0), 3.4);
+  // la barra de boost: 4 cápsulas de vidrio oscuro con la carga que brilla adentro
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x2a2e34, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.3, clearcoat: 1, depthWrite: false });
+  const frame = new THREE.MeshStandardMaterial({ color: 0x23251f, roughness: 0.5, metalness: 0.5 });
+  const total = SEG * SW + (SEG - 1) * SGAP;
+  const bar = new THREE.Group(); bar.position.set(-total / 2, -1.38, 1.1); bar.rotation.x = -0.18;
+  const plate = new THREE.Mesh(new K.RoundedBoxGeometry(total + 0.3, 0.46, 0.4, 3, 0.08), frame); plate.position.set(total / 2, 0, -0.08); plate.castShadow = true; bar.add(plate);
+  segs = [];
+  for (let i = 0; i < SEG; i++) {
+    const x = i * (SW + SGAP) + SW / 2;
+    const shell = new THREE.Mesh(new K.RoundedBoxGeometry(SW, 0.3, 0.3, 3, 0.07), glass); shell.position.set(x, 0, 0.1); shell.renderOrder = 2;
+    const core = new THREE.Mesh(new THREE.BoxGeometry(SW - 0.1, 0.2, 0.2), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+    core.position.set(x - (SW - 0.1) / 2, 0, 0.1);
+    core.geometry.translate((SW - 0.1) / 2, 0, 0);
+    bar.add(shell, core);
+    segs.push(core);
+  }
+  st.scene.add(bar);
+  buildCan();
+  fill = fillTo;
+  applyFill();
+}
+function buildCan() {
+  if (can) st.scene.remove(can);
+  styleNow = settings().style;
+  can = TT.energyCan(styleNow);
+  can.scale.setScalar(2.6);
+  can.position.set(-1.0, -0.47, -0.2);
+  can.rotation.set(0, 1.3, -0.03);
+  st.scene.add(can);
+  const c = new K.THREE.Color(COLORS[styleNow] || COLORS.naranja);
+  segs.forEach((m) => { m.material.color.copy(c); });
+  baseColor = c;
+}
+function setColor() { if (st) buildCan(); }
+// cada parte de la barra se llena en orden (0 → 1)
+function applyFill() {
+  if (!st) return;
+  segs.forEach((m, i) => { const f = Math.max(0, Math.min(1, fill * SEG - i)); m.scale.x = Math.max(0.0001, f); m.visible = f > 0.002; });
+  st.render();
+}
+let fillJob = null;
+function animateFill() {
+  if (!st) return;
+  if (!FX.on || P.get('animacion') === '0') { fill = fillTo; applyFill(); return; }
+  if (fillJob) return;
+  fillJob = st.animate((dt) => {
+    const d = fillTo - fill;
+    if (Math.abs(d) < 0.002) { fill = fillTo; applyFill(); fillJob = null; return false; }
+    fill += d * Math.min(1, dt * 5);
+    segs.forEach((m, i) => { const f = Math.max(0, Math.min(1, fill * SEG - i)); m.scale.x = Math.max(0.0001, f); m.visible = f > 0.002; });
+    return true;
+  });
+}
+// burbujas de energía que suben de la lata cuando llegan taps (como mucho unas cuantas por segundo)
+let lastPuff = 0, fx = null;
+function puff(n = 2) {
+  if (!st || !FX.on || document.hidden) return;
+  const now = performance.now();
+  if (now - lastPuff < 280) return;
+  lastPuff = now;
+  fx ||= new TT.Fx(st);
+  const c = COLORS[styleNow] || COLORS.naranja;
+  for (let i = 0; i < n * 3; i++) {
+    fx.add({ p: new K.THREE.Vector3(-1.0 + K.rnd(-0.3, 0.3), 0.95, K.rnd(0, 0.5)), v: new K.THREE.Vector3(K.rnd(-0.4, 0.4), K.rnd(1.2, 2.4), 0), size: 0.09, size2: 0.04, life: K.rnd(0.6, 1),
+      c0: 0xffffff, c1: c, alpha: 0.95, add: true, delay: i * 0.03, fadeIn: 0.05 });
+  }
+  st.tween(260, (e, k) => { can.rotation.z = -0.03 + Math.sin(k * Math.PI * 2) * 0.03 * (1 - k); }, K.ease.linear);
+}
+// subió de nivel: la lata se sacude, se abre con espuma y la barra brilla
+async function celebrate3d() {
+  if (!st) return;
+  const { THREE } = K;
+  fx ||= new TT.Fx(st);
+  const c = COLORS[styleNow] || COLORS.naranja;
+  const tab = can.userData.tab;
+  await st.tween(420, (e, k) => { can.rotation.z = -0.03 + Math.sin(k * Math.PI * 10) * 0.08; can.position.y = -0.47 + Math.abs(Math.sin(k * Math.PI * 5)) * 0.08; }, K.ease.linear);
+  can.position.y = -0.47;
+  const top = can.localToWorld(new THREE.Vector3(0, 0.52, 0));
+  for (let i = 0; i < 40; i++) {
+    const d = new THREE.Vector3(K.rnd(-0.6, 0.6), 1, K.rnd(-0.3, 0.6)).normalize();
+    fx.add({ p: top.clone(), v: d.multiplyScalar(K.rnd(3, 7)), size: K.rnd(0.14, 0.24), size2: K.rnd(0.4, 0.7), life: K.rnd(0.7, 1.3), c0: 0xffffff, c1: c, alpha: 0.85, grav: -7, drag: 1.4, delay: i * 0.012, fadeIn: 0.05 });
+    fx.add({ p: top.clone(), v: d.clone().multiplyScalar(K.rnd(4, 9)), size: 0.07, size2: 0.03, life: K.rnd(0.5, 0.9), c0: 0xffffff, c1: c, alpha: 1, add: true, grav: -9, stretch: 0.05, delay: i * 0.012 });
+  }
+  st.flashLight.color.set(c); st.flashLight.position.set(-0.6, 1.4, 2.6); st.flashLight.distance = 12;
+  await st.tween(1100, (e, k) => {
+    if (tab) tab.rotation.x = -Math.min(1, k * 4) * 1.2;
+    st.flashLight.intensity = 40 * Math.sin(k * Math.PI);
+    segs.forEach((m, i) => { m.material.color.copy(baseColor).lerp(new THREE.Color(0xffffff), 0.6 * Math.max(0, Math.sin(k * Math.PI * 3 - i * 0.5))); });
+    can.rotation.z = -0.03 + Math.sin(k * Math.PI * 4) * 0.04 * (1 - k);
+  }, K.ease.linear);
+  st.flashLight.intensity = 0; if (tab) tab.rotation.x = 0;
+  segs.forEach((m) => { m.material.color.copy(baseColor); });
+  st.render();
+}
+
+// ---------- HTML ----------
+function build() {
+  const s = settings();
+  const key = [s.style, s.title, s.showTop].join('|');
+  if (built === key) return;
+  built = key;
+  root.className = s.style;
+  root.innerHTML = `<div class="box">${s.title ? `<h1 class="t tx-title">${esc(s.title)}</h1>` : ''}<div class="hz"><div class="hud"><span class="pct"><span class="tx-value"></span></span><span class="lvl"><span class="tx-msg"></span></span></div></div>
+    <div class="info"><span class="num"><span class="tx-value"><span data-c="likes"></span> <small></small></span></span></div><div class="cta"><span class="tx-msg"></span></div>
+    ${s.showTop ? '<div class="top"></div>' : ''}</div>`;
+  FX.decorate(root.querySelector('.box'));
+  if (!build.cv) build.cv = document.createElement('canvas');
+  root.querySelector('.hz').prepend(build.cv);
+  if (HAS_3D && !build.loading) build.loading = init3d(build.cv).catch((e) => console.warn('3D', e));
+  else if (st) { st.resize(); st.render(); }
+  if (st && styleNow !== s.style) { setColor(); st.render(); }
+}
+let prevLevel = null, prevLikes = null;
+function render(evt) {
+  const s = settings();
+  stage.style.transform = `scale(${Number(P.get('escala')) || 1})`;
+  document.body.classList.toggle('nobg', !s.bg);
+  build();
+  const d = data();
+  const goal = goalOf(), lv = level(d.likes), p = inLevel(d.likes);
+  const toNext = goal - (d.likes % goal);
+  root.querySelector('.pct').firstElementChild.textContent = `${Math.floor(p * 100)}%`;
+  const lvl = root.querySelector('.lvl');
+  lvl.firstElementChild.innerHTML = T('level', { n: lv }); lvl.hidden = !T('level', { n: lv });
+  // la cuenta de este nivel: "6,200 / 10,000"
+  root.querySelector('.num small').textContent = `/ ${fmt(goal)} ⚡`;
+  FX.count(root.querySelector('[data-c="likes"]'), 'taps', d.likes % goal, fmt);
+  const cta = root.querySelector('.cta');
+  const h = T('cta', { faltan: `<b>${fmt(toNext)}</b>`, meta: fmt(goal), total: fmt(d.likes) });
+  cta.firstElementChild.innerHTML = h; cta.hidden = !h;
+  const tp = root.querySelector('.top');
+  if (tp) tp.innerHTML = d.top ? `<span class="face">${faceHtml(d.top, 'ini')}</span><span class="tx-msg">${T('top', { nombre: `<span class="n tx-name">${esc(d.top.name)}</span>` })}</span>` : '';
+  // subió de nivel: se llena hasta arriba, late y vuelve a empezar
+  const up = prevLevel != null && lv > prevLevel;
+  if (up) {
+    fillTo = 1; animateFill();
+    setTimeout(() => { fillTo = inLevel(data().likes); fill = 0; animateFill(); }, 1300);
+    celebrate();
+  } else {
+    fillTo = p;
+    if (st && !fillJob && (evt !== 'like' || !FX.on)) { fill = p; applyFill(); } else animateFill();
+  }
+  if (evt === 'like' && prevLikes != null && d.likes > prevLikes) puff(Math.min(4, 1 + Math.floor(Math.log10(d.likes - prevLikes + 1))));
+  prevLevel = lv; prevLikes = d.likes;
+  FX.sync(root);
+}
+function celebrate() {
+  const hz = root.querySelector('.hz');
+  if (hz && T('win')) {
+    const w = document.createElement('div');
+    w.className = 'win'; w.innerHTML = `<span class="tx-msg">${T('win')}</span>`;
+    hz.appendChild(w);
+    setTimeout(() => w.remove(), 4100);
+  }
+  if (FX.on) celebrate3d();
+}
+window.fxDemo = () => {
+  const d = data();
+  demo = { ...d, likes: d.likes + Math.round(goalOf() * 0.15) };
+  render('like');
+  clearTimeout(fxDemo.t);
+  fxDemo.t = setTimeout(() => { demo = null; render(); }, 5000);
+};
+function applyFx() { const a = { ...cfg.anim }; if (P.get('animacion') === '0') a.on = false; FX.apply(a); }
+const socket = io();
+socket.on('config', (c) => { cfg = { ...cfg, ...(c.settings?.overlays?.heart || {}) }; applyFx(); applyTitleStyle(cfg.titleStyle); applyTextStyle(cfg.text); built = ''; render(); });
+socket.on('rankings', (r) => {
+  const n = Number(r?.stats?.totalLikes) || 0;
+  topU = r?.likes?.[0] || null;
+  const first = likes === null;
+  likes = n;
+  if (first) { prevLevel = level(data().likes); prevLikes = data().likes; render(); return; }
+  render('like');
+});
+applyFx();
+render();
+</script>
+<script>window.SEASON_BOX = false;</script>
+<script src="/season.js"></script>
+</body>
+</html>

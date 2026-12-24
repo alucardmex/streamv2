@@ -1009,9 +1009,9 @@
           <button type="button" role="radio" aria-checked="false" data-alef="relampago">⚡ Relámpago</button>
           <button type="button" role="radio" aria-checked="false" data-alef="neon">💡 Neón</button>
           <button type="button" role="radio" aria-checked="false" data-alef="navidad">🎁 Regalo sorpresa</button>
-          <button type="button" role="radio" aria-checked="false" data-alef="cofre3d">🧰 Cofre 3D</button>
-          <button type="button" role="radio" aria-checked="false" data-alef="regalo3d">🎀 Regalo 3D</button>
-          <button type="button" role="radio" aria-checked="false" data-alef="lluvia3d">💰 Lluvia 3D</button>
+          <button type="button" role="radio" aria-checked="false" data-alef="airdrop" title="3D: una caja de suministros baja en paracaídas con humo rojo, se abre y suelta el botín">🪂 Airdrop 3D</button>
+          <button type="button" role="radio" aria-checked="false" data-alef="granada" title="3D: entra una granada, explota y la foto sale de la explosión">💣 Granada 3D</button>
+          <button type="button" role="radio" aria-checked="false" data-alef="botin3d" title="3D: cae botín por toda la pantalla (latas, botiquines, balas, gemas)">🎒 Botín 3D</button>
           <button type="button" role="radio" aria-checked="false" data-alef="aleatorio" class="wide">🎲 Al azar (uno distinto cada vez)</button>
         </div>
         <h3>Ver alerta de</h3>
@@ -1307,11 +1307,11 @@
       <p class="hint">Se aplica a todos tus overlays y alertas sin cambiar los links. En automático se quita sola después del 6 de enero.</p>
     </section>
 
-    <section class="studio" data-ov="jar" data-path="/frasco.html">
-      <div class="st-head"><div><h2>💎 Frasco de diamantes (3D)</h2><p>Un frasco de vidrio en 3D que se llena de gemas (o monedas) con los diamantes de los regalos de este live. Quien manda un regalo sale arriba del frasco y sus gemas caen adentro. Al llegar a la meta brillan y saltan.</p></div><div class="st-link"></div></div>
+    <section class="studio" data-ov="jar" data-path="/cargador.html">
+      <div class="st-head"><div><h2>🎯 Cargador de diamantes (3D)</h2><p>Un cargador de rifle en 3D, estilo battle royale, que se carga de balas con los diamantes de los regalos de este live (30 balas = tu meta). Quien manda un regalo sale arriba y sus balas entran al cargador. Al llenarse dice ¡CARGADO! y salen casquillos volando.</p></div><div class="st-link"></div></div>
       <div class="st-body">
         <div class="st-side">
-          <div class="styles" role="radiogroup" aria-label="Estilo de 💎 Frasco de diamantes (3D)"></div>
+          <div class="styles" role="radiogroup" aria-label="Estilo de 🎯 Cargador de diamantes (3D)"></div>
           <div class="fields">
             <label class="field">Título <input type="text" data-key="overlays.jar.title" placeholder="Escribe un título" maxlength="60"></label>
             <label class="field">Meta de diamantes <input type="number" min="10" max="10000000000" data-key="overlays.jar.goal"></label>
@@ -1324,15 +1324,15 @@
           <div class="st-text"></div>
           <div class="st-anim"></div>
         </div>
-        <div class="st-preview"><iframe title="Vista previa de 💎 Frasco de diamantes (3D)" data-src="/frasco.html?demo=1"></iframe><span class="hint">Vista previa. Si todavía no hay datos se muestra un ejemplo.</span></div>
+        <div class="st-preview"><iframe title="Vista previa de 🎯 Cargador de diamantes (3D)" data-src="/cargador.html?demo=1"></iframe><span class="hint">Vista previa. Si todavía no hay datos se muestra un ejemplo.</span></div>
       </div>
     </section>
 
-    <section class="studio" data-ov="heart" data-path="/corazon.html">
-      <div class="st-head"><div><h2>❤️ Corazón de taps (3D)</h2><p>Un corazón de vidrio en 3D que se llena con los taps del live. Al llenarse late, salen corazones y sube de nivel (empieza otra vez con la misma meta).</p></div><div class="st-link"></div></div>
+    <section class="studio" data-ov="heart" data-path="/boost.html">
+      <div class="st-head"><div><h2>⚡ Boost de taps (3D)</h2><p>Una bebida de energía en 3D con su barra de boost de 4 partes, estilo battle royale, que se llena con los taps del live. Al llenarse la lata se abre con espuma, sube de nivel y empieza otra vez con la misma meta.</p></div><div class="st-link"></div></div>
       <div class="st-body">
         <div class="st-side">
-          <div class="styles" role="radiogroup" aria-label="Estilo de ❤️ Corazón de taps (3D)"></div>
+          <div class="styles" role="radiogroup" aria-label="Estilo de ⚡ Boost de taps (3D)"></div>
           <div class="fields">
             <label class="field">Título <input type="text" data-key="overlays.heart.title" placeholder="Escribe un título" maxlength="60"></label>
             <label class="field">Taps para llenarlo <input type="number" min="10" max="10000000000" data-key="overlays.heart.goal"></label>
@@ -1345,7 +1345,7 @@
           <div class="st-text"></div>
           <div class="st-anim"></div>
         </div>
-        <div class="st-preview"><iframe title="Vista previa de ❤️ Corazón de taps (3D)" data-src="/corazon.html?demo=1"></iframe><span class="hint">Vista previa. Si todavía no hay datos se muestra un ejemplo.</span></div>
+        <div class="st-preview"><iframe title="Vista previa de ⚡ Boost de taps (3D)" data-src="/boost.html?demo=1"></iframe><span class="hint">Vista previa. Si todavía no hay datos se muestra un ejemplo.</span></div>
       </div>
     </section>
 
@@ -3024,7 +3024,7 @@ const OV_STYLES = {
     ['burbuja', 'Burbuja', 'Foto de quien lo mandó'],
     ['circulo', 'Círculo', 'Alterna foto y regalo'],
     ['cuadro', 'Cuadro', 'Alterna foto y regalo'],
-    ['trofeo3d', 'Trofeo 3D', 'Copa dorada con la foto'],
+    ['trofeo3d', 'Sartén 3D', 'Sartén clavada en una caja, con la foto'],
   ],
   likes: [
     ['mvp', 'MVP', 'El #1 en grande y barras'],
@@ -3039,16 +3039,16 @@ const OV_STYLES = {
     ['neon', 'Neón', 'Brillos de colores'],
     ['cinta', 'Cinta', 'Barra que se desplaza'],
     ['bolitas', 'Bolitas', 'Vertical, fotos en círculo'],
-    ['podio3d', 'Podio 3D', 'Bloques de oro, plata y bronce'],
+    ['podio3d', 'Escuadrón 3D', 'Cajas militares 1 · 2 · 3, estilo PUBG'],
   ],
 };
 OV_STYLES.gifts = OV_STYLES.likes;
 OV_STYLES.rank = [['completo', 'Completo', 'Insignia, puntos, camino y reloj'], ['barra', 'Barra', 'Horizontal estilo PUBG'], ['minimal', 'Minimal', 'Sin panel, solo lo esencial'], ['linea', 'Línea', 'Pastilla delgada'], ['anillo', 'Anillo', 'El avance rodea la insignia'], ['vertical', 'Vertical', 'Tarjeta angosta']];
 OV_STYLES.timer = [['digital', 'Digital', 'Números grandes'], ['barra', 'Barra', 'Con barra de tiempo'], ['compacto', 'Compacto', 'Pequeño, en una línea']];
 OV_STYLES.tree = [['pino', 'Pino', 'Verde clásico con luces de colores'], ['nevado', 'Nevado', 'Con nieve y luces frías'], ['dorado', 'Dorado', 'Elegante, luces doradas']];
-OV_STYLES.followers = [['tarjeta', 'Tarjeta', 'Número grande y barra de meta'], ['barra', 'Barra', 'Horizontal, para arriba o abajo'], ['circulo', 'Círculo', 'La meta rodea el número'], ['minimal', 'Minimal', 'Solo el número, sin caja'], ['medalla3d', 'Medalla 3D', 'Da una vuelta con cada seguidor']];
-OV_STYLES.jar = [['gemas', 'Gemas', 'Diamantes de colores'], ['monedas', 'Monedas', 'Monedas de oro']];
-OV_STYLES.heart = [['rojo', 'Rojo', 'Corazón rojo brillante'], ['dorado', 'Dorado', 'Oro líquido'], ['neon', 'Neón', 'Celeste brillante']];
+OV_STYLES.followers = [['tarjeta', 'Tarjeta', 'Número grande y barra de meta'], ['barra', 'Barra', 'Horizontal, para arriba o abajo'], ['circulo', 'Círculo', 'La meta rodea el número'], ['minimal', 'Minimal', 'Solo el número, sin caja'], ['medalla3d', 'Placas 3D', 'Placas militares que se mecen con cada seguidor']];
+OV_STYLES.jar = [['laton', 'Latón', 'Balas de latón con punta de cobre'], ['dorado', 'Dorado', 'Balas de oro, cargador negro'], ['trazadora', 'Trazadora', 'Puntas rojas que brillan']];
+OV_STYLES.heart = [['naranja', 'Naranja', 'Lata naranja, boost naranja'], ['verde', 'Verde', 'Energía verde'], ['azul', 'Azul', 'Energía azul']];
 OV_STYLES.matches = [['marcador', 'Marcador', 'Barra estilo PUBG'], ['pollo', 'Pollo', 'Tarjeta con el pollo grande'], ['compacto', 'Compacto', '🍗 y 💀 en una línea']];
 const OV_SIZE = {
   topGift: { leyenda: '600 × 300', tarjeta: '520 × 220', banner: '640 × 120', trofeo: '320 × 480', neon: '520 × 220', minimal: '420 × 120', burbuja: '520 × 180', circulo: '340 × 400', cuadro: '340 × 400', trofeo3d: '430 × 560' },
@@ -3061,8 +3061,8 @@ OV_SIZE.rank = { completo: '620 × 340', barra: '820 × 150', minimal: '460 × 2
 OV_SIZE.timer = { digital: '420 × 260', barra: '640 × 220', compacto: '420 × 180' };
 OV_SIZE.tree = { pino: '450 × 780', nevado: '450 × 780', dorado: '450 × 780' };
 OV_SIZE.followers = { tarjeta: '460 × 260', barra: '800 × 120', circulo: '330 × 380', minimal: '460 × 130', medalla3d: '490 × 260' };
-OV_SIZE.jar = { gemas: '450 × 640', monedas: '450 × 640' };
-OV_SIZE.heart = { rojo: '430 × 560', dorado: '430 × 560', neon: '430 × 560' };
+OV_SIZE.jar = { laton: '450 × 640', dorado: '450 × 640', trazadora: '450 × 640' };
+OV_SIZE.heart = { naranja: '430 × 560', verde: '430 × 560', azul: '430 × 560' };
 OV_SIZE.matches = { marcador: '720 × 180', pollo: '360 × 360', compacto: '420 × 100' };
 
 function renderStudios() {

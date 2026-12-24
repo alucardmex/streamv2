@@ -184,17 +184,17 @@ const DEFAULT_CONFIG = {
         text: { name: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' }, msg: { font: '', size: 1, color: '' } },
         anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
       },
-      // Frasco de diamantes 3D: meta de diamantes del live.
+      // Cargador 3D (antes Frasco de diamantes): meta de diamantes del live; se va llenando de balas.
       jar: {
         titleStyle: { px: 0, color: '', font: '' },
-        style: 'gemas', title: '💎 Meta de diamantes', showTitle: true, bg: true, goal: 10000, showLast: true,
+        style: 'laton', title: '💎 Meta de diamantes', showTitle: true, bg: true, goal: 10000, showLast: true,
         text: { name: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' }, msg: { font: '', size: 1, color: '' } },
         anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
       },
-      // Corazón de taps 3D: se llena con los taps del live; al llenarse sube de nivel.
+      // Boost 3D (antes Corazón de taps): se llena con los taps del live; al llenarse sube de nivel.
       heart: {
         titleStyle: { px: 0, color: '', font: '' },
-        style: 'rojo', title: '❤️ Meta de taps', showTitle: true, bg: true, goal: 10000, showTop: true,
+        style: 'naranja', title: '⚡ Meta de taps', showTitle: true, bg: true, goal: 10000, showTop: true,
         text: { name: { font: '', size: 1, color: '' }, value: { font: '', size: 1, color: '' }, msg: { font: '', size: 1, color: '' } },
         anim: { on: true, idle: 'ninguno', change: 'pop', intensity: 'normal', counters: true },
       },
@@ -337,7 +337,9 @@ function cleanCustom(list) {
 
 // Sonidos de las alertas: solo sonidos incluidos o archivos de audio que subiste.
 const SOUND_PRESETS = ['campana', 'moneda', 'fanfarria', 'arcade', 'laser', 'tambores', 'explosion', 'magia', 'latido', 'burbuja', 'villancico', 'cascabeles', 'ninguno'];
-const ALERT_EFFECTS = ['luz', 'explosion', 'portal', 'fuego', 'relampago', 'neon', 'navidad', 'cofre3d', 'regalo3d', 'lluvia3d', 'aleatorio'];
+const ALERT_EFFECTS = ['luz', 'explosion', 'portal', 'fuego', 'relampago', 'neon', 'navidad', 'airdrop', 'granada', 'botin3d', 'aleatorio'];
+// Efectos 3D de la versión 1.34 que se cambiaron por los tácticos.
+const OLD_EFFECTS = { cofre3d: 'airdrop', regalo3d: 'granada', lluvia3d: 'botin3d' };
 function cleanAlertSounds(a) {
   const def = DEFAULT_CONFIG.settings.alerts.sounds;
   const out = {};
@@ -352,7 +354,7 @@ function cleanAlertSounds(a) {
   const seen = new Set();
   a.soundFiles = (Array.isArray(a.soundFiles) ? a.soundFiles : []).filter((f) => f && AUDIO_NAME.test(String(f.file || '')) && !seen.has(f.file) && seen.add(f.file))
     .slice(0, 40).map((f) => ({ file: String(f.file), name: String(f.name || f.file).slice(0, 60) }));
-  a.effect = pick1(a.effect, ALERT_EFFECTS, 'luz');
+  a.effect = pick1(OLD_EFFECTS[a.effect] || a.effect, ALERT_EFFECTS, 'luz');
   a.likeGoalEvery = Math.max(100, Math.min(10000000, Math.round(Number(a.likeGoalEvery) || 5000)));
 }
 cleanAlertSounds(config.settings.alerts);
@@ -375,8 +377,10 @@ function cleanSeason(x) {
   f.goal = clampN(f.goal, 0, 1000000000, 1000);
   f.style = pick1(f.style, ['tarjeta', 'barra', 'circulo', 'minimal', 'medalla3d'], 'tarjeta');
   const jr = config.settings.overlays.jar, ht = config.settings.overlays.heart;
-  jr.goal = clampN(jr.goal, 10, 1e9, 10000); jr.style = pick1(jr.style, ['gemas', 'monedas'], 'gemas');
-  ht.goal = clampN(ht.goal, 10, 1e10, 10000); ht.style = pick1(ht.style, ['rojo', 'dorado', 'neon'], 'rojo');
+  // estilos de antes (frasco de gemas y corazón): pasan a los tácticos (cargador y bebida de energía)
+  const OLD_JAR = { gemas: 'laton', monedas: 'dorado' }, OLD_HEART = { rojo: 'naranja', dorado: 'naranja', neon: 'azul' };
+  jr.goal = clampN(jr.goal, 10, 1e9, 10000); jr.style = pick1(OLD_JAR[jr.style] || jr.style, ['laton', 'dorado', 'trazadora'], 'laton');
+  ht.goal = clampN(ht.goal, 10, 1e10, 10000); ht.style = pick1(OLD_HEART[ht.style] || ht.style, ['naranja', 'verde', 'azul'], 'naranja');
 }
 cleanSeason(config.settings.season);
 

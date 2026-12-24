@@ -34,14 +34,14 @@
     jar: [
       ['cta', 'Lo que falta para la meta', 'Faltan {faltan} 💎 para la meta', ['faltan', 'meta', 'total']],
       ['done', 'Cuando se cumple (abajo)', '¡Meta cumplida! Gracias 💎'],
-      ['win', 'Letrero de meta cumplida', '¡META CUMPLIDA!'],
-      ['last', 'Último regalo', '{nombre} echó {diamantes} 💎', ['nombre', 'diamantes']],
-      ['empty', 'Cuando todavía no hay regalos', 'Cada regalo llena el frasco 💎'],
+      ['win', 'Letrero de meta cumplida', '¡CARGADO!'],
+      ['last', 'Último regalo', '{nombre} cargó {diamantes} 💎', ['nombre', 'diamantes']],
+      ['empty', 'Cuando todavía no hay regalos', 'Cada regalo carga una bala 💎'],
     ],
     heart: [
       ['cta', 'Lo que falta para la meta', 'Faltan {faltan} taps para la meta', ['faltan', 'meta', 'total']],
       ['level', 'Nivel', 'NIVEL {n}', ['n']],
-      ['win', 'Letrero de meta cumplida', '¡META DE TAPS!'],
+      ['win', 'Letrero de meta cumplida', '¡BOOST AL MÁXIMO!'],
       ['top', 'Quién da más taps', '👑 {nombre} va ganando', ['nombre']],
     ],
     likes: RANK,

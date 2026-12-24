@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="/tac.css">
 <title>Top taps</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Bungee&family=Teko:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/fx.css">
@@ -305,37 +306,38 @@
   .fx-on .podio .crown, .fx-on .lider .crown { display: inline-block; animation: crown calc(2.6s * var(--spd)) ease-in-out infinite; }
   @keyframes crown { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(-4px * var(--amp)); } }
   @media (prefers-reduced-motion: reduce) { body:not(.fx-on) .cinta .run { animation: none; } }
-  /* ---------- PODIO 3D: bloques de oro, plata y bronce con volumen; la foto de cada quien arriba de su bloque ---------- */
-  .podio3d .box { position: relative; width: 560px; padding: 16px 14px 14px; border-radius: 26px; box-sizing: border-box;
-    background: radial-gradient(ellipse at 50% 30%, rgba(255,214,120,.16), transparent 60%), linear-gradient(180deg, rgba(22,18,34,.92), rgba(10,9,16,.94)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.07), 0 18px 40px rgba(0,0,0,.45); }
-  .nobg .podio3d .box { background: none; box-shadow: none; }
-  .podio3d h1 { margin: 0 0 2px; text-align: center; font: 900 24px/1.1 'Outfit', sans-serif; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  /* ---------- PODIO 3D (táctico): cajas militares de madera apiladas; la foto de cada quien arriba de su caja ---------- */
+  .podio3d .box { position: relative; width: 560px; padding: 16px 14px 14px; box-sizing: border-box; clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+    background: radial-gradient(ellipse at 50% 30%, rgba(255,184,28,.12), transparent 60%), linear-gradient(180deg, rgba(22,26,16,.93), rgba(9,11,7,.95)); }
+  .podio3d .box::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: repeating-linear-gradient(-45deg, var(--tac-amber) 0 10px, #12130e 10px 20px); }
+  .nobg .podio3d .box { background: none; clip-path: none; } .nobg .podio3d .box::before { display: none; }
+  .podio3d h1 { margin: 4px 0 2px; text-align: center; font: 400 27px/1.1 var(--tac-stencil); letter-spacing: 1.5px; color: var(--tac-bone); text-shadow: 0 3px 0 rgba(0,0,0,.6); }
   .p3-stage { position: relative; height: 380px; }
   .p3-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .p3-who { position: absolute; z-index: 2; width: 170px; margin-left: -85px; text-align: center; transform: translateY(-100%); }
-  .p3-who .ph { position: relative; display: block; width: var(--ps); height: var(--ps); margin: 0 auto; border-radius: 50%; padding: 4px; background: var(--rg);
-    box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.55), 0 0 26px var(--gl); }
-  .p3-who .ph > span { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+  .p3-who { position: absolute; z-index: 2; width: 180px; margin-left: -90px; text-align: center; transform: translateY(-100%); }
+  .p3-who .ph { position: relative; display: block; width: var(--ps); height: var(--ps); margin: 0 auto; padding: 4px; background: var(--rg); clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
+    filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); }
+  .p3-who .ph > span { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%); background: #15170f; }
   .p3-who .ph img, .p3-who .ph .mv-ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .p3-who .ph .mv-ini { font-size: calc(var(--ps) * .42); }
-  .p3-who .crown { position: absolute; left: 50%; top: -30px; margin-left: -18px; font-size: 34px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
-  .p3-who .nm { display: block; margin-top: 6px; font: 900 18px/1.1 'Outfit', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
-  .p3-who .v { display: block; font: 700 28px/1 'Teko', 'Impact', sans-serif; letter-spacing: .5px; text-shadow: 0 2px 0 rgba(0,0,0,.6), 0 0 12px var(--gl); }
-  .p3-who.r0 { --ps: 96px; --rg: conic-gradient(#fff1c2, #ffc23d, #b8860b, #ffc23d, #fff1c2); --gl: rgba(255,194,61,.6); }
-  .p3-who.r1 { --ps: 74px; --rg: conic-gradient(#ffffff, #cfd8e3, #8d99a8, #cfd8e3, #ffffff); --gl: rgba(210,225,240,.45); }
-  .p3-who.r2 { --ps: 66px; --rg: conic-gradient(#ffd7b3, #d9894a, #8a4f22, #d9894a, #ffd7b3); --gl: rgba(217,137,74,.5); }
-  .p3-who.r0 .nm { font-size: 21px; } .p3-who.r0 .v { font-size: 34px; color: #ffe08a; }
-  .p3-who.empty .ph > span { display: grid; place-items: center; background: rgba(255,255,255,.08); font: 900 30px 'Outfit'; color: rgba(255,255,255,.6); }
-  .p3-num { position: absolute; z-index: 1; width: 80px; margin: 0 0 0 -40px; transform: translateY(-50%); text-align: center; pointer-events: none;
-    font: 700 64px/1 'Teko', 'Impact', sans-serif; color: rgba(255,255,255,.92); text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 14px rgba(255,255,255,.35); mix-blend-mode: overlay; }
-  .p3-num.n0 { font-size: 84px; }
-  .podio3d ol { list-style: none; margin: 6px 6px 0; padding: 0; display: grid; gap: 6px; }
-  .podio3d ol li { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 8px; border-radius: 14px; background: rgba(255,255,255,.07); }
-  .podio3d ol .pos { width: 22px; font: 700 26px/1 'Teko', sans-serif; text-align: center; color: rgba(255,255,255,.7); }
-  .podio3d ol .mv-av { position: relative; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: none; }
+  .p3-who .ph .mv-ini { font-size: calc(var(--ps) * .42); font-family: var(--tac-stencil); font-weight: 400; }
+  .p3-who .crown { position: absolute; left: 50%; top: -30px; margin-left: -17px; font-size: 32px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+  .p3-who .nm { display: inline-block; max-width: 170px; margin-top: 6px; padding: 2px 9px 1px; box-sizing: border-box; vertical-align: top; background: rgba(10,12,8,.88); border-left: 4px solid var(--gl);
+    font: 700 19px/1.15 var(--tac-cond); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p3-who .v { display: block; margin-top: 2px; font: 400 26px/1 var(--tac-stencil); letter-spacing: 1px; text-shadow: 0 3px 0 rgba(0,0,0,.65); }
+  .p3-who.r0 { --ps: 96px; --rg: linear-gradient(135deg, #fff3c4, #ffb81c 45%, #7a4f00); --gl: #ffb81c; }
+  .p3-who.r1 { --ps: 76px; --rg: linear-gradient(135deg, #ffffff, #c9d2dc 45%, #56606d); --gl: #c9d2dc; }
+  .p3-who.r2 { --ps: 68px; --rg: linear-gradient(135deg, #ffd9b8, #c9783c 45%, #5e3315); --gl: #d9894a; }
+  .p3-who.r0 .nm { font-size: 21px; } .p3-who.r0 .v { font-size: 32px; color: var(--tac-amber-2); }
+  .p3-who.empty .ph > span { display: grid; place-items: center; font: 400 30px var(--tac-stencil); color: rgba(255,255,255,.55); }
+  .p3-num { display: none; }
+  .podio3d ol { list-style: none; margin: 8px 4px 0; padding: 0; display: grid; gap: 5px; }
+  .podio3d ol li { display: flex; align-items: center; gap: 10px; padding: 5px 16px 5px 8px; background: linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border-left: 4px solid rgba(255,184,28,.7);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+  .podio3d ol .pos { width: 26px; font: 400 22px/1 var(--tac-stencil); text-align: center; color: var(--tac-amber); }
+  .podio3d ol .mv-av { position: relative; width: 34px; height: 34px; overflow: hidden; flex: none; clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%); }
   .podio3d ol .mv-av img, .podio3d ol .mv-av .mv-ini { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; font-size: 15px; }
-  .podio3d ol .nm { flex: 1; min-width: 0; font: 800 17px 'Outfit', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .podio3d ol .v { font: 700 24px/1 'Teko', sans-serif; }
+  .podio3d ol .nm { flex: 1; min-width: 0; font: 700 18px var(--tac-cond); text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .podio3d ol .v { font: 400 21px/1 var(--tac-stencil); }
 </style>
 </head>
 <body>
@@ -495,7 +497,7 @@ function buildPodio3d(s, rows, cnt, nm) {
     p3 = null;
     if (HAS_3D) {
       const cv = stageEl.querySelector('canvas');
-      p3Loading = import('/ov3d.js').then((m) => { p3 = m.podium(cv, { icon: tipo === 'gifts' || KICKS ? 'gem' : 'heart' }); placePodio3d(); }).catch((e) => console.warn('3D', e));
+      p3Loading = import('/ov3d.js').then(async (m) => { await m.ready(); p3 = m.podium(cv, { icon: tipo === 'gifts' || KICKS ? 'gem' : 'heart' }); placePodio3d(); }).catch((e) => console.warn('3D', e));
     }
   }
   stageEl.querySelector('.p3-lbl').innerHTML = [0, 1, 2].map((i) => who(rows[i], i)).join('') + [0, 1, 2].map((i) => `<span class="p3-num n${i}" data-num="${i}">${i + 1}</span>`).join('');

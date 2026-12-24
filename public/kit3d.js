@@ -38,7 +38,7 @@ export const rnd = (a, b) => a + Math.random() * (b - a);
 // Escenario: renderer transparente, cámara, luces de estudio y el "motor" que dibuja solo si hace falta.
 // ---------------------------------------------------------------------------------------------
 export class Stage3D {
-  constructor(canvas, { fov = 30, z = 14, dpr = 1.5, exposure = 1, fit = null } = {}) {
+  constructor(canvas, { fov = 30, z = 14, dpr = 1.5, exposure = 1, fit = null, shadows = false } = {}) {
     this.canvas = canvas;
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setClearColor(0x000000, 0);
@@ -47,6 +47,7 @@ export class Stage3D {
     this.renderer.toneMapping = THREE.NeutralToneMapping; // respeta mejor los colores que ACES
     this.renderer.toneMappingExposure = exposure;
     this.renderer.localClippingEnabled = true;
+    if (shadows) { this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap; }
     this.scene = new THREE.Scene();
     const pm = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -59,6 +60,13 @@ export class Stage3D {
     const rim = new THREE.DirectionalLight(0x9fd8ff, 1.4);
     rim.position.set(5, 2, -6);
     this.scene.add(key, rim, new THREE.AmbientLight(0xffffff, 0.25));
+    this.key = key; this.rim = rim;
+    if (shadows) {
+      key.castShadow = true;
+      key.shadow.mapSize.set(1024, 1024);
+      key.shadow.bias = -0.0008; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
+      this.scene.add(key.target);
+    }
     // un foco que se prende en momentos (cofre abierto, meta cumplida); siempre existe para no recompilar
     this.flashLight = new THREE.PointLight(0xffd36b, 0, 12, 1.6);
     this.scene.add(this.flashLight);
@@ -108,7 +116,8 @@ export class Stage3D {
   kick() {
     if (this.raf) return;
     this.last = performance.now();
-    const loop = (now) => {
+    const loop = () => {
+      const now = performance.now();
       const dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
       for (const j of [...this.jobs]) {
@@ -122,6 +131,14 @@ export class Stage3D {
     this.raf = requestAnimationFrame(loop);
   }
   render() { if (!this.raf) this.renderer.render(this.scene, this.camera); }
+  // Dónde caen las sombras: una caja de tamaño `size` alrededor de `center` (la luz principal las proyecta).
+  shadowBox(center, size) {
+    const k = this.key, cam = k.shadow.camera;
+    k.target.position.copy(center);
+    k.position.copy(center).add(new THREE.Vector3(-4, 6, 8).normalize().multiplyScalar(size * 2));
+    cam.left = cam.bottom = -size; cam.right = cam.top = size; cam.near = 0.1; cam.far = size * 5;
+    cam.updateProjectionMatrix();
+  }
   // Quita algo de la escena y libera lo que solo era suyo.
   drop(obj) {
     obj.parent?.remove(obj);

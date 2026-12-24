@@ -10,8 +10,8 @@ window.SCENE_TYPES = {
   matches: { name: 'Partidas PUBG', icon: '🍗', path: '/partidas.html', w: 720, h: 170 },
   tree: { name: 'Árbol de regalos', icon: '🎄', path: '/arbol.html', w: 450, h: 780 },
   followers: { name: 'Seguidores', icon: '👤', path: '/seguidores.html', w: 460, h: 260 },
-  jar: { name: 'Frasco de diamantes', icon: '🫙', path: '/frasco.html', w: 450, h: 640 },
-  heart: { name: 'Corazón de taps', icon: '❤️', path: '/corazon.html', w: 430, h: 560 },
+  jar: { name: 'Cargador de diamantes', icon: '🎯', path: '/cargador.html', w: 450, h: 640 },
+  heart: { name: 'Boost de taps', icon: '⚡', path: '/boost.html', w: 430, h: 560 },
   // Ocultos por ahora (no se usan). Para regresarlos, quita hidden: true aquí y en las secciones del panel.
   rank: { name: 'Camino a Conquistador', icon: '🏅', path: '/rango.html', w: 620, h: 330, hidden: true },
   countdown: { name: 'Cuenta regresiva', icon: '⏳', path: '/cuenta.html', w: 620, h: 230, hidden: true },

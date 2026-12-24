@@ -1,0 +1,42 @@
+/* StreamV2 — estilo táctico (battle royale): letras de esténcil, cinta de peligro y paneles de HUD.
+   Lo usan las alertas Airdrop / Granada / Botín y los overlays 3D tácticos. Las letras vienen con la app (sin internet). */
+@font-face { font-family: 'Black Ops One'; font-weight: 400; font-display: block;
+  src: url(/vendor/fonts/black-ops-one-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Black Ops One'; font-weight: 400; font-display: block;
+  src: url(/vendor/fonts/black-ops-one-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Saira Condensed'; font-weight: 600; font-display: block; src: url(/vendor/fonts/saira-condensed-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+FEFF; }
+@font-face { font-family: 'Saira Condensed'; font-weight: 700; font-display: block; src: url(/vendor/fonts/saira-condensed-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+FEFF; }
+@font-face { font-family: 'Saira Condensed'; font-weight: 800; font-display: block; src: url(/vendor/fonts/saira-condensed-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+FEFF; }
+@font-face { font-family: 'Saira Condensed'; font-weight: 600; font-display: block; src: url(/vendor/fonts/saira-condensed-latin-ext-600-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+A720-A7FF; }
+@font-face { font-family: 'Saira Condensed'; font-weight: 700; font-display: block; src: url(/vendor/fonts/saira-condensed-latin-ext-700-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+A720-A7FF; }
+@font-face { font-family: 'Saira Condensed'; font-weight: 800; font-display: block; src: url(/vendor/fonts/saira-condensed-latin-ext-800-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+A720-A7FF; }
+
+:root {
+  /* ámbar de HUD, verde olivo, rojo de bengala, hueso de esténcil */
+  --tac-amber: #ffb81c; --tac-amber-2: #ffe08a; --tac-olive: #4d5a2e; --tac-olive-2: #2c3320;
+  --tac-flare: #ff3b1f; --tac-bone: #efe9d6; --tac-ink: #0a0c08; --tac-panel: rgba(12, 15, 10, .84);
+  --tac-stencil: 'Black Ops One', 'Impact', sans-serif; --tac-cond: 'Saira Condensed', 'Arial Narrow', sans-serif;
+}
+/* Rareza como en los juegos: gris, azul, morado, dorado */
+.tac-r0 { --tc: #d7dbe0; --tc2: #ffffff; --tg: rgba(215,219,224,.35); }
+.tac-r1 { --tc: #3fa2ff; --tc2: #cfe7ff; --tg: rgba(63,162,255,.5); }
+.tac-r2 { --tc: #b75dff; --tc2: #ecd7ff; --tg: rgba(183,93,255,.5); }
+.tac-r3 { --tc: #ffb81c; --tc2: #fff0bf; --tg: rgba(255,184,28,.6); }
+
+/* Cinta de peligro amarilla y negra */
+.tac-tape { background: repeating-linear-gradient(-45deg, var(--tac-amber) 0 12px, #14140f 12px 24px); }
+/* Esquinas de mira de HUD alrededor de algo (usa ::before y ::after) */
+.tac-brackets { position: relative; }
+.tac-brackets::before, .tac-brackets::after { content: ''; position: absolute; inset: -10px; pointer-events: none;
+  --b: 4px; --l: 26%; --col: var(--tc, var(--tac-amber));
+  background:
+    linear-gradient(var(--col), var(--col)) top left / var(--l) var(--b) no-repeat,
+    linear-gradient(var(--col), var(--col)) top left / var(--b) var(--l) no-repeat,
+    linear-gradient(var(--col), var(--col)) bottom right / var(--l) var(--b) no-repeat,
+    linear-gradient(var(--col), var(--col)) bottom right / var(--b) var(--l) no-repeat; }
+.tac-brackets::after { transform: scaleX(-1); }
+/* Panel de HUD con esquinas cortadas */
+.tac-panel { background: var(--tac-panel); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
