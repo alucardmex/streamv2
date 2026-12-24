@@ -1,6 +1,7 @@
-**🎬 Airdrop cine: primera alerta hecha en Blender**
+**Más alertas de cine hechas en Blender 🎬**
 
-- Efecto nuevo en Alertas → efecto: **🎬 Airdrop cine**. Es una animación de cine con luz y sombras realistas: la caja V2 SUPPLY baja en paracaídas con humo rojo, aterriza, la tapa sale volando, se abre, salta el botín y la foto sale de adentro
-- Es un video con fondo transparente, así que se ve igual en cualquier compu (no necesita 3D en OBS)
+- **✈️ Avión cine** (Alertas → efecto): un avión de carga cruza el cielo y suelta la caja V2 SUPPLY; se abre el paracaídas, aterriza, se abre y la foto sale de adentro
+- **💥 Granada cine:** una granada entra rodando, echa chispas y explota con fuego, humo negro y escombros; la foto sale de la explosión
+- Las alertas de cine ahora esperan a que su video esté listo, así la foto sale justo a tiempo aunque la compu esté ocupada
 
-**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.36.0 lista", toca **Actualizar**.
+**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.37.0 lista", toca **Actualizar**.
