@@ -1,7 +1,7 @@
-**Más alertas de cine hechas en Blender 🎬**
+**Overlays hechos en Blender y la sección de Overlays en cuadros**
 
-- **✈️ Avión cine** (Alertas → efecto): un avión de carga cruza el cielo y suelta la caja V2 SUPPLY; se abre el paracaídas, aterriza, se abre y la foto sale de adentro
-- **💥 Granada cine:** una granada entra rodando, echa chispas y explota con fuego, humo negro y escombros; la foto sale de la explosión
-- Las alertas de cine ahora esperan a que su video esté listo, así la foto sale justo a tiempo aunque la compu esté ocupada
+- **Overlays en cuadros:** en Overlays ahora ves un cuadro por overlay. Toca uno y se abren solo sus opciones, con la vista previa a la vista; regresa con **← Todos los overlays** o pasa al siguiente con **Siguiente ›**. Ya no hay que bajar tanto
+- **Cargador, Boost, Escuadrón, Sartén y Placas rehechos en Blender**, con la misma calidad que las alertas de cine: cargador transparente con balas de latón, lata de energía con barra de boost, cajas militares de madera, sartén con aro dorado y placas militares con cadena
+- Los números, nombres y fotos siguen en vivo encima de la imagen, y ya no necesitan 3D en OBS
 
-**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.37.0 lista", toca **Actualizar**.
+**Si ya tienes StreamV2:** se actualiza solo. Cuando veas "Versión 1.38.0 lista", toca **Actualizar**.

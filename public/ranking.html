@@ -312,7 +312,7 @@
   .podio3d .box::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: repeating-linear-gradient(-45deg, var(--tac-amber) 0 10px, #12130e 10px 20px); }
   .nobg .podio3d .box { background: none; clip-path: none; } .nobg .podio3d .box::before { display: none; }
   .podio3d h1 { margin: 4px 0 2px; text-align: center; font: 400 27px/1.1 var(--tac-stencil); letter-spacing: 1.5px; color: var(--tac-bone); text-shadow: 0 3px 0 rgba(0,0,0,.6); }
-  .p3-stage { position: relative; height: 380px; }
+  .p3-stage { position: relative; height: 380px; margin: 26px -8px 0; }
   .p3-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
   .p3-who { position: absolute; z-index: 2; width: 180px; margin-left: -90px; text-align: center; transform: translateY(-100%); }
   .p3-who .ph { position: relative; display: block; width: var(--ps); height: var(--ps); margin: 0 auto; padding: 4px; background: var(--rg); clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
@@ -344,6 +344,7 @@
 <div class="stage" id="stage"><div id="root"></div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/fx.js"></script>
+<script src="/ovimg.js"></script>
 <script src="/text-style.js"></script>
 <script src="/texts.js"></script>
 <script src="/faces.js"></script>
@@ -480,7 +481,7 @@ function buildMvpk(s, rows) {
   }
 }
 
-// ---- Podio 3D (los bloques se dibujan con ov3d.js; las fotos, nombres y números son HTML encima)
+// ---- Escuadrón (estilo podio3d): las cajas son una imagen hecha en Blender (ovimg.js); las fotos, nombres y números son HTML encima
 let p3 = null, p3Loading = null;
 const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 function buildPodio3d(s, rows, cnt, nm) {
@@ -495,10 +496,9 @@ function buildPodio3d(s, rows, cnt, nm) {
     root.dataset.p3 = s.title;
     stageEl = root.querySelector('.p3-stage');
     p3 = null;
-    if (HAS_3D) {
-      const cv = stageEl.querySelector('canvas');
-      p3Loading = import('/ov3d.js').then(async (m) => { await m.ready(); p3 = m.podium(cv, { icon: tipo === 'gifts' || KICKS ? 'gem' : 'heart' }); placePodio3d(); }).catch((e) => console.warn('3D', e));
-    }
+    // las cajas son una imagen hecha en Blender; las fotos y números van encima
+    p3 = OvImg.podium(stageEl.querySelector('canvas'));
+    requestAnimationFrame(placePodio3d);
   }
   stageEl.querySelector('.p3-lbl').innerHTML = [0, 1, 2].map((i) => who(rows[i], i)).join('') + [0, 1, 2].map((i) => `<span class="p3-num n${i}" data-num="${i}">${i + 1}</span>`).join('');
   root.querySelector('ol').innerHTML = rest;

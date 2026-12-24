@@ -17,7 +17,12 @@
   .nobg .box { background: none; clip-path: none; } .nobg .box::before { display: none; }
   .t { margin: 2px 0 0; text-align: center; font: 400 26px/1.1 var(--tac-stencil); letter-spacing: 1.5px; color: var(--tac-bone); text-shadow: 0 3px 0 rgba(0,0,0,.6); }
   .mag { position: relative; height: 430px; margin: 0 -14px; }
-  .mag canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* el cargador (imagen) a la izquierda; los estilos cambian el tono del latón */
+  .mag .mag-img { right: auto; width: 420px; }
+  .dorado .mag-img > img { filter: saturate(1.35) brightness(1.12) contrast(1.05); }
+  .trazadora .mag-img > img { filter: hue-rotate(-28deg) saturate(1.5); }
+  .mag-img.load > img { animation: magLoad .28s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes magLoad { 40% { transform: translateY(6px); } }
   /* contador de munición como el del juego */
   .hud { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
   .pct { font: 400 74px/.9 var(--tac-stencil); letter-spacing: 1px; text-shadow: 3px 3px 0 #0a0c08, 0 6px 0 rgba(255,184,28,.45), 0 0 22px rgba(255,184,28,.35); }
@@ -55,6 +60,7 @@
 <div class="stage" id="stage"><div id="root"></div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/fx.js"></script>
+<script src="/ovimg.js"></script>
 <script src="/text-style.js"></script>
 <script src="/faces.js"></script>
 <script src="/texts.js"></script>
@@ -80,110 +86,40 @@ function settings() {
 const goalOf = () => Math.max(1, Number(cfg.goal) || 10000);
 const data = () => (demo ? demo : P.get('demo') === '1' && !total ? { total: Math.round(goalOf() * 0.62), last: { name: 'Lupita', avatar: demoFace(0), diamonds: 500 } } : { total: total || 0, last: lastGift });
 
-// ---------- 3D ----------
-const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-let K = null, TT = null, st = null, mag = null, holder = null, shown = 0, styleNow = '';
-const rounds = []; // las balas que ya están en el cargador
+// ---------- Imagen (hecha en Blender) ----------
+// Hay un cuadro por cada cantidad de balas (0 a 30): al llegar regalos se pasan los cuadros uno por uno.
 const CAP = 30;
-async function init3d(canvas) {
-  K = await import('/kit3d.js');
-  TT = await import('/tac3d.js');
-  await TT.ready();
-  st = new K.Stage3D(canvas, { fov: 28, z: 9, shadows: true });
-  st.camera.position.set(0, 0.6, 9);
-  st.camera.lookAt(0, -0.05, 0);
-  holder = new K.THREE.Group();
-  st.scene.add(holder);
-  const floor = TT.shadowCatcher(10, 0.45); floor.position.y = -1.95; st.scene.add(floor);
-  st.shadowBox(new K.THREE.Vector3(0, -1, 0), 3.4);
-  buildMag();
-  sync(false);
+const MAG = (n) => `/fx/ov/cargador/mag_${String(n).padStart(2, '0')}.webp`;
+const magPre = [];
+for (let i = 0; i <= CAP; i++) { const im = new Image(); im.src = MAG(i); magPre.push(im); }
+let magBox = null, magImg = null, shown = -1, stepT = 0;
+function mountMag(holder) {
+  if (!magBox) {
+    magBox = document.createElement('div'); magBox.className = 'ovi mag-img';
+    magBox.innerHTML = `<img class="still" alt=""><span class="glint"></span>`;
+    magImg = magBox.querySelector('img');
+  }
+  holder.prepend(magBox);
 }
-function buildMag() {
-  if (mag) { holder.remove(mag); rounds.splice(0); }
-  styleNow = settings().style;
-  mag = TT.magazine(styleNow);
-  // el cargador queda a la izquierda (a la derecha va el contador)
-  mag.position.set(-1.05, 1.72, 0);
-  holder.add(mag);
-  holder.rotation.set(0, -0.2, 0.04);
-  shown = 0;
-}
-// La bala que va en el lugar i.
-function placeRound(r, i) { const s = mag.userData.slots[i]; r.position.set(s.x, s.y, s.z); r.rotation.set(0, 0, s.rz); }
-function placeFollower(n) {
-  const f = mag.userData.follower, sl = mag.userData.slots;
-  f.visible = n < CAP;
-  if (n >= CAP) return;
-  const p = mag.userData.at(n === 0 ? 0.985 : sl[n - 1].t - 0.05);
-  f.position.set(p.x, p.y, 0); f.rotation.set(0, 0, p.rz);
-}
-// Pone en el cargador las balas que tocan según lo que llevan; las nuevas entran por arriba.
+const bounce = () => { magBox.classList.remove('load'); void magBox.offsetWidth; magBox.classList.add('load'); };
 function sync(animate = true) {
-  if (!st) return;
-  if (styleNow !== settings().style) { buildMag(); animate = false; }
-  const p = Math.min(1, data().total / goalOf());
-  const want = Math.round(p * CAP);
-  if (want < shown) {
-    rounds.splice(want).forEach((o) => st.drop(o));
-    shown = want; placeFollower(shown); st.render();
-    return;
-  }
-  if (want === shown) { placeFollower(shown); st.render(); return; }
-  const fall = animate && FX.on && P.get('animacion') !== '0' ? Math.min(want - shown, 12) : 0;
-  let pending = 0;
-  for (let i = shown; i < want; i++) {
-    const r = mag.userData.makeRound();
-    mag.add(r);
-    rounds.push(r);
-    const k = i - (want - fall);
-    if (k < 0) { placeRound(r, i); continue; }
-    // entra por los labios de arriba y baja por el arco hasta su lugar
-    const sl = mag.userData.slots[i];
-    r.visible = false;
-    pending++;
-    const delay = k * 90, dur = 260 + (1 - sl.t) * 260;
-    st.animate((dt, t) => {
-      const tt = t - delay;
-      if (tt < 0) return true;
-      r.visible = true;
-      const e = Math.min(1, tt / dur);
-      const q = K.ease.out(e);
-      const tp = -0.25 + (sl.t + 0.25) * q;
-      const a = mag.userData.at(Math.max(0, tp), i % 2 ? 1 : -1);
-      r.position.set(a.x, tp < 0 ? a.y - tp * 2.2 : a.y, sl.z * Math.min(1, q * 2));
-      r.rotation.set(0, 0, Math.max(0, tp) * 0.52);
-      if (e < 1) return true;
-      placeRound(r, i);
-      if (--pending === 0) st.tween(160, (e2, kk) => { holder.position.y = -Math.sin(kk * Math.PI) * 0.04; }, K.ease.linear).then(() => { holder.position.y = 0; });
-      return false;
-    });
-  }
-  shown = want;
-  placeFollower(shown);
-  if (!fall) st.render();
+  if (!magImg) return;
+  const want = Math.round(Math.min(1, data().total / goalOf()) * CAP);
+  if (want === shown) return;
+  clearInterval(stepT);
+  if (!animate || shown < 0 || want < shown || !FX.on || P.get('animacion') === '0') { shown = want; magImg.src = MAG(shown); return; }
+  // las balas nuevas entran una por una
+  stepT = setInterval(() => {
+    shown++; magImg.src = MAG(shown);
+    if (shown >= want) { clearInterval(stepT); bounce(); }
+  }, 70);
 }
-// Meta cumplida: el cargador brilla, tiembla y salen casquillos volando.
-async function celebrate3d() {
-  if (!st) return;
-  const { THREE } = K;
-  const bits = new K.Bits(st, { gravity: -16, life: 2.2, floor: -1.94, bounce: 0.35 });
-  for (let i = 0; i < 22; i++) {
-    const r = TT.cartridge();
-    bits.add(r, { p: new THREE.Vector3(-0.9 + K.rnd(-0.2, 0.2), 1.9, K.rnd(-0.2, 0.3)), v: new THREE.Vector3(K.rnd(1, 5), K.rnd(6, 10), K.rnd(-1, 2.5)),
-      spin: new THREE.Vector3(K.rnd(-12, 12), K.rnd(-12, 12), K.rnd(-12, 12)), scale: 0.5, delay: i * 0.05, life: K.rnd(1.5, 2.2) });
-  }
-  const fx = new TT.Fx(st);
-  for (let i = 0; i < 26; i++) {
-    const d = new THREE.Vector3(K.rnd(-1, 1), K.rnd(0.2, 1), K.rnd(0, 1)).normalize();
-    fx.add({ p: new THREE.Vector3(-1, 1.9, 0.3), v: d.multiplyScalar(K.rnd(3, 7)), size: 0.06, size2: 0.02, life: K.rnd(0.4, 0.8), c0: 0xfff2b0, c1: 0xff7a12, alpha: 1, add: true, grav: -10, stretch: 0.06, delay: i * 0.02 });
-  }
-  st.flashLight.color.set(0xffc060); st.flashLight.position.set(-0.6, 0.6, 2.4); st.flashLight.distance = 12;
-  const fly = bits.run();
-  await st.tween(1500, (e, k) => { st.flashLight.intensity = 55 * Math.sin(k * Math.PI); holder.rotation.z = 0.04 + Math.sin(k * Math.PI * 8) * 0.03 * (1 - k); }, K.ease.linear);
-  st.flashLight.intensity = 0; holder.rotation.z = 0.04;
-  await fly; await fx.done();
-  st.render();
+// Meta cumplida: el cargador brilla, tiembla y salen chispas
+function celebrate3d() {
+  if (!magBox) return;
+  ['shake', 'flash'].forEach((c) => { magBox.classList.remove(c); void magBox.offsetWidth; magBox.classList.add(c); });
+  const r = magBox.getBoundingClientRect(), h = magBox.parentElement.getBoundingClientRect();
+  OvImg.sparks(magBox.parentElement, r.width * 0.3, r.height * 0.1, 24);
 }
 
 // ---------- HTML ----------
@@ -197,11 +133,7 @@ function build() {
     <div class="info"><span class="num"><span class="tx-value"><span data-c="total"></span> <small></small></span></span></div><div class="cta"><span class="tx-msg"></span></div>
     ${s.showLast ? '<div class="last"></div>' : ''}</div>`;
   FX.decorate(root.querySelector('.box'));
-  const holder = root.querySelector('.mag');
-  if (!build.cv) build.cv = document.createElement('canvas');
-  holder.prepend(build.cv);
-  if (HAS_3D && !build.loading) build.loading = init3d(build.cv).catch((e) => console.warn('3D', e));
-  else if (st) { st.resize(); st.render(); }
+  mountMag(root.querySelector('.mag'));
 }
 let prevTotal = null;
 function render(evt) {

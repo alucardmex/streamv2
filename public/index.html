@@ -606,6 +606,27 @@
   .pv-bar b { font: 700 15px var(--display); }
   .pv-bar .hint { flex-basis: 100%; margin: 0; }
   .pv-bar .grow { flex: 1; }
+  /* ---- Overlays en cuadros: cada overlay es un cuadro; al tocarlo se abren sus opciones (sin scroll largo) ---- */
+  .ov-grid { max-width: 1180px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin: 4px 0 24px; }
+  .ov-tile { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 172px; padding: 16px 16px 14px; text-align: left; color: var(--text); font: inherit;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px; cursor: pointer; transition: border-color .15s, transform .15s, background .15s; }
+  .ov-tile:hover { border-color: var(--chat); background: var(--raised); transform: translateY(-2px); }
+  .ov-tile:focus-visible { outline: 3px solid var(--voice); outline-offset: 2px; }
+  .ov-tile .ic { width: 52px; height: 52px; display: grid; place-items: center; font-size: 30px; border-radius: 14px; background: var(--raised); border: 1px solid var(--line); }
+  .ov-tile:hover .ic { background: var(--ink); }
+  .ov-tile h3 { margin: 0; font: 800 17px/1.2 var(--display); }
+  .ov-tile p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ov-tile .meta { margin-top: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+  .ov-tile .chip { padding: 3px 9px; border-radius: 99px; background: var(--ink); color: var(--chat); font-weight: 700; }
+  .ov-tile .go { margin-left: auto; font-weight: 700; color: var(--text); }
+  .ov-tile.season-tile { border-color: rgba(255,90,90,.35); }
+  .ov-back-bar { max-width: 1180px; display: none; align-items: center; gap: 10px; margin: 0 0 14px; }
+  .ov-back-bar .grow { flex: 1; }
+  #view-overlays.ov-detail .ov-back-bar { display: flex; }
+  #view-overlays.ov-detail .ov-grid, #view-overlays.ov-detail > .lede { display: none; }
+  #view-overlays:not(.ov-detail) .studio, #view-overlays:not(.ov-detail) .season, #view-overlays .pv-bar { display: none; }
+  #view-overlays.ov-detail .st-preview { position: sticky; top: calc(var(--top) + 14px); }
+  #view-overlays.ov-detail .studio:not(.ov-shown), #view-overlays.ov-detail .season:not(.ov-shown) { display: none; }
   .season { max-width: 1180px; margin: 0 0 22px; padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(255,90,90,.35);
     background: radial-gradient(ellipse at 0 0, rgba(255,60,80,.16), transparent 60%), radial-gradient(ellipse at 100% 100%, rgba(40,200,110,.14), transparent 60%), var(--surface); }
   .season-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
@@ -1289,6 +1310,9 @@
   <main class="view" id="view-overlays" role="tabpanel">
     <h1>Overlays</h1>
     <p class="lede">En OBS o TikTok LIVE Studio agrega una fuente de navegador con cada link. Elige el estilo aquí: tu stream se actualiza solo, sin volver a pegar el link.</p>
+    <div class="ov-grid" id="ov-grid" aria-label="Tus overlays"></div>
+    <div class="ov-back-bar"><button type="button" class="btn quiet" data-ov-back>← Todos los overlays</button><span class="grow"></span>
+      <button type="button" class="btn sm quiet" data-ov-step="-1" aria-label="Overlay anterior">‹ Anterior</button><button type="button" class="btn sm quiet" data-ov-step="1" aria-label="Overlay siguiente">Siguiente ›</button></div>
     <div class="pv-bar" id="pv-bar">
       <b id="pv-count">Vistas previas</b><span class="grow"></span>
       <button type="button" class="btn sm" data-pv-all="1">Prender todas</button>
@@ -1311,10 +1335,10 @@
     </section>
 
     <section class="studio" data-ov="jar" data-path="/cargador.html">
-      <div class="st-head"><div><h2>🎯 Cargador de diamantes (3D)</h2><p>Un cargador de rifle en 3D, estilo battle royale, que se carga de balas con los diamantes de los regalos de este live (30 balas = tu meta). Quien manda un regalo sale arriba y sus balas entran al cargador. Al llenarse dice ¡CARGADO! y salen casquillos volando.</p></div><div class="st-link"></div></div>
+      <div class="st-head"><div><h2>🎯 Cargador de diamantes</h2><p>Un cargador de rifle hecho en Blender, estilo battle royale, que se carga de balas con los diamantes de los regalos de este live (30 balas = tu meta). Quien manda un regalo sale arriba y sus balas entran una por una. Al llenarse dice ¡CARGADO! y el cargador brilla.</p></div><div class="st-link"></div></div>
       <div class="st-body">
         <div class="st-side">
-          <div class="styles" role="radiogroup" aria-label="Estilo de 🎯 Cargador de diamantes (3D)"></div>
+          <div class="styles" role="radiogroup" aria-label="Estilo de 🎯 Cargador de diamantes"></div>
           <div class="fields">
             <label class="field">Título <input type="text" data-key="overlays.jar.title" placeholder="Escribe un título" maxlength="60"></label>
             <label class="field">Meta de diamantes <input type="number" min="10" max="10000000000" data-key="overlays.jar.goal"></label>
@@ -1327,15 +1351,15 @@
           <div class="st-text"></div>
           <div class="st-anim"></div>
         </div>
-        <div class="st-preview"><iframe title="Vista previa de 🎯 Cargador de diamantes (3D)" data-src="/cargador.html?demo=1"></iframe><span class="hint">Vista previa. Si todavía no hay datos se muestra un ejemplo.</span></div>
+        <div class="st-preview"><iframe title="Vista previa de 🎯 Cargador de diamantes" data-src="/cargador.html?demo=1"></iframe><span class="hint">Vista previa. Si todavía no hay datos se muestra un ejemplo.</span></div>
       </div>
     </section>
 
     <section class="studio" data-ov="heart" data-path="/boost.html">
-      <div class="st-head"><div><h2>⚡ Boost de taps (3D)</h2><p>Una bebida de energía en 3D con su barra de boost de 4 partes, estilo battle royale, que se llena con los taps del live. Al llenarse la lata se abre con espuma, sube de nivel y empieza otra vez con la misma meta.</p></div><div class="st-link"></div></div>
+      <div class="st-head"><div><h2>⚡ Boost de taps</h2><p>Una bebida de energía hecha en Blender con su barra de boost de 4 partes, estilo battle royale, que se llena con los taps del live. Al llenarse la lata se abre con espuma, sube de nivel y empieza otra vez con la misma meta.</p></div><div class="st-link"></div></div>
       <div class="st-body">
         <div class="st-side">
-          <div class="styles" role="radiogroup" aria-label="Estilo de ⚡ Boost de taps (3D)"></div>
+          <div class="styles" role="radiogroup" aria-label="Estilo de ⚡ Boost de taps"></div>
           <div class="fields">
             <label class="field">Título <input type="text" data-key="overlays.heart.title" placeholder="Escribe un título" maxlength="60"></label>
             <label class="field">Taps para llenarlo <input type="number" min="10" max="10000000000" data-key="overlays.heart.goal"></label>
@@ -1348,7 +1372,7 @@
           <div class="st-text"></div>
           <div class="st-anim"></div>
         </div>
-        <div class="st-preview"><iframe title="Vista previa de ⚡ Boost de taps (3D)" data-src="/boost.html?demo=1"></iframe><span class="hint">Vista previa. Si todavía no hay datos se muestra un ejemplo.</span></div>
+        <div class="st-preview"><iframe title="Vista previa de ⚡ Boost de taps" data-src="/boost.html?demo=1"></iframe><span class="hint">Vista previa. Si todavía no hay datos se muestra un ejemplo.</span></div>
       </div>
     </section>
 
@@ -3082,6 +3106,7 @@ function renderStudios() {
     st.querySelector('.st-link').innerHTML = `<code>${esc(url)}</code><span class="hint">Tamaño sugerido ${OV_SIZE[key][cur] || ''}</span>
       <button class="btn sm" data-copy="${esc(url)}">Copiar link</button><button class="btn sm quiet" data-open-path="${esc(st.dataset.path)}">Abrir</button>`;
   });
+  try { if (!ovOpen) renderOvGrid(); } catch { /* todavía no se arma la sección */ }
 }
 // ---------------------------------------------------------------- texto de los overlays (tamaño, tipografía, color)
 const TX_PARTS = {
@@ -4392,24 +4417,24 @@ function frameLive(f, live) {
 function syncPreviews() {
   const ov = viewOpen('overlays');
   $$('.studio[data-ov]').forEach((st) => {
-    const on = !!pvOn[st.dataset.ov];
+    const on = pvOn[st.dataset.ov] !== false; // con un solo overlay abierto, la vista previa va prendida (a menos que la apagues)
     st.querySelector('.st-preview').classList.toggle('pv-is-off', !on);
     const sw = st.querySelector('[data-pv]');
     if (sw) sw.checked = on;
-    frameLive(st.querySelector('.st-preview iframe'), ov && on && !st.hidden);
+    frameLive(st.querySelector('.st-preview iframe'), ov && on && !st.hidden && ovOpen === st.dataset.ov);
   });
   frameLive($('#al-frame'), viewOpen('alerts'));
   frameLive($('#kk-frame'), viewOpen('kick'));
   scFrames.forEach((el) => frameLive(el.querySelector('iframe'), sceneLive()));
   $('#sc-pv').checked = scPv;
   $('#sc-canvas')?.classList.toggle('pv-off-scene', !scPv);
-  const all = visibleStudios(), on = all.filter((st) => pvOn[st.dataset.ov]).length;
+  const all = visibleStudios(), on = all.filter((st) => pvOn[st.dataset.ov] !== false).length;
   $('#pv-count').textContent = !on ? 'Vistas previas apagadas' : on === all.length ? 'Todas las vistas previas prendidas' : `${on} de ${all.length} vistas previas prendidas`;
   $('[data-pv-all="1"]').hidden = on === all.length;
   $('[data-pv-all="0"]').hidden = !on;
 }
 function setPreview(key, on) {
-  if (on) pvOn[key] = true; else delete pvOn[key];
+  pvOn[key] = !!on;
   store.set('ov-prev', JSON.stringify(pvOn));
   syncPreviews();
 }
@@ -4438,7 +4463,7 @@ document.addEventListener('click', (e) => {
   const all = e.target.closest('[data-pv-all]');
   if (all) {
     const on = all.dataset.pvAll === '1';
-    visibleStudios().forEach((st) => { if (on) pvOn[st.dataset.ov] = true; else delete pvOn[st.dataset.ov]; });
+    visibleStudios().forEach((st) => { pvOn[st.dataset.ov] = on; });
     store.set('ov-prev', JSON.stringify(pvOn));
     syncPreviews();
   }
@@ -4457,7 +4482,62 @@ setInterval(() => {
   });
 }, 400);
 
+// ---------------------------------------------------------------- overlays en cuadros
+// La sección muestra un cuadro por overlay; al tocarlo se abre solo ese (con su vista previa).
+const OV_ICONS = { season: '❄️', jar: '🎯', heart: '⚡', followers: '👥', tree: '🎄', topGift: '🏆', timer: '⏱️', matches: '🎮', likes: '❤️', gifts: '🎁', rank: '🏅', countdown: '⏳' };
+let ovOpen = store.get('ov-open') || '';
+const ovKeys = () => ['season', ...visibleStudios().map((st) => st.dataset.ov)];
+function ovStyleName(key) {
+  const cur = settings?.overlays?.[key]?.style;
+  return (OV_STYLES[key] || []).find(([id]) => id === cur)?.[1] || '';
+}
+function renderOvGrid() {
+  const grid = $('#ov-grid');
+  if (!grid) return;
+  const tiles = [];
+  const se = $('#view-overlays .season');
+  if (se) {
+    const state = se.querySelector('[data-season-state]')?.textContent || '';
+    tiles.push(`<button type="button" class="ov-tile season-tile" data-ov-open="season"><span class="ic" aria-hidden="true">${OV_ICONS.season}</span>
+      <h3>Temporada navideña</h3><p>Luces, nieve, gorro de Santa y sonidos navideños para todos tus overlays y alertas.</p>
+      <span class="meta">${state ? `<span class="chip">${esc(state)}</span>` : ''}<span class="go">Abrir ›</span></span></button>`);
+  }
+  visibleStudios().forEach((st) => {
+    const key = st.dataset.ov;
+    const name = (st.querySelector('.st-head h2')?.textContent || key).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
+    const desc = st.querySelector('.st-head p')?.textContent || '';
+    const sty = ovStyleName(key);
+    tiles.push(`<button type="button" class="ov-tile" data-ov-open="${key}"><span class="ic" aria-hidden="true">${OV_ICONS[key] || '🧩'}</span>
+      <h3>${esc(name)}</h3><p>${esc(desc)}</p>
+      <span class="meta">${sty ? `<span class="chip">${esc(sty)}</span>` : ''}<span class="go">Abrir ›</span></span></button>`);
+  });
+  grid.innerHTML = tiles.join('');
+}
+function openOv(key) {
+  if (key && !ovKeys().includes(key)) key = '';
+  ovOpen = key;
+  store.set('ov-open', key);
+  const v = $('#view-overlays');
+  v.classList.toggle('ov-detail', !!key);
+  $$('#view-overlays .studio, #view-overlays .season').forEach((el) => el.classList.toggle('ov-shown', key === 'season' ? el.classList.contains('season') : el.dataset.ov === key));
+  if (!key) renderOvGrid();
+  v.scrollIntoView?.({ block: 'start' });
+  window.scrollTo?.(0, 0);
+  if (pvReady) syncPreviews();
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-ov-open]');
+  if (t) { openOv(t.dataset.ovOpen); return; }
+  if (e.target.closest('[data-ov-back]')) { const was = ovOpen; openOv(''); $(`[data-ov-open="${was}"]`)?.focus(); return; }
+  const stp = e.target.closest('[data-ov-step]');
+  if (stp) { const ks = ovKeys(); const i = ks.indexOf(ovOpen); openOv(ks[(i + Number(stp.dataset.ovStep) + ks.length) % ks.length]); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ovOpen && viewOpen('overlays') && !e.target.closest('input, textarea, select, dialog')) openOv(''); });
+$$('.tab[data-view=overlays], [data-goto=overlays]').forEach((t) => t.addEventListener('click', () => { if (!ovOpen) renderOvGrid(); }));
+
 pvReady = true;
+renderOvGrid();
+openOv(ovOpen);
 syncPreviews();
 
 // ---------------------------------------------------------------- app de escritorio

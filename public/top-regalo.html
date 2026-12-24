@@ -209,7 +209,7 @@
   .nobg .trofeo3d .card { background: none; clip-path: none; } .nobg .trofeo3d .card::before { display: none; }
   .trofeo3d .t { font: 400 23px/1.15 var(--tac-stencil); letter-spacing: 1.2px; color: var(--tac-bone); text-shadow: 0 3px 0 rgba(0,0,0,.6); }
   .t3-space { position: relative; height: 310px; margin: 2px -16px 0; }
-  .t3-space canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .t3-space .ovi-host { position: absolute; inset: 0; }
   .t3-ph { position: absolute; z-index: 2; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; padding: 4px; transform: scaleY(var(--sy, 1)); background: conic-gradient(#fff1c2, #ffb81c, #8a5a00, #ffb81c, #fff1c2);
     box-shadow: 0 0 0 3px rgba(20,14,0,.55), inset 0 0 12px rgba(0,0,0,.5), 0 0 26px rgba(255,184,28,.55); }
   .t3-ph > span { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
@@ -238,6 +238,7 @@
 <script src="/text-style.js"></script>
 <script src="/texts.js"></script>
 <script src="/fx.js"></script>
+<script src="/ovimg.js"></script>
 <script>
 const P = new URLSearchParams(location.search);
 // ?plataforma=kick muestra el Kick más grande (mismo estilo que el regalo más caro).
@@ -347,7 +348,7 @@ function render(isRecord = false) {
   lastKey = key;
 }
 
-// ---- Trofeo 3D: la copa es 3D (ov3d.js) y se queda; la foto, el nombre y los números son HTML encima.
+// ---- Sartén (estilo trofeo3d): imagen hecha en Blender (ovimg.js); la foto, el nombre y los números son HTML encima.
 const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 let t3 = null, t3cv = null, t3pending = null;
 function renderTrofeo3d(s, g, { img, gift, val, nm, T, badge, rar, isRecord }) {
@@ -356,17 +357,17 @@ function renderTrofeo3d(s, g, { img, gift, val, nm, T, badge, rar, isRecord }) {
   root.innerHTML = `<div class="fxw"><div class="card">${g ? badge : ''}${T ? `<div class="t tx-title">${T}</div>` : ''}<div class="t3-space">${ph}</div>
     ${g ? `<div class="n">${nm}</div><div class="g">${TX('sent')} ${gift}</div><div class="v">${val}</div>` : `<div class="empty-msg">¡Sé el primero en mandar un regalo!</div>`}</div></div>`;
   const space = root.querySelector('.t3-space');
-  // el canvas 3D se reusa (no se crea uno nuevo cada vez)
-  if (!t3cv) t3cv = document.createElement('canvas');
+  // la sartén es una imagen hecha en Blender (se reusa); la foto va encima
+  if (!t3cv) { t3cv = document.createElement('div'); t3cv.className = 'ovi-host'; t3 = OvImg.trophy(t3cv); }
   space.prepend(t3cv);
   const place = () => {
     const at = t3 ? t3.photoAt() : [200, 140];
     const p = root.querySelector('.t3-ph');
     if (p) { p.style.left = `${at[0]}px`; p.style.top = `${at[1]}px`; p.style.setProperty('--sy', t3?.squash || 1); }
   };
-  if (HAS_3D && !t3 && !t3pending) t3pending = import('/ov3d.js').then(async (m) => { await m.ready(); t3 = m.trophy(t3cv); place(); if (isRecord) t3.record(rar); }).catch((e) => console.warn('3D', e));
-  else if (t3) { t3.resize(); if (isRecord && FX.on) t3.record(rar); }
+  if (isRecord && FX.on) t3.record(rar);
   place();
+  requestAnimationFrame(place);
   const card = root.querySelector('.card');
   FX.decorate(card);
   if (g) {
