@@ -60,20 +60,14 @@ Mientras StreamV2 esté abierto, en tu programa de streaming agrega una **Fuente
 
 Usa los botones **Probar** del panel para ver cómo se ven sin estar en vivo.
 
-### 3D
+### Alertas de cine y overlays hechos en Blender
 
-Las cosas 3D tienen volumen, luces, sombras y reflejos de verdad (oro, vidrio, gemas), pero **no se mueven solas**: se quedan quietas y solo se animan cuando pasa algo (llega un regalo, alguien sube de puesto, alguien te sigue). Así casi no gastan tu compu. Necesitan que OBS tenga la aceleración por hardware prendida (viene prendida); si una compu no puede dibujar 3D, esos estilos se ven en su versión plana y los efectos 3D de alertas no se ofrecen.
+Todo tiene **estilo battle royale** (tipo PUBG): cajas militares, letras de esténcil, cinta de peligro amarilla y negra y paneles de HUD. Las letras vienen con la app, no necesitan internet. Son videos e imágenes ya renderizados, así que **no necesitan 3D en OBS** y casi no gastan tu compu. (Los efectos 3D que se dibujaban en vivo —Airdrop 3D, Granada 3D y Botín 3D— se quitaron porque gastaban mucho; si los tenías elegidos, se cambian solos a su versión de cine.)
 
-Todo lo 3D tiene **estilo battle royale** (tipo PUBG): cajas militares, letras de esténcil, cinta de peligro amarilla y negra y paneles de HUD. Las letras vienen con la app, no necesitan internet.
-
-- **Efectos 3D de alertas** (Alertas → efecto, diseño Botín). Con estos efectos la tarjeta de la alerta también cambia a estilo HUD (foto cuadrada con mira, sello en cinta de peligro y "registro de bajas" con lo que mandó; la rareza va en gris, azul, morado y dorado como en los juegos):
-  - **🪂 Airdrop 3D:** una caja de suministros baja en paracaídas desde lejos con humo rojo de bengala y una luz que parpadea, aterriza levantando polvo, el paracaídas se suelta, la tapa sale volando, las paredes caen y sale el botín; la foto sale de la caja.
-  - **💣 Granada 3D:** una granada entra rodando (se le cae la palanca, echa chispas), explota con fogonazo, fuego, humo, chispas y escombros, y la foto sale de la explosión.
+- **Efectos de cine de alertas** (Alertas → efecto, diseño Botín). La tarjeta de la alerta cambia a estilo HUD (foto cuadrada con mira, sello en cinta de peligro y "registro de bajas" con lo que mandó; la rareza va en gris, azul, morado y dorado como en los juegos):
   - **🎬 Airdrop cine:** la versión de cine del airdrop, hecha en Blender con luz y sombras realistas (un video con fondo transparente detrás de la foto). La caja baja en paracaídas con humo rojo, aterriza, la tapa sale volando, las paredes se abren, salta el botín y la foto sale de adentro. No necesita 3D en OBS.
   - **✈️ Avión cine:** un avión de carga cruza el cielo y suelta la caja; se abre el paracaídas, baja, aterriza, se abre y la foto sale de adentro.
   - **💥 Granada cine:** una granada entra rodando, echa chispas y explota con fuego, humo negro, chispas y escombros; la foto sale de la explosión.
-  - **🎒 Botín 3D:** cae botín por toda la pantalla y rebota abajo.
-  - El botín: latas de energía, botiquines, balas, gemas y monedas (y sartén dorada en los regalos grandes). En seguidores salen corazones y botiquines; en compartidos latas y estrellas.
 - **Overlays hechos en Blender.** El Cargador, el Boost, el Escuadrón, la Sartén y las Placas son imágenes y videos cortos renderizados en Blender (luz, sombras y materiales de verdad). Los números, nombres y fotos siguen siendo en vivo, encima de la imagen. No necesitan 3D en OBS y casi no gastan tu compu.
 - **Cargador de diamantes** (overlay, en **Overlays**): un cargador de rifle transparente que se carga de balas con los diamantes de los regalos de este live (30 balas = tu **meta**). A un lado, el porcentaje y el contador de balas como en el juego. Quien manda un regalo sale arriba con "+500 💎" y las balas nuevas entran una por una. Al llenarse dice "¡CARGADO!", el cargador brilla y tiembla. Estilos: Latón, Dorado y Trazadora (cambian el tono). Se reinicia con cada live.
 - **Boost de taps** (overlay): una bebida de energía con su barra de boost de 4 partes que se llenan con los taps del live (naranja, verde o azul). Con los taps la lata brinca y salen chispas; al llenarse la lata se sacude, suelta chispas de energía y sube de **nivel**.
@@ -85,6 +79,8 @@ Todo lo 3D tiene **estilo battle royale** (tipo PUBG): cajas militares, letras d
 ### Estilos de overlay
 
 En la pestaña **Overlays** eliges el estilo de cada overlay con una vista previa en vivo, y le cambias el título (o lo quitas con **Mostrar título**), los puestos y si lleva fondo. **Tu stream se actualiza solo**: no hace falta volver a pegar el link en OBS.
+
+**Optimizado para transmitir:** con la ventana de StreamV2 minimizada, las vistas previas del panel se apagan solas (y se prenden al volver). Las luces navideñas parpadean prendiendo y apagando en vez de animarse en cada cuadro, el árbol se dibuja a 30 cuadros por segundo y los overlays ya no reservan la tarjeta de video para 3D.
 
 **Overlays en cuadros:** la sección muestra un cuadro por overlay (con su estilo actual). Al tocar uno se abren solo sus opciones y su vista previa; con **← Todos los overlays** regresas a los cuadros, y con **‹ Anterior** / **Siguiente ›** pasas al de al lado sin regresar. La vista previa de ese overlay se queda a la vista mientras bajas por sus opciones.
 
@@ -202,7 +198,7 @@ Los seguidores, compartidos y subs de Kick también salen con su foto. Si alguie
 - **⚡ Relámpago:** cae un rayo sobre la foto con destello y la foto queda electrizada.
 - **💡 Neón:** se prende como letrero de neón, con parpadeo, y al final se apaga como tele vieja.
 - **🎁 Regalo sorpresa:** cae una caja de regalo, tiembla y se le vuela la tapa; de adentro sale la foto entre copos de nieve.
-- **🪂 Airdrop 3D, 💣 Granada 3D y 🎒 Botín 3D:** efectos con objetos 3D de verdad, estilo battle royale (ver la sección 3D).
+- **🎬 Airdrop cine, ✈️ Avión cine y 💥 Granada cine:** efectos de cine hechos en Blender, estilo battle royale (ver la sección de alertas de cine).
 - **🎲 Al azar:** cada alerta con un efecto distinto.
 
 Los efectos son del diseño Botín (si eliges uno estando en Clásica, se cambia a Botín).

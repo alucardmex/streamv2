@@ -349,7 +349,6 @@ function render(isRecord = false) {
 }
 
 // ---- Sartén (estilo trofeo3d): imagen hecha en Blender (ovimg.js); la foto, el nombre y los números son HTML encima.
-const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 let t3 = null, t3cv = null, t3pending = null;
 function renderTrofeo3d(s, g, { img, gift, val, nm, T, badge, rar, isRecord }) {
   const key = g ? `${g.ts}-${g.user}-${g.gift}` : '';

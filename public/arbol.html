@@ -331,7 +331,9 @@ function frame(now) {
   requestAnimationFrame(frame);
   const g = cv.g;
   if (!g) return;
-  const dt = Math.min(0.05, (now - lastT) / 1000);
+  // se dibuja a 30 cuadros por segundo (se ve igual de fluido y gasta la mitad)
+  if (now - lastT < 31) return;
+  const dt = Math.min(0.06, (now - lastT) / 1000);
   lastT = now;
   const time = (now - t0) / 1000;
   const d = data();

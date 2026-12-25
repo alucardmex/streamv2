@@ -337,9 +337,9 @@ function cleanCustom(list) {
 
 // Sonidos de las alertas: solo sonidos incluidos o archivos de audio que subiste.
 const SOUND_PRESETS = ['campana', 'moneda', 'fanfarria', 'arcade', 'laser', 'tambores', 'explosion', 'magia', 'latido', 'burbuja', 'villancico', 'cascabeles', 'ninguno'];
-const ALERT_EFFECTS = ['luz', 'explosion', 'portal', 'fuego', 'relampago', 'neon', 'navidad', 'airdrop', 'airdropcine', 'avioncine', 'granadacine', 'granada', 'botin3d', 'aleatorio'];
-// Efectos 3D de la versión 1.34 que se cambiaron por los tácticos.
-const OLD_EFFECTS = { cofre3d: 'airdrop', regalo3d: 'granada', lluvia3d: 'botin3d' };
+const ALERT_EFFECTS = ['luz', 'explosion', 'portal', 'fuego', 'relampago', 'neon', 'navidad', 'airdropcine', 'avioncine', 'granadacine', 'aleatorio'];
+// Efectos que ya no existen: los 3D en vivo (gastaban mucho) pasan a su versión de cine.
+const OLD_EFFECTS = { cofre3d: 'airdropcine', regalo3d: 'granadacine', lluvia3d: 'luz', airdrop: 'airdropcine', granada: 'granadacine', botin3d: 'luz' };
 function cleanAlertSounds(a) {
   const def = DEFAULT_CONFIG.settings.alerts.sounds;
   const out = {};

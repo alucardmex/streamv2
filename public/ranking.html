@@ -483,7 +483,6 @@ function buildMvpk(s, rows) {
 
 // ---- Escuadrón (estilo podio3d): las cajas son una imagen hecha en Blender (ovimg.js); las fotos, nombres y números son HTML encima
 let p3 = null, p3Loading = null;
-const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 function buildPodio3d(s, rows, cnt, nm) {
   const who = (u, i) => u
     ? `<div class="p3-who r${i}" data-id="${esc(u.user)}" data-pos="${i}">${i === 0 ? '<span class="crown">👑</span>' : ''}<span class="ph"><span>${faceHtml(u, 'mv-ini')}</span></span><span class="nm">${nm(u)}</span><span class="v">${cnt(u)}</span></div>`

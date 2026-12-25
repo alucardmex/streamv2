@@ -191,7 +191,6 @@ function render(evt) {
 }
 
 // ---- Placas (estilo medalla3d): imagen y video hechos en Blender (ovimg.js); se reusan aunque se redibuje la tarjeta.
-const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 let m3 = null, m3cv = null, m3pending = null;
 function mountMedal() {
   const slot = root.querySelector('.m3');

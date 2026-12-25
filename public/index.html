@@ -1030,12 +1030,9 @@
           <button type="button" role="radio" aria-checked="false" data-alef="relampago">⚡ Relámpago</button>
           <button type="button" role="radio" aria-checked="false" data-alef="neon">💡 Neón</button>
           <button type="button" role="radio" aria-checked="false" data-alef="navidad">🎁 Regalo sorpresa</button>
-          <button type="button" role="radio" aria-checked="false" data-alef="airdrop" title="3D: una caja de suministros baja en paracaídas con humo rojo, se abre y suelta el botín">🪂 Airdrop 3D</button>
           <button type="button" role="radio" aria-checked="false" data-alef="airdropcine" title="Cinemático hecho en Blender: la caja baja en paracaídas con humo rojo, aterriza, se abre y la foto sale de adentro">🎬 Airdrop cine</button>
           <button type="button" role="radio" aria-checked="false" data-alef="avioncine" title="Cinemático hecho en Blender: un avión de carga suelta la caja, se abre el paracaídas, aterriza y la foto sale de adentro">✈️ Avión cine</button>
           <button type="button" role="radio" aria-checked="false" data-alef="granadacine" title="Cinemático hecho en Blender: una granada entra rodando y explota; la foto sale del fuego">💥 Granada cine</button>
-          <button type="button" role="radio" aria-checked="false" data-alef="granada" title="3D: entra una granada, explota y la foto sale de la explosión">💣 Granada 3D</button>
-          <button type="button" role="radio" aria-checked="false" data-alef="botin3d" title="3D: cae botín por toda la pantalla (latas, botiquines, balas, gemas)">🎒 Botín 3D</button>
           <button type="button" role="radio" aria-checked="false" data-alef="aleatorio" class="wide">🎲 Al azar (uno distinto cada vez)</button>
         </div>
         <h3>Ver alerta de</h3>
@@ -4409,9 +4406,16 @@ let scPv = store.get('sc-prev') === '1';
 const sceneLive = () => scPv && viewOpen('scene');
 const visibleStudios = () => [...$$('.studio[data-ov]')].filter((st) => !st.hidden);
 // Prende (carga) o apaga (descarga) un iframe; su link va en data-src.
+// Con la ventana minimizada (o tapada) las vistas previas se apagan solas: así no gastan mientras transmites.
+let panelHidden = false, hideT = 0;
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(hideT);
+  if (document.hidden) hideT = setTimeout(() => { panelHidden = true; if (pvReady) syncPreviews(); }, 1500);
+  else if (panelHidden) { panelHidden = false; if (pvReady) syncPreviews(); }
+});
 function frameLive(f, live) {
   if (!f?.dataset.src) return;
-  const want = live ? f.dataset.src : 'about:blank';
+  const want = live && !panelHidden ? f.dataset.src : 'about:blank';
   if ((f.getAttribute('src') || 'about:blank') !== want) f.setAttribute('src', want);
 }
 function syncPreviews() {
